@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOUN Studio – Apps &amp; Spiele aus Rothenburg ob der Tauber</title>
-<meta name="description" content="NOUN Studio ist ein kleines App-Studio aus Rothenburg ob der Tauber. Spiele und Apps für Android und iPhone wie Hörspur, Kratzbaum-Krawall, Schlittensause und Flatterhörnchen.">
+<meta name="description" content="NOUN Studio ist ein kleines App-Studio aus Rothenburg ob der Tauber. Spiele und Apps für Android und iPhone wie Kratzbaum-Krawall, Schlittensause, Pflanzenstube, Wohnwerk und Hörspur. Zwölf Apps im App Store.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://nounstudio.de/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"NOUN Studio","url":"https://nounstudio.de/","logo":"https://nounstudio.de/icon-512.png","email":"nounnounstudio@gmail.com","founder":{"@type":"Person","name":"Jason"},"address":{"@type":"PostalAddress","addressLocality":"Rothenburg ob der Tauber","postalCode":"91541","addressCountry":"DE"},"sameAs":["https://www.instagram.com/nounnounstudio/","https://x.com/NOUNNOUNStudio"]}
+{"@context":"https://schema.org","@type":"Organization","name":"NOUN Studio","url":"https://nounstudio.de/","logo":"https://nounstudio.de/icon-512.png","email":"nounnounstudio@gmail.com","founder":{"@type":"Person","name":"Jason"},"address":{"@type":"PostalAddress","addressLocality":"Rothenburg ob der Tauber","postalCode":"91541","addressCountry":"DE"},"sameAs":["https://www.instagram.com/nounnounstudio/","https://x.com/NOUNNOUNStudio","https://www.youtube.com/channel/UCbzxfUAdqJq_LCDHx5XV9-A"]}
 </script>
 <!-- Vorschaubild für geteilte Links. Bei anderer Domain hier die Adresse ändern. -->
 <meta property="og:type" content="website">
@@ -337,6 +337,32 @@ footer a{color:var(--muted)}
 .soc-embeds blockquote{margin:0}
 .soc-consent{border:1px dashed var(--line);border-radius:14px;padding:18px;background:var(--paper)}
 .soc-consent p{margin:0 0 12px}
+
+.status.live{color:var(--ok)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font:500 .74rem var(--mono);padding:3px 8px 3px 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted);line-height:1.3}
+.pill b{font-weight:600}
+.pill.live{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.pill.soon{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.pill.none{opacity:.75}
+.store-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.store-btn{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 13px;border-radius:12px;background:#14121f;color:#fff;text-decoration:none;font-weight:600;line-height:1.15;min-height:48px}
+.store-btn svg{width:22px;height:22px;flex:none}
+.store-btn small{display:block;font:500 .68rem var(--mono);opacity:.8;font-weight:400}
+.store-btn.soon,.store-btn.none{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+@media (hover:hover){a.store-btn:hover{transform:translateY(-1px)}}
+.post-row{grid-template-columns:120px 1fr auto}
+.post-row .thumb{grid-column:1;grid-row:1/span 2;width:120px;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.post-row.has-img{grid-template-columns:150px 1fr auto;align-items:center}
+.post-row.has-img .thumb{width:150px}
+.post-row.has-img time{grid-column:2;grid-row:1}
+.post-row.has-img > div{grid-column:2;grid-row:2}
+.post-row.has-img .tag{grid-column:3;grid-row:1}
+@media (max-width:640px){.post-row.has-img{grid-template-columns:1fr}.post-row.has-img .thumb{width:100%;grid-row:auto;grid-column:auto}.post-row.has-img time,.post-row.has-img > div,.post-row.has-img .tag{grid-column:auto;grid-row:auto}}
+.p-hero{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:18px;border:1px solid var(--line);margin:0 0 22px;display:block}
+.live-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:6px 0 0;scrollbar-width:thin}
+.live-strip a{flex:none;width:76px;text-align:center;text-decoration:none;color:inherit;font-size:.72rem;line-height:1.2}
+.live-strip img{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 6px;border:1px solid var(--line)}
 </style>
 </head>
 <body data-view="home">
@@ -387,10 +413,12 @@ footer a{color:var(--muted)}
         <a class="btn" href="#spielen" data-i="hero_cta2">Summstau Mini spielen</a>
       </div>
       <div class="facts">
-        <span><strong>1</strong><span data-i="fact1">App im App Store</span></span>
-        <span><strong>5</strong><span data-i="fact2">Apps im Test bei Google Play</span></span>
+        <span><strong>12</strong><span data-i="fact1">Apps im App Store</span></span>
+        <span><strong>2</strong><span data-i="fact2">Spiele bei Google Play, 10 weitere folgen</span></span>
         <span><strong>50+</strong><span data-i="fact3">Projekte in der Werkstatt</span></span>
       </div>
+      <div class="live-head mono" data-i="live_h" style="margin-top:22px;color:var(--muted)">Jetzt spielbar</div>
+      <div class="live-strip" id="live-strip"></div>
     </div>
   </section>
 
@@ -399,13 +427,14 @@ footer a{color:var(--muted)}
       <div class="sec-head">
         <div>
           <h2 data-i="apps_h">Apps &amp; Spiele</h2>
-          <p class="lead" data-i="apps_lead">Was schon im Play Store ist, was gerade fertig wird und was noch in der Werkstatt liegt. Tipp auf eine App für alle Details.</p>
+          <p class="lead" data-i="apps_lead">Was du schon spielen kannst, was gerade fertig wird und was noch in der Werkstatt liegt. Bei jeder App siehst du, ob es sie fürs iPhone, für Android oder für beides gibt.</p>
         </div>
         <span class="mono" data-i="apps_side">Plural: die Apps</span>
       </div>
       <div class="filters" role="group" aria-label="Filter">
         <button class="chip" type="button" data-filter="alle" aria-pressed="true" data-i="f_all">Alle</button>
-        <button class="chip" type="button" data-filter="live" aria-pressed="false" data-i="f_live">Im Store</button>
+        <button class="chip" type="button" data-filter="live" aria-pressed="false" data-i="f_live">Jetzt spielen</button>
+        <button class="chip" type="button" data-filter="soon" aria-pressed="false" data-i="f_soon">Bald</button>
         <button class="chip" type="button" data-filter="dev" aria-pressed="false" data-i="f_dev">In Arbeit</button>
       </div>
       <div class="apps" id="app-grid"></div>
@@ -525,6 +554,8 @@ footer a{color:var(--muted)}
             <li><span class="mono">Nov 2026</span><span data-i="tl2">Kratzbaum-Krawall, Flatterhörnchen, Trödelradar, Hörspur und Top Fragger im geschlossenen Test</span></li>
             <li><span class="mono">14.11.</span><span data-i="tl3">Hörspur erscheint im App Store, Kratzbaum-Krawall besteht die Apple-Prüfung</span></li>
             <li><span class="mono">16.11.</span><span data-i="tl5">Kratzbaum-Krawall 1.2 mit 45 Sprachen, Schlittensause eingereicht</span></li>
+            <li><span class="mono">Ende Nov</span><span data-i="tl6">Kratzbaum-Krawall und Flatterhörnchen für alle bei Google Play</span></li>
+            <li><span class="mono">3.12.</span><span data-i="tl7">Zwölf Apps im App Store, von Pflanzenstube bis Ohne Bohne</span></li>
             <li><span class="mono">Jan 2027</span><span data-i="tl4">Saisonmärkte in Trödelradar</span></li>
           </ol>
         </div>
@@ -656,7 +687,7 @@ footer a{color:var(--muted)}
             <dt data-i="fs_seat">Sitz</dt><dd>Rothenburg ob der Tauber</dd>
             <dt data-i="fs_since">Seit</dt><dd data-i="fs_since_v">November 2026</dd>
             <dt data-i="fs_plat">Plattform</dt><dd data-i="ab_plat_v">Android und iOS</dd>
-            <dt data-i="fs_apps">Veröffentlicht und im Test</dt><dd>Hörspur (App Store), Kratzbaum-Krawall, Flatterhörnchen, Trödelradar, Top Fragger</dd>
+            <dt data-i="fs_apps">Veröffentlicht</dt><dd>App Store: Kratzbaum-Krawall, Flatterhörnchen, Schlittensause, Top Fragger, Gezinkt, Pflanzenstube &amp; Lädchen, Grading Café, Wohnwerk, Hörspur, Katzenkompass, Ohne Bohne, Trödelradar. Google Play: Kratzbaum-Krawall, Flatterhörnchen</dd>
             <dt data-i="fs_press">Pressekontakt</dt><dd>nounnounstudio@gmail.com</dd>
           </dl>
         </div>
@@ -714,62 +745,116 @@ const LIVE = !!(BACKEND.url && BACKEND.anonKey);
 /* status: test = geschlossener Test bei Google Play, soon = Upload steht an, dev = in Arbeit
    play: Link zur Play-Store-Seite, sobald vorhanden */
 const APPS = [
-  {id:"kratzbaum-krawall", img:"icons/kratzbaum-krawall.webp", shots:5, name:"Kratzbaum-Krawall", status:"test", badge:{de:"Google-Play-Test · iOS freigegeben",en:"Play testing · approved for iOS"}, color:"#d9682b", letter:"K",
+  {id:"kratzbaum-krawall", img:"icons/kratzbaum-krawall.webp", shots:6, name:"Kratzbaum-Krawall", status:"live", stores:{ios:"https://apps.apple.com/de/app/kratzbaum-krawall/id6833946675",android:"https://play.google.com/store/apps/details?id=de.kratzbaumkrawall.spiel"}, color:"#d9682b", letter:"K",
    genre:{de:"3D-Bauspiel",en:"3D building game"},
    text:{de:"Bau mit deinem Leckerli-Budget einen Kratzbaum. Dann kommen Archie, May, Dori, Leopold und Nala und testen ihn, ohne Gnade.",en:"Build a cat tree on a budget of treats. Then Archie, May, Dori, Leopold and Nala arrive and test it. Without mercy."},
    dict:{art:{de:"der",en:"noun"},pron:"/ˈkʁatsbaʊ̯m kʁaˈval/",def:{de:"Lautstarker Belastungstest eines selbst gebauten Kratzbaums durch mehrere Katzen. Endet selten leise.",en:"A noisy stress test of a home-built cat tree by several cats. Rarely ends quietly."}},
-   feat:{de:["Über 30 Level in Themenräumen, vom Wohnzimmer bis ins Weltall","19 Rettungsmissionen","Modi wie Katzen-Stampede, 2-Spieler-Duell, Katzen-Olympiade und Freies Bauen","Katzenhaus mit Pflege, Einrichtung, Tierarzt und Kätzchen","45 Sprachen, Bauteile passen sich per Knopf an die Form darunter an"],
-         en:["30+ levels in themed rooms, from the living room to outer space","19 rescue missions","Modes like Cat Stampede, 2-player duel, Cat Olympics and Free Build","A cat house with care, decorating, a vet and kittens","45 languages, parts adapt to the shape below at the tap of a button"]},
-   log:[{v:"1.2",d:"16.11.2026",t:{de:"45 Sprachen, Bauteile passen sich an die Form darunter an, viele Korrekturen im Katzenhaus",en:"45 languages, parts adapt to the shape below, many fixes in the cat house"}},
+   feat:{de:["Über 30 Level in Themenräumen, vom Wohnzimmer bis ins Weltall","19 Rettungsmissionen","Modi wie Katzen-Stampede, 2-Spieler-Duell, Katzen-Olympiade und Freies Bauen","Katzenhaus mit Pflege, Einrichtung, Tierarzt und Kätzchen","45 Sprachen, Bauteile passen sich per Knopf an die Form darunter an","Widgets für den Startbildschirm, läuft auf iPhone, iPad und Android"],
+         en:["30+ levels in themed rooms, from the living room to outer space","19 rescue missions","Modes like Cat Stampede, 2-player duel, Cat Olympics and Free Build","A cat house with care, decorating, a vet and kittens","45 languages, parts adapt to the shape below at the tap of a button","Home screen widgets, runs on iPhone, iPad and Android"]},
+   log:[{v:"1.5",d:"Nov 2026",t:{de:"Widgets für den Startbildschirm, Ladebildschirm, neues App-Symbol und schnelleres Spiel",en:"Home screen widgets, a loading screen, a new app icon and a faster game"}},
+        {v:"1.4",d:"26.11.2026",t:{de:"iPad-Unterstützung und neue Store-Bilder, bei Google Play für alle veröffentlicht",en:"iPad support and new store images, released to everyone on Google Play"}},
+        {v:"1.2",d:"16.11.2026",t:{de:"45 Sprachen, Bauteile passen sich an die Form darunter an, viele Korrekturen im Katzenhaus",en:"45 languages, parts adapt to the shape below, many fixes in the cat house"}},
         {v:"iOS",d:"13.11.2026",t:{de:"Apple-Prüfung bestanden",en:"Passed Apple review"}},
         {v:"1.0",d:"Nov 2026",t:{de:"Erste Version im geschlossenen Test bei Google Play",en:"First version in closed testing on Google Play"}}],
    faq:[], words:["kratzbaum","katze"], play:""},
-  {id:"flatterhoernchen", img:"icons/flatterhoernchen.webp", shots:3, name:"Flatterhörnchen", status:"test", color:"#c8783a", letter:"F",
+  {id:"flatterhoernchen", img:"icons/flatterhoernchen.webp", shots:6, name:"Flatterhörnchen", status:"live", stores:{ios:"https://apps.apple.com/de/app/flatterh%C3%B6rnchen/id6834014383",android:"https://play.google.com/store/apps/details?id=com.nounstudio.flatterhoernchen"}, color:"#c8783a", letter:"F",
    genre:{de:"Arcade",en:"Arcade"},
    text:{de:"Ein Flughörnchen, ein Wald voller Baumstämme und zwei Daumen. Flattern, gleiten, Eicheln sammeln.",en:"A flying squirrel, a forest full of tree trunks and two thumbs. Flap, glide, collect acorns."},
    dict:{art:{de:"das",en:"noun"},pron:"/ˈflatɐˌhœʁnçən/",def:{de:"Flughörnchen, das deutlich öfter flattert, als ihm guttut.",en:"A flying squirrel that flaps a lot more often than is good for it."}},
    feat:{de:["Pixel-Grafik mit Tag und Nacht","Flattern und Gleiten, wahlweise mit zwei Bildschirmseiten oder einem Finger","Power-ups: Schild, Magnet und Zeitlupe","Laden, Tagesaufgaben und Medaillen"],
          en:["Pixel art with day and night","Flap and glide, with two screen halves or one finger","Power-ups: shield, magnet and slow motion","Shop, daily tasks and medals"]},
-   log:[{v:"next",d:"bald",t:{de:"Im nächsten Update: Leben bis zu dreimal pro Versuch per Werbevideo retten",en:"Next update: revive up to three times per run via an ad video"}},
+   log:[{v:"1.1",d:"Dez 2026",t:{de:"Rettung per Werbevideo, neue Looks und Aufgaben, jetzt im App Store und bei Google Play",en:"Revive via ad video, new looks and tasks, now on the App Store and Google Play"}},
         {v:"1.0",d:"Nov 2026",t:{de:"Erste Version im geschlossenen Test bei Google Play",en:"First version in closed testing on Google Play"}}],
    faq:[], words:["hoernchen"], play:""},
-  {id:"troedelradar", img:"icons/troedelradar.webp", shots:3, name:"Trödelradar", status:"test", color:"#2f8f6b", letter:"T",
-   genre:{de:"Flohmarkt-App",en:"Flea market app"},
-   text:{de:"Rund 1.800 Flohmärkte mit über 9.000 Terminen. Postleitzahl eingeben, Märkte in der Nähe finden, Route planen, losgehen.",en:"Around 1,800 flea markets with more than 9,000 dates. Enter your postcode, find markets nearby, plan a route, off you go."},
-   dict:{art:{de:"das",en:"noun"},pron:"/ˈtʁøːdl̩ʁaˌdaːɐ̯/",def:{de:"Gerät zum Aufspüren von Flohmärkten in der Umgebung. Schlägt besonders samstags früh aus.",en:"A device for detecting flea markets nearby. Most active early on Saturday mornings."}},
-   feat:{de:["Flohmärkte in der Nähe per Postleitzahl","Route über mehrere Märkte planen, Navigation mit Google Maps","Märkte selbst eintragen und bewerten","Funde teilen und Preise checken"],
-         en:["Flea markets near you by postcode","Plan a route across several markets, navigate with Google Maps","List and review markets yourself","Share finds and check prices"]},
-   log:[{v:"1.0",d:"Nov 2026",t:{de:"Erste Version im geschlossenen Test bei Google Play",en:"First version in closed testing on Google Play"}}],
-   faq:[{q:{de:"Gibt es auch eine Webseite?",en:"Is there a website too?"},a:{de:"Ja, unter troedelradar.de. Trödelradar hat auch eigene Kanäle bei Instagram, TikTok und Facebook.",en:"Yes, at troedelradar.de. Trödelradar also has its own channels on Instagram, TikTok and Facebook."}},
-        {q:{de:"Kommen auch Weihnachtsmärkte rein?",en:"Will Christmas markets be included?"},a:{de:"Saisonmärkte wie Pfingst- und Weihnachtsmärkte kommen im Januar 2027 dazu.",en:"Seasonal markets like Whitsun and Christmas markets arrive in January 2027."}}],
-   words:["flohmarkt"], play:""},
-  {id:"hoerspur", img:"icons/hoerspur.webp", shots:4, name:"Hörspur", status:"test", badge:{de:"Im App Store · Android im Test",en:"On the App Store · Android in testing"}, color:"#2a3be8", letter:"H",
+  {id:"hoerspur", img:"icons/hoerspur.webp", shots:4, name:"Hörspur", status:"live", stores:{ios:"https://apps.apple.com/de/app/h%C3%B6rspur-podcast-tracker/id6834390460",android:"soon"}, color:"#2a3be8", letter:"H",
    genre:{de:"Podcast-Tracker",en:"Podcast tracker"},
    text:{de:"Wie eine Serien-App, nur für Podcasts: Folgen abhaken, Fortschritt sehen, Neues entdecken. Hörspur spielt nichts ab, es merkt sich alles.",en:"Like a TV tracker, but for podcasts: tick off episodes, see your progress, discover new shows. Hörspur doesn't play anything, it remembers everything."},
    dict:{art:{de:"die",en:"noun"},pron:"/ˈhøːɐ̯ˌʃpuːɐ̯/",def:{de:"Spur, die jede gehörte Folge hinterlässt. Führt meistens zur nächsten.",en:"The trail every episode you've heard leaves behind. Usually leads to the next one."}},
    feat:{de:["Podcasts folgen und Folgen als gehört markieren","Fortschritt und Statistiken über alles, was du hörst","Neue Folgen deiner Podcasts auf einen Blick","Für iPhone und Android"],
          en:["Follow podcasts and mark episodes as heard","Progress and statistics on everything you listen to","New episodes of your podcasts at a glance","For iPhone and Android"]},
-   log:[{v:"1.0",d:"14.11.2026",t:{de:"Veröffentlicht im App Store",en:"Released on the App Store"}},
+   log:[{v:"1.1",d:"Dez 2026",t:{de:"Hörspur Plus, Spotlight für Podcasts und ein eigener Bereich für Podcaster",en:"Hörspur Plus, spotlights for podcasts and a dedicated area for podcasters"}},
+        {v:"1.0",d:"14.11.2026",t:{de:"Veröffentlicht im App Store",en:"Released on the App Store"}},
         {v:"1.0",d:"13.11.2026",t:{de:"Geschlossener Test bei Google Play",en:"Closed testing on Google Play"}}],
    faq:[{q:{de:"Spielt Hörspur Podcasts ab?",en:"Does Hörspur play podcasts?"},a:{de:"Nein, Hörspur ist ein reiner Tracker. Hören kannst du weiter in deiner Lieblings-App.",en:"No, Hörspur is purely a tracker. Keep listening in your favourite app."}}],
    words:["podcast"], play:""},
-  {id:"top-fragger", img:"icons/top-fragger.webp", shots:5, name:"Top Fragger", status:"test", color:"#ff5a36", letter:"TF",
+  {id:"top-fragger", img:"icons/top-fragger.webp", shots:5, name:"Top Fragger", status:"live", stores:{ios:"https://apps.apple.com/de/app/top-fragger-e-sport-manager/id6834420853",android:"soon"}, color:"#ff5a36", letter:"TF",
    genre:{de:"E-Sport-Manager Idle",en:"Esports manager idle"},
    text:{de:"Gründe deine E-Sport-Organisation, hol Talente in die Akademie, steig durch die Ligen auf und schau deinen Teams live beim Spielen zu.",en:"Found your esports organisation, bring talent into the academy, climb the leagues and watch your teams play live."},
    dict:{art:{de:"der",en:"noun"},pron:"/tɔp ˈfʁɛɡɐ/",def:{de:"Spieler mit den meisten Abschüssen im Team. Will trotzdem mehr Gehalt.",en:"The player with the most eliminations on the team. Still wants a raise."}},
    feat:{de:["Klassisches Ligasystem mit Tabellen","Lange Matches mit Live-Übertragung","Akademie statt Training, Saisonrückblick","Ranglisten für Welt, Land und Stadt"],
          en:["A classic league system with tables","Long matches with live broadcasts","Academy instead of training, season review","Rankings for world, country and city"]},
-   log:[{v:"1.0",d:"Nov 2026",t:{de:"Geschlossener Test bei Google Play",en:"Closed testing on Google Play"}}],
+   log:[{v:"1.2",d:"Dez 2026",t:{de:"Widget mit deinen Ranglisten-Plätzen, iPad-Ansicht verbessert",en:"Widget with your ranking positions, improved iPad view"}},
+        {v:"1.0",d:"Nov 2026",t:{de:"Im App Store erschienen, Google Play folgt",en:"Released on the App Store, Google Play to follow"}}],
    faq:[], words:["team"], play:""},
-  {id:"schlittensause", img:"icons/schlittensause.webp", shots:6, name:"Schlittensause", status:"soon", badge:{de:"Eingereicht · zu Weihnachten",en:"Submitted · for Christmas"}, color:"#1f8fd6", letter:"S",
+  {id:"schlittensause", img:"icons/schlittensause.webp", shots:6, name:"Schlittensause", status:"live", stores:{ios:"https://apps.apple.com/de/app/schlittensause/id6834800688",android:"soon"}, color:"#1f8fd6", letter:"S",
    genre:{de:"3D-Rennspiel",en:"3D racing game"},
    text:{de:"Ein Schlittenrennen im Schnee, mit Abkürzungen, Raketenstart und Windschatten. Ziel: als Erster unten ankommen.",en:"A sled race in the snow, with shortcuts, rocket starts and slipstreams. Goal: reach the bottom first."},
    dict:{art:{de:"die",en:"noun"},pron:"/ˈʃlɪtn̩ˌzaʊ̯zə/",def:{de:"Fahrt bergab, bei der niemand bremst. Am wenigsten der Schlitten.",en:"A ride downhill where nobody brakes. Least of all the sled."}},
    feat:{de:["Mehrere Strecken mit gespiegelten Varianten und Pokal-Modus","Zeitfahren gegen den eigenen Geist, Geist-Code für Freunde","Adventskalender, Geschenke-Modus und Schneeballschlacht-Arena","Schlitten-Bauarten und Figuren zum Freischalten, hoch und quer spielbar"],
          en:["Several tracks with mirrored versions and a cup mode","Time trials against your own ghost, ghost codes for friends","Advent calendar, gift mode and a snowball arena","Sled types and characters to unlock, portrait and landscape"]},
-   log:[{v:"1.0",d:"16.11.2026",t:{de:"Bei Google Play und im App Store eingereicht",en:"Submitted to Google Play and the App Store"}}],
+   log:[{v:"1.0.2",d:"Dez 2026",t:{de:"Rechtzeitig zum Advent im App Store, Google Play folgt",en:"On the App Store in time for Advent, Google Play to follow"}}],
    faq:[], words:["schlitten","schnee"], play:""},
-  {id:"summstau", name:"Summstau", status:"soon", color:"#e0a800", letter:"S",
+  {id:"gezinkt", img:"icons/gezinkt.webp", shots:5, name:"Gezinkt", status:"live", stores:{ios:"https://apps.apple.com/de/app/gezinkt-sechs-am-st%C3%BCck/id6836879234",android:"soon"}, color:"#1f4d3a", letter:"G",
+   genre:{de:"Würfelspiel",en:"Dice game"},
+   text:{de:"Ein Würfel, der fast nie die Sechs zeigt. Dein Ziel: sechs Sechsen am Stück. Tippen, hoffen, fluchen, besser werden.",en:"A die that almost never shows a six. Your goal: six sixes in a row. Tap, hope, curse, get better."},
+   dict:{art:{de:"",en:"adj."},pron:"/ɡəˈtsɪŋkt/",def:{de:"Zustand eines Würfels, der heimlich gegen dich arbeitet. Er gibt es nie zu.",en:"The state of a die that secretly works against you. It never admits it."}},
+   feat:{de:["Echter 3D-Würfel, der jedes Mal anders springt","Ehrlicher Zufall: Die angezeigte Chance ist genau die, mit der gewürfelt wird","Vier Upgrades und eine Pech-Statistik mit deinem bittersten Abbruch","Ohne Konto, ohne Internetzwang"],
+         en:["A real 3D die that bounces differently every time","Honest randomness: the chance shown is exactly the chance used","Four upgrades and a bad luck stat with your most painful miss","No account, no internet required"]},
+   log:[{v:"1.0",d:"Nov 2026",t:{de:"Im App Store erschienen",en:"Released on the App Store"}}], faq:[], words:["wuerfel","zahl"], play:""},
+  {id:"pflanzenstube", img:"icons/pflanzenstube.webp", shots:6, name:"Pflanzenstube & Lädchen", status:"live", stores:{ios:"https://apps.apple.com/de/app/pflanzenstube-l%C3%A4dchen/id6836725815",android:"soon"}, color:"#2f6b3a", letter:"P",
+   genre:{de:"Sammel- und Ladenspiel",en:"Collecting and shop game"},
+   text:{de:"Sammle fast 150 echte Pflanzenarten, vermehre deine Lieblinge und eröffne nebenan dein eigenes kleines Pflanzenlädchen.",en:"Collect almost 150 real plant species, propagate your favourites and open your own little plant shop next door."},
+   dict:{art:{de:"die",en:"noun"},pron:"/ˈpflant͡sn̩ˌʃtuːbə/",def:{de:"Zimmer, in dem mehr Pflanzen wohnen als Menschen. Wird mit der Zeit immer kleiner.",en:"A room where more plants live than people. Gets smaller over time."}},
+   feat:{de:["Pflegen, umtopfen, Schädlinge behandeln","Stecklinge, Aussaat und eigene Kreuzungen","Zimmer, Wintergarten, Garten und Dachterrasse einrichten","Eigener Laden mit Schaufenster, Kursen und Stammkundschaft"],
+         en:["Care, repot and treat pests","Cuttings, sowing and your own cross-breeds","Decorate rooms, a conservatory, a garden and a roof terrace","Your own shop with a window display, workshops and regulars"]},
+   log:[{v:"1.1",d:"Dez 2026",t:{de:"Gärtnerpass mit einer besonderen Sammlerpflanze jeden Monat",en:"Gardener's Pass with a special collector's plant every month"}}], faq:[], words:["pflanze"], play:""},
+  {id:"grading-cafe", img:"icons/grading-cafe.webp", shots:6, name:"Grading Café", status:"live", stores:{ios:"https://apps.apple.com/de/app/grading-caf%C3%A9-karten-kaffee/id6835584559",android:"soon"}, color:"#6b3f22", letter:"GC",
+   genre:{de:"Café-Simulator",en:"Café simulator"},
+   text:{de:"Übernimm ein kleines Café in einer Altstadtgasse: Kaffee brühen, Booster verkaufen, Karten graden lassen und auf die perfekte 10 hoffen.",en:"Take over a small café in an old town lane: brew coffee, sell boosters, get cards graded and hope for a perfect 10."},
+   dict:{art:{de:"das",en:"noun"},pron:"/ˈɡʁeɪ̯dɪŋ kaˈfeː/",def:{de:"Café, in dem Sammelkarten wichtiger sind als der Kuchen. Der Kuchen ist trotzdem gut.",en:"A café where trading cards matter more than the cake. The cake is still good."}},
+   feat:{de:["In 3D hinter dem Tresen: Kaffee, Kuchen und Kasse","Booster öffnen, Karte für Karte aufdecken","Karten zum Grading schicken und in die Vitrine stellen","Großhandel, Personal, Turniere und Einrichtung"],
+         en:["Behind the counter in 3D: coffee, cake and the till","Open boosters and reveal cards one by one","Send cards for grading and display them","Wholesale, staff, tournaments and decorating"]},
+   log:[{v:"1.1",d:"Dez 2026",t:{de:"Im App Store erschienen",en:"Released on the App Store"}}],
+   faq:[{q:{de:"Gibt es das Café wirklich?",en:"Is the café real?"},a:{de:"Noch nicht. Das Spiel ist der erste Schritt zu einem echten Grading Café. Mehr unter gradingcafe.de.",en:"Not yet. The game is the first step towards a real Grading Café. More at gradingcafe.de."}}], words:["karte"], play:""},
+  {id:"wohnwerk", img:"icons/wohnwerk.webp", shots:6, name:"Wohnwerk", status:"live", stores:{ios:"https://apps.apple.com/de/app/wohnwerk-haus-bauen/id6836828430",android:"soon"}, color:"#e0a800", letter:"W",
+   genre:{de:"Bau- und Einrichtungsspiel",en:"Building and decorating game"},
+   text:{de:"Dein Baukasten für Häuser: Wände mit dem Finger ziehen, Dächer bauen und jedes Zimmer mit über 1.000 Möbeln einrichten. Ohne Aufträge, ohne Zeitdruck.",en:"Your house building kit: draw walls with your finger, add roofs and furnish every room with over 1,000 items. No jobs, no time pressure."},
+   dict:{art:{de:"das",en:"noun"},pron:"/ˈvoːnˌvɛʁk/",def:{de:"Werkstatt für das eigene Zuhause. Fertig wird es nie, und genau das ist der Plan.",en:"A workshop for your own home. It's never finished, and that's the plan."}},
+   feat:{de:["Räume per Fingerzug, runde Wände, Keller und bis zu drei Stockwerke","Über 50 Dachformen","Über 1.000 Möbel, anpassbar wie im Möbelhaus","Garten, Pool, Wetter und ein Rundgang durchs eigene Haus"],
+         en:["Rooms with a swipe, curved walls, basements and up to three floors","More than 50 roof shapes","Over 1,000 furniture items, customisable like in a furniture store","Garden, pool, weather and a walk through your own house"]},
+   log:[{v:"1.0",d:"Dez 2026",t:{de:"Im App Store erschienen, mit Weihnachtspaket",en:"Released on the App Store, with a Christmas pack"}}], faq:[], words:["haus"], play:""},
+  {id:"katzenkompass", img:"icons/katzenkompass.webp", shots:6, name:"Katzenkompass", status:"live", stores:{ios:"https://apps.apple.com/de/app/katzenkompass-katzenratgeber/id6837202227",android:"soon"}, color:"#5a3b8c", letter:"K",
+   genre:{de:"Katzenratgeber",en:"Cat guide"},
+   text:{de:"Der ausführliche Katzenratgeber, der deine Katze wirklich kennt: Tages-Check, Notfall-Hilfe, Giftchecker und Tipps, die zu Alter und Charakter passen.",en:"The in-depth cat guide that really knows your cat: daily check, emergency help, poison checker and tips that fit age and character."},
+   dict:{art:{de:"der",en:"noun"},pron:"/ˈkat͡sn̩ˌkɔmpas/",def:{de:"Instrument, das immer in Richtung Napf zeigt.",en:"An instrument that always points towards the food bowl."}},
+   feat:{de:["Profil mit Alter, Lebensweise, Rasse und Charakter","Tages-Check in 20 Sekunden und Symptom-Wegweiser","Notfall-Modus und Giftchecker","Gewichtskurve, Medikamentenplan und Erinnerungen"],
+         en:["A profile with age, lifestyle, breed and character","A 20-second daily check and a symptom guide","Emergency mode and poison checker","Weight curve, medication plan and reminders"]},
+   log:[{v:"1.0",d:"Dez 2026",t:{de:"Im App Store erschienen",en:"Released on the App Store"}}],
+   faq:[{q:{de:"Ersetzt die App den Tierarzt?",en:"Does the app replace the vet?"},a:{de:"Nein. Katzenkompass hilft dir einzuschätzen, wie dringend etwas ist, eine Diagnose stellt nur die Tierarztpraxis.",en:"No. Katzenkompass helps you judge how urgent something is; only a vet can make a diagnosis."}}], words:["katze"], play:""},
+  {id:"ohne-bohne", img:"icons/ohne-bohne.webp", shots:6, name:"Ohne Bohne", status:"live", stores:{ios:"https://apps.apple.com/de/app/ohne-bohne-koffein-im-griff/id6835849266",android:"soon"}, color:"#6b4226", letter:"OB",
+   genre:{de:"Koffein-Tracker",en:"Caffeine tracker"},
+   text:{de:"Koffein im Griff: nur mitschreiben, weniger trinken oder ganz aufhören. Mit gespartem Geld, Zeitleiste für den Körper und sanftem Ausstieg.",en:"Caffeine under control: just track, drink less or quit entirely. With money saved, a body timeline and a gentle step-down."},
+   dict:{art:{de:"",en:"phrase"},pron:"/ˈoːnə ˈboːnə/",def:{de:"Zustand nach dem letzten Kaffee. Erst schlimm, dann erstaunlich gut.",en:"The state after your last coffee. Awful at first, then surprisingly good."}},
+   feat:{de:["Drei Ziele: tracken, reduzieren, aufhören","Gespartes Geld und Zeitleiste, was im Körper passiert","Auslöser, Schlaf und Befinden im Blick","Sehr günstiges Plus-Abo, fast alles bleibt kostenlos"],
+         en:["Three goals: track, cut down, quit","Money saved and a timeline of what happens in your body","Keep an eye on triggers, sleep and mood","A very cheap Plus subscription, almost everything stays free"]},
+   log:[{v:"1.0",d:"Dez 2026",t:{de:"Im App Store erschienen",en:"Released on the App Store"}}], faq:[], words:["kaffee"], play:""},
+  {id:"troedelradar", img:"icons/troedelradar.webp", shots:3, name:"Trödelradar", status:"live", stores:{ios:"https://apps.apple.com/de/app/tr%C3%B6delradar-flohm%C3%A4rkte/id6834085211",android:"soon"}, color:"#2f8f6b", letter:"T",
+   genre:{de:"Flohmarkt-App",en:"Flea market app"},
+   text:{de:"Rund 1.800 Flohmärkte mit über 9.000 Terminen. Postleitzahl eingeben, Märkte in der Nähe finden, Route planen, losgehen.",en:"Around 1,800 flea markets with more than 9,000 dates. Enter your postcode, find markets nearby, plan a route, off you go."},
+   dict:{art:{de:"das",en:"noun"},pron:"/ˈtʁøːdl̩ʁaˌdaːɐ̯/",def:{de:"Gerät zum Aufspüren von Flohmärkten in der Umgebung. Schlägt besonders samstags früh aus.",en:"A device for detecting flea markets nearby. Most active early on Saturday mornings."}},
+   feat:{de:["Flohmärkte in der Nähe per Postleitzahl","Route über mehrere Märkte planen, Navigation mit Google Maps","Märkte selbst eintragen und bewerten","Funde teilen und Preise checken"],
+         en:["Flea markets near you by postcode","Plan a route across several markets, navigate with Google Maps","List and review markets yourself","Share finds and check prices"]},
+   log:[{v:"1.0",d:"Dez 2026",t:{de:"Im App Store erschienen, für Android im Test",en:"Released on the App Store, Android in testing"}}],
+   faq:[{q:{de:"Gibt es auch eine Webseite?",en:"Is there a website too?"},a:{de:"Ja, unter troedelradar.de. Trödelradar hat auch eigene Kanäle bei Instagram, TikTok und Facebook.",en:"Yes, at troedelradar.de. Trödelradar also has its own channels on Instagram, TikTok and Facebook."}},
+        {q:{de:"Kommen auch Weihnachtsmärkte rein?",en:"Will Christmas markets be included?"},a:{de:"Saisonmärkte wie Pfingst- und Weihnachtsmärkte kommen im Januar 2027 dazu.",en:"Seasonal markets like Whitsun and Christmas markets arrive in January 2027."}}],
+   words:["flohmarkt"], play:""},
+  {id:"versiegelt", stores:{ios:"soon",android:"soon"}, name:"Versiegelt bis Silvester", status:"soon", color:"#6b2fb3", letter:"V",
+   genre:{de:"Partyspiel",en:"Party game"},
+   text:{de:"Die Silvesterrunde gibt Vorhersagen fürs neue Jahr ab. Die App versiegelt sie, am nächsten Silvester wird aufgelöst und gepunktet.",en:"The New Year's Eve crowd makes predictions for the year ahead. The app seals them, and next New Year's Eve they get revealed and scored."},
+   dict:{art:{de:"",en:"adj."},pron:"/fɛɐ̯ˈziːɡl̩t/",def:{de:"Zustand einer Vorhersage, die erst in einem Jahr wieder aufgemacht werden darf. Ausreden inklusive.",en:"The state of a prediction that may only be opened again in a year. Excuses included."}},
+   feat:{de:["Vorhersagen in der Runde abgeben","Ein Jahr lang versiegelt","Auflösen und Punkten am nächsten Silvester"],en:["Make predictions as a group","Sealed for a whole year","Reveal and score next New Year's Eve"]},
+   log:[], faq:[], words:["silvester"], play:""},
+  {id:"summstau", stores:{ios:"none",android:"none"}, name:"Summstau", status:"soon", color:"#e0a800", letter:"S",
    genre:{de:"Puzzle",en:"Puzzle"},
    text:{de:"Stau im Bienenstock: Schick die Bienen auf die Landeblumen und ernte Pixelbilder ab, Schicht für Schicht.",en:"Traffic jam in the beehive: send the bees to the landing flowers and harvest pixel pictures, layer by layer."},
    dict:{art:{de:"der",en:"noun"},pron:"/ˈzʊmʃtaʊ̯/",def:{de:"Verkehrsstörung im Bienenstock, bei der alle gleichzeitig raus wollen.",en:"A traffic jam in the beehive, caused by everyone wanting to get out at once."}},
@@ -777,7 +862,7 @@ const APPS = [
          en:["Bees only take off with a clear path upwards","Pixel pictures are harvested from the outside in","Ice bees and scarce landing flowers","Honey for boosters and hive upgrades, an album for finished pictures"]},
    log:[], faq:[{q:{de:"Kann ich Summstau vorher ausprobieren?",en:"Can I try Summstau first?"},a:{de:"Ja, hier auf der Seite gibt es eine Mini-Version im Bereich Spielen.",en:"Yes, there is a mini version right here on the site in the Play section."}}],
    words:["biene","stau"], play:""},
-  {id:"1-million-spiele", name:"1 Million Spiele", status:"soon", color:"#7a3cff", letter:"1M",
+  {id:"1-million-spiele", stores:{ios:"none",android:"none"}, name:"1 Million Spiele", status:"soon", color:"#7a3cff", letter:"1M",
    genre:{de:"Spielgenerator",en:"Game generator"},
    text:{de:"Jede Nummer von #1 bis #1.000.000 ist ein eigenes Spiel. Gleiche Nummer, gleiches Spiel, auf jedem Handy.",en:"Every number from #1 to #1,000,000 is its own game. Same number, same game, on every phone."},
    dict:{art:{de:"die",en:"noun"},pron:"/aɪ̯nə mɪˈli̯oːn ˈʃpiːlə/",def:{de:"Zahl, die man erst glaubt, wenn man Spiel #483.112 selbst gespielt hat.",en:"A number you only believe once you've played game #483,112 yourself."}},
@@ -785,14 +870,14 @@ const APPS = [
          en:["Game generator: mechanic, goal, speed, special rule and world come from the number","A quality filter removes unplayable combinations","Game of the day","Fully offline"]},
    log:[], faq:[{q:{de:"Sind das wirklich eine Million Spiele?",en:"Is it really a million games?"},a:{de:"Ja. Die App speichert keine fertigen Spiele, sondern baut jedes aus seiner Nummer zusammen. Wie das funktioniert, steht offen in der App.",en:"Yes. The app doesn't store finished games, it builds each one from its number. How that works is explained openly in the app."}}],
    words:["spiel","zahl"], play:""},
-  {id:"spieleschrank", name:"Spieleschrank", status:"soon", color:"#8a5a3b", letter:"SK",
+  {id:"spieleschrank", stores:{ios:"none",android:"none"}, name:"Spieleschrank", status:"soon", color:"#8a5a3b", letter:"SK",
    genre:{de:"Spielesammlung",en:"Game collection"},
    text:{de:"555 Klassiker in einem Schrank, von Schach und Mühle bis Sudoku und Kniffel. Ziel: 1.000. Gegen den Bot oder zu zweit am selben Handy.",en:"555 classics in one cupboard, from chess and nine men's morris to sudoku and dice. Goal: 1,000. Against the bot or two players on one phone."},
    dict:{art:{de:"der",en:"noun"},pron:"/ˈʃpiːləˌʃʁaŋk/",def:{de:"Möbelstück, aus dem beim Öffnen immer genau das Spiel fällt, das man nicht gesucht hat.",en:"A piece of furniture that, when opened, always drops exactly the game you weren't looking for."}},
    feat:{de:["Brett-, Karten-, Würfel-, Rätsel- und Sportspiele","Vier Stufen bis Hardcore, mit Krone für jeden Hardcore-Sieg","2-Spieler-Modus, Speichern und Fortsetzen","Spiel des Tages, Erfolge und fünf Farbthemen"],
          en:["Board, card, dice, puzzle and sports games","Four levels up to Hardcore, with a crown for every Hardcore win","2-player mode, save and resume","Game of the day, achievements and five colour themes"]},
    log:[], faq:[], words:["spiel","schach"], play:""},
-  {id:"schnapszahl", name:"Schnapszahl 55.555", status:"soon", color:"#e2456b", letter:"55",
+  {id:"schnapszahl", stores:{ios:"none",android:"none"}, name:"Schnapszahl 55.555", status:"soon", color:"#e2456b", letter:"55",
    genre:{de:"Spielesammlung",en:"Game collection"},
    text:{de:"55.555 eigene Spielvarianten auf einer Sammelkarte voller Schnaps-Inseln. Komplett offline.",en:"55,555 original game variants on a collection map full of islands. Completely offline."},
    dict:{art:{de:"die",en:"noun"},pron:"/ˈʃnapsˌtsaːl/",def:{de:"Zahl aus lauter gleichen Ziffern. Hier: die Anzahl der Spiele in einer einzigen App.",en:"A number made of identical digits. Here: the number of games in a single app."}},
@@ -824,9 +909,9 @@ const APPS = [
 ];
 const PHASES = {de:["Idee","Prototyp","Feinschliff","Testphase"],en:["Idea","Prototype","Polish","Testing"]};
 const FAQ_ALL = [
-  {q:{de:"Wie komme ich jetzt schon an die App?",en:"How can I get the app now?"},a:{de:"Melde dich unter Mitmachen als Tester. Du bekommst dann eine Einladung zum Test bei Google Play.",en:"Sign up as a tester under Join in. You'll get an invite to the test on Google Play."}},
+  {q:{de:"Wo bekomme ich die App?",en:"Where can I get the app?"},a:{de:"Oben auf der Seite stehen die Knöpfe zum App Store und zu Google Play. Steht dort „Kommt bald“, kannst du dich unter Mitmachen als Tester melden und die Android-Version vorab ausprobieren.",en:"The buttons to the App Store and Google Play are at the top of the page. If it says “Coming soon”, you can sign up as a tester under Join in and try the Android version early."}},
   {q:{de:"Wo melde ich einen Fehler?",en:"Where do I report a bug?"},a:{de:"Schreib an nounnounstudio@gmail.com, am besten mit Handymodell und kurzer Beschreibung.",en:"Write to nounnounstudio@gmail.com, ideally with your phone model and a short description."}},
-  {q:{de:"Gibt es die App auch fürs iPhone?",en:"Is there an iPhone version?"},a:{de:"Ja, immer öfter. Hörspur ist schon im App Store, Kratzbaum-Krawall hat die Apple-Prüfung bestanden und Schlittensause ist eingereicht. Weitere folgen.",en:"Yes, more and more. Hörspur is already on the App Store, Kratzbaum-Krawall has passed Apple review and Schlittensause has been submitted. More will follow."}}
+  {q:{de:"Gibt es die App auch fürs iPhone?",en:"Is there an iPhone version?"},a:{de:"Ja. Alle zwölf veröffentlichten Apps gibt es im App Store. Bei Google Play sind Kratzbaum-Krawall und Flatterhörnchen schon da, die anderen folgen.",en:"Yes. All twelve released apps are on the App Store. On Google Play, Kratzbaum-Krawall and Flatterhörnchen are already out, the others will follow."}}
 ];
 
 const WORDS = {
@@ -839,46 +924,76 @@ const WORDS = {
   podcast:{de:"Podcast",en:"podcast"}, team:{de:"Team",en:"team"}, schlitten:{de:"Schlitten",en:"sled"}, schnee:{de:"Schnee",en:"snow"},
   pfote:{de:"Pfote",en:"paw"}, brezel:{de:"Brezel",en:"pretzel"}, dummy:{de:"Dummy",en:"dummy"}, verein:{de:"Verein",en:"club"},
   medaille:{de:"Medaille",en:"medal"}, mauer:{de:"Stadtmauer",en:"town wall"}, silvester:{de:"Silvester",en:"New Year's Eve"},
-  baum:{de:"Christbaum",en:"Christmas tree"}, pflanze:{de:"Pflanze",en:"plant"}, sprache:{de:"Sprache",en:"language"}
+  baum:{de:"Christbaum",en:"Christmas tree"}, pflanze:{de:"Pflanze",en:"plant"}, wuerfel:{de:"Würfel",en:"die"}, karte:{de:"Sammelkarte",en:"trading card"}, haus:{de:"Haus",en:"house"}, kaffee:{de:"Kaffee",en:"coffee"}, sprache:{de:"Sprache",en:"language"}
 };
 
 const POSTS = [
-  {id:"schlittensause", date:"2026-11-16", tag:{de:"Release",en:"Release"}, words:["schlitten","schnee"],
+  {id:"zwoelf-apps-im-app-store", img:"zwoelf-apps", date:"2026-12-04", tag:{de:"Release",en:"Release"}, words:["spiel","studio"],
+   title:{de:"Zwölf Apps im App Store",en:"Twelve apps on the App Store"},
+   teaser:{de:"Vor einem Monat war noch alles im Test. Jetzt kannst du zwölf Apps von NOUN Studio auf dem iPhone laden, zwei davon auch bei Google Play.",en:"A month ago everything was still in testing. Now you can download twelve NOUN Studio apps on iPhone, two of them on Google Play too."},
+   body:{de:`<p>Anfang November lagen hier drei Apps im geschlossenen Test. Heute sind es zwölf, die jeder im App Store laden kann. Das ging schneller, als ich selbst gedacht hätte.</p><h2>Das ist schon da</h2><p>Zum Spielen gibt es Kratzbaum-Krawall, Flatterhörnchen, Schlittensause, Top Fragger, Gezinkt, Pflanzenstube &amp; Lädchen, Grading Café und Wohnwerk. Dazu kommen vier Apps für den Alltag: Hörspur für Podcasts, Katzenkompass für alle mit Katze, Ohne Bohne für alle, die weniger Kaffee trinken wollen, und Trödelradar für Flohmarktfans.</p><h2>Und Android?</h2><p>Kratzbaum-Krawall und Flatterhörnchen sind bei Google Play für alle freigegeben. Die anderen Apps laufen dort gerade durch Tests und Prüfungen und kommen nach und nach. Bei jeder App hier auf der Seite steht, wo du sie schon bekommst und wo sie bald erscheint.</p><p>Wenn du eine App ausprobierst, freue ich mich sehr über eine Bewertung im Store. Für ein kleines Studio macht jede einzelne einen Unterschied.</p>`,
+         en:`<p>At the start of November there were three apps in closed testing here. Today there are twelve that anyone can download from the App Store. That happened faster than even I expected.</p><h2>What's out</h2><p>For playing there's Kratzbaum-Krawall, Flatterhörnchen, Schlittensause, Top Fragger, Gezinkt, Pflanzenstube &amp; Lädchen, Grading Café and Wohnwerk. Plus four everyday apps: Hörspur for podcasts, Katzenkompass for cat owners, Ohne Bohne for anyone who wants less coffee, and Trödelradar for flea market fans.</p><h2>And Android?</h2><p>Kratzbaum-Krawall and Flatterhörnchen are available to everyone on Google Play. The other apps are going through testing and review there and will follow one by one. Every app on this site shows where you can already get it and where it's coming soon.</p><p>If you try one of the apps, a rating in the store would mean a lot. For a small studio, every single one makes a difference.</p>`}},
+  {id:"bauen-und-sammeln", img:"pflanzenstube", date:"2026-12-03", tag:{de:"Neu",en:"New"}, words:["pflanze","haus"],
+   title:{de:"Pflanzenstube und Wohnwerk: zwei Spiele zum Gestalten",en:"Pflanzenstube and Wohnwerk: two games for making things"},
+   teaser:{de:"Eins für alle, die Pflanzen lieben, eins für alle, die gern Häuser bauen. Beide ohne Zeitdruck.",en:"One for plant lovers, one for anyone who likes building houses. Both without time pressure."},
+   body:{de:`<p>Manche Spiele wollen, dass du schnell bist. Diese beiden nicht.</p><h2>Pflanzenstube &amp; Lädchen</h2><p>Du sammelst fast 150 echte Pflanzenarten, topfst um, behandelst Schädlinge und vermehrst deine Lieblinge mit Stecklingen oder Aussaat. Nebenan wartet dein eigenes kleines Lädchen mit Schaufenster und Stammkundschaft. Wer mag, holt sich den Gärtnerpass mit einer besonderen Sammlerpflanze jeden Monat.</p><h2>Wohnwerk</h2><p>Hier ziehst du Wände mit dem Finger, baust Keller und Dächer und richtest jedes Zimmer mit über 1.000 Möbeln ein. Es gibt keine Aufträge, nur dich und deine Ideen. Pünktlich zum Advent ist ein Weihnachtspaket dabei, mit Lebkuchenhaus und Schwibbogen.</p><p>Beide Spiele sind im App Store, Android folgt.</p>`,
+         en:`<p>Some games want you to be fast. These two don't.</p><h2>Pflanzenstube &amp; Lädchen</h2><p>You collect almost 150 real plant species, repot, treat pests and propagate your favourites from cuttings or seeds. Next door your own little shop is waiting, with a window display and regulars. If you like, the Gardener's Pass brings a special collector's plant every month.</p><h2>Wohnwerk</h2><p>Here you draw walls with your finger, build basements and roofs and furnish every room with over 1,000 items. There are no jobs, just you and your ideas. Just in time for Advent there's a Christmas pack with a gingerbread house and candle arches.</p><p>Both games are on the App Store, Android is coming.</p>`}},
+  {id:"grading-cafe-spiel", img:"grading-cafe", date:"2026-12-02", tag:{de:"Neu",en:"New"}, words:["karte","kaffee"],
+   title:{de:"Grading Café: Karten und Kaffee",en:"Grading Café: cards and coffee"},
+   teaser:{de:"Ein Café für Sammelkarten, zuerst als Spiel. Booster öffnen, Karten graden lassen, Kaffee brühen.",en:"A café for trading cards, first as a game. Open boosters, get cards graded, brew coffee."},
+   body:{de:`<p>Ich habe einen Traum: ein echtes Café, in dem man Sammelkarten kaufen, tauschen und graden lassen kann. Bis es so weit ist, gibt es das Grading Café schon mal als Spiel.</p><p>Du übernimmst ein kleines Café in einer Altstadtgasse, bedienst Gäste an der Kasse, öffnest Booster Karte für Karte und schickst die besten zum Grading, in der Hoffnung auf eine glatte 10. Mit der Zeit kaufst du im Großhandel ein, stellst Personal ein und richtest das Café nach deinem Geschmack ein.</p><p>Das Spiel ist im App Store. Alles rund um das echte Café findest du auf gradingcafe.de.</p>`,
+         en:`<p>I have a dream: a real café where you can buy, trade and grade trading cards. Until then, the Grading Café exists as a game.</p><p>You take over a small café in an old town lane, serve guests at the till, open boosters card by card and send the best ones off for grading, hoping for a perfect 10. Over time you buy wholesale, hire staff and decorate the café the way you like.</p><p>The game is on the App Store. Everything about the real café is at gradingcafe.de.</p>`}},
+  {id:"gezinkt-ist-da", img:"gezinkt", date:"2026-12-01", tag:{de:"Neu",en:"New"}, words:["wuerfel","zahl"],
+   title:{de:"Gezinkt: der unfairste Würfel der Welt",en:"Gezinkt: the most unfair die in the world"},
+   teaser:{de:"Sechs Sechsen am Stück. Mit einem Würfel, der fast nie die Sechs zeigt.",en:"Six sixes in a row. With a die that almost never shows a six."},
+   body:{de:`<p>Am Anfang zeigt der Würfel nur in 5 % der Würfe eine Sechs. Dein Ziel sind sechs Sechsen in Folge. Die Chance dafür liegt anfangs bei 1 zu 64 Millionen.</p><p>Also tippst du, verdienst mit jedem Wurf ein paar Taler und feilst damit am Würfel, bis er dir ein bisschen mehr gehorcht. Irgendwann stehen da fünf Sechsen. Und dann eine Eins.</p><p>Wichtig war mir, dass alles ehrlich ist: Die Chance, die das Spiel anzeigt, ist genau die, mit der gewürfelt wird. Gezinkt ist im App Store, Android folgt.</p>`,
+         en:`<p>At first the die only shows a six in 5% of rolls. Your goal is six sixes in a row. The chance starts at 1 in 64 million.</p><p>So you tap, earn a few coins with every roll and use them to file the die until it obeys you a little more. At some point you have five sixes. And then a one.</p><p>It mattered to me that everything is honest: the chance the game shows is exactly the chance used. Gezinkt is on the App Store, Android is coming.</p>`}},
+  {id:"helfer-fuer-den-alltag", img:"katzenkompass", date:"2026-11-30", tag:{de:"Neu",en:"New"}, words:["katze","kaffee"],
+   title:{de:"Katzenkompass und Ohne Bohne",en:"Katzenkompass and Ohne Bohne"},
+   teaser:{de:"Zwei Apps, die keine Spiele sind: eine für deine Katze, eine für deinen Kaffeekonsum.",en:"Two apps that aren't games: one for your cat, one for your coffee habit."},
+   body:{de:`<p>Nicht alles bei NOUN Studio ist ein Spiel.</p><h2>Katzenkompass</h2><p>Ein ausführlicher Katzenratgeber, der sich auf deine Katze einstellt. Du legst ein Profil an, und die App gibt dir Tipps, die zu Alter, Lebensweise und Charakter passen. Dazu kommen ein Tages-Check in 20 Sekunden, ein Notfall-Modus und ein Giftchecker. Den Tierarzt ersetzt die App nicht, aber sie hilft einzuschätzen, wie dringend etwas ist.</p><h2>Ohne Bohne</h2><p>Für alle, die beim Kaffee mal genauer hinschauen wollen. Du kannst nur mitschreiben, weniger trinken oder ganz aufhören. Die App zeigt dir, wie viel Geld du sparst und was dabei in deinem Körper passiert.</p><p>Beide Apps sind im App Store, Android folgt.</p>`,
+         en:`<p>Not everything at NOUN Studio is a game.</p><h2>Katzenkompass</h2><p>An in-depth cat guide that adapts to your cat. You create a profile, and the app gives you tips that fit age, lifestyle and character. On top of that there's a 20-second daily check, an emergency mode and a poison checker. It doesn't replace the vet, but it helps you judge how urgent something is.</p><h2>Ohne Bohne</h2><p>For anyone who wants to take a closer look at their coffee. You can just track, drink less or quit entirely. The app shows how much money you save and what happens in your body along the way.</p><p>Both apps are on the App Store, Android is coming.</p>`}},
+  {id:"kratzbaum-krawall-ueberall", img:"kratzbaum", date:"2026-11-29", tag:{de:"Update",en:"Update"}, words:["kratzbaum","katze"],
+   title:{de:"Kratzbaum-Krawall gibt es jetzt überall",en:"Kratzbaum-Krawall is now everywhere"},
+   teaser:{de:"Für alle bei Google Play, auf iPhone und iPad, mit Widgets und neuem App-Symbol.",en:"For everyone on Google Play, on iPhone and iPad, with widgets and a new app icon."},
+   body:{de:`<p>Mein erstes Spiel ist erwachsen geworden. Kratzbaum-Krawall ist bei Google Play nicht mehr nur im Test, sondern für alle da. Im App Store läuft es jetzt auch auf dem iPad.</p><p>Mit den letzten Updates kamen ein Ladebildschirm, ein neues App-Symbol mit der Katze auf dem Kratzbaum, ein X zum Schließen in jedem Menü und Widgets für den Startbildschirm. So siehst du schon auf dem Handy, wie es den Katzen im Haus geht.</p>`,
+         en:`<p>My first game has grown up. Kratzbaum-Krawall is no longer just in testing on Google Play, it's available to everyone. On the App Store it now runs on iPad too.</p><p>The latest updates brought a loading screen, a new app icon with the cat on the cat tree, an X to close every menu and home screen widgets. So you can see how the cats in the house are doing right from your phone.</p>`}},
+  {id:"schlittensause", img:"schlittensause", date:"2026-11-16", tag:{de:"Release",en:"Release"}, words:["schlitten","schnee"],
    title:{de:"Schlittensause: mein erstes Weihnachtsspiel",en:"Schlittensause: my first Christmas game"},
    teaser:{de:"Ein 3D-Schlittenrennen mit Adventskalender, Geist-Rennen und Schneeballschlacht. Eingereicht bei Google und Apple.",en:"A 3D sled race with an advent calendar, ghost races and a snowball fight. Submitted to Google and Apple."},
    body:{de:`<p>Zu Weihnachten wollte ich ein Spiel haben, das sich nach Winter anfühlt. Herausgekommen ist Schlittensause: ein Schlittenrennen in 3D, bei dem es nur um eins geht, als Erster unten anzukommen.</p><h2>Was drin ist</h2><p>Mehrere Strecken, auch gespiegelt, ein Pokal-Modus, Zeitfahren gegen den eigenen Geist und ein Geist-Code, mit dem du Freunde herausforderst. Dazu Abkürzungen, Raketenstart und Windschatten. Für die Adventszeit gibt es einen Adventskalender, einen Geschenke-Modus und eine Schneeballschlacht-Arena.</p><p>Schlitten gibt es in verschiedenen Bauarten, nicht nur in anderen Farben. Gespielt wird hoch oder quer, wie du magst.</p><p>Am 16. November habe ich Schlittensause bei Google Play und im App Store eingereicht. Jetzt wird geprüft, und ich bessere nach, wo es nötig ist. Ziel: rechtzeitig vor Weihnachten.</p>`,
          en:`<p>For Christmas I wanted a game that feels like winter. The result is Schlittensause: a 3D sled race where only one thing matters, getting to the bottom first.</p><h2>What's in it</h2><p>Several tracks, mirrored versions too, a cup mode, time trials against your own ghost and a ghost code to challenge friends. Plus shortcuts, rocket starts and slipstreams. For Advent there's an advent calendar, a gift mode and a snowball arena.</p><p>Sleds come in different builds, not just different colours. Play in portrait or landscape, whichever you like.</p><p>On 16 November I submitted Schlittensause to Google Play and the App Store. Review is under way, and I'll fix whatever needs fixing. The goal: in time for Christmas.</p>`}},
-  {id:"kratzbaum-45-sprachen", date:"2026-11-16", tag:{de:"Update",en:"Update"}, words:["kratzbaum","sprache"],
+  {id:"kratzbaum-45-sprachen", img:"kratzbaum", date:"2026-11-16", tag:{de:"Update",en:"Update"}, words:["kratzbaum","sprache"],
    title:{de:"Kratzbaum-Krawall spricht jetzt 45 Sprachen",en:"Kratzbaum-Krawall now speaks 45 languages"},
    teaser:{de:"Update 1.2 ist fertig: neue Sprachen, Bauteile, die sich anpassen, und eine lange Liste kleiner Korrekturen.",en:"Update 1.2 is done: new languages, parts that adapt, and a long list of small fixes."},
    body:{de:`<p>Katzen verstehen jede Sprache, solange es um Leckerli geht. Kratzbaum-Krawall jetzt auch: Update 1.2 bringt 45 Sprachen direkt ins Spiel. Beim ersten Start ist die Sprache deines Handys schon ausgewählt, ändern kannst du sie jederzeit in den Einstellungen, mit Suche.</p><h2>Bauteile, die mitdenken</h2><p>Neu ist ein Knopf, mit dem sich ein Bauteil an die Form des Teils darunter anpasst. Aus eckig wird rund, wo es passt und gut aussieht. Dazu kommen viele Korrekturen, vor allem im Katzenhaus, unter anderem neue Animationen fürs Schlafen, Bürsten und Füttern.</p><p>Außerdem hat Kratzbaum-Krawall die Apple-Prüfung bestanden. Die iPhone-Version ist damit auf dem Weg in den App Store.</p>`,
          en:`<p>Cats understand every language as long as treats are involved. Now so does Kratzbaum-Krawall: update 1.2 brings 45 languages right into the game. On first launch your phone's language is preselected, and you can change it any time in the settings, with search.</p><h2>Parts that think along</h2><p>New is a button that makes a part adapt to the shape of the one below. Square turns round, where it fits and looks good. Plus lots of fixes, especially in the cat house, including new animations for sleeping, brushing and feeding.</p><p>Kratzbaum-Krawall has also passed Apple review, so the iPhone version is on its way to the App Store.</p>`}},
-  {id:"hoerspur-im-app-store", date:"2026-11-14", tag:{de:"Release",en:"Release"}, words:["podcast"],
+  {id:"hoerspur-im-app-store", img:"hoerspur", date:"2026-11-14", tag:{de:"Release",en:"Release"}, words:["podcast"],
    title:{de:"Hörspur ist im App Store",en:"Hörspur is on the App Store"},
    teaser:{de:"Meine erste App im App Store: ein Tracker für alle, die mehr Podcasts hören, als sie sich merken können.",en:"My first app on the App Store: a tracker for anyone who listens to more podcasts than they can keep track of."},
    body:{de:`<p>Für Serien gibt es Apps, die sich jede Folge merken. Für Podcasts habe ich so etwas nie gefunden, also habe ich es gebaut. Hörspur ist ein Podcast-Tracker: Du folgst deinen Podcasts, hakst Folgen ab und siehst, wie viel du schon gehört hast.</p><p>Abgespielt wird in Hörspur nichts. Hören kannst du weiter, wo du willst. Hörspur merkt sich nur, wo du stehst, und zeigt dir, was neu ist.</p><h2>Erst Apple, dann Google</h2><p>Seit dem 14. November ist Hörspur öffentlich im App Store. Für Android läuft gerade der geschlossene Test bei Google Play. Und das nächste Update ist schon in Arbeit.</p>`,
          en:`<p>There are apps for TV shows that remember every episode. I never found one for podcasts, so I built it. Hörspur is a podcast tracker: follow your podcasts, tick off episodes and see how much you've listened to.</p><p>Hörspur doesn't play anything. Keep listening wherever you like. Hörspur just remembers where you are and shows you what's new.</p><h2>Apple first, then Google</h2><p>Since 14 November Hörspur has been publicly available on the App Store. On Android it's in closed testing on Google Play. And the next update is already in the works.</p>`}},
-  {id:"vier-releases", date:"2026-11-09", tag:{de:"Release",en:"Release"}, words:["spiel","biene","zahl"],
+  {id:"vier-releases", img:"vier-apps", date:"2026-11-09", tag:{de:"Release",en:"Release"}, words:["spiel","biene","zahl"],
    title:{de:"Vier Apps in drei Tagen",en:"Four apps in three days"},
    teaser:{de:"Summstau, 1 Million Spiele, Spieleschrank und Schnapszahl 55.555 gehen diese Woche zu Google Play.",en:"Summstau, 1 Million Games, Spieleschrank and Schnapszahl 55,555 go to Google Play this week."},
    body:{de:`<p>Diese Woche wird voll. Von Montag bis Mittwoch sollen vier neue Apps zu Google Play:</p><p><b>9. November:</b> Summstau, mein Bienen-Puzzle, und 1 Million Spiele, ein Spielgenerator, bei dem jede Nummer ein eigenes Spiel ist.<br><b>10. November:</b> Spieleschrank mit 555 Spielen, von Schach bis Sudoku.<br><b>11. November:</b> Schnapszahl 55.555 mit 55.555 eigenen Spielvarianten auf einer Inselkarte.</p><p>Alle vier starten zuerst im Test. Wenn du dabei sein willst, meld dich unter Mitmachen als Tester.</p>`,
          en:`<p>Busy week ahead. From Monday to Wednesday I'm uploading four new apps to Google Play:</p><p><b>9 November:</b> Summstau, my bee puzzle, and 1 Million Games, a game generator where every number is its own game.<br><b>10 November:</b> Spieleschrank with 555 games, from chess to sudoku.<br><b>11 November:</b> Schnapszahl 55,555 with 55,555 original game variants on an island map.</p><p>All four start in testing first. If you want in, sign up as a tester under Join in.</p>`}},
-  {id:"summstau-ist-da", date:"2026-11-09", tag:{de:"Werkstatt",en:"Workshop"}, words:["biene","stau"],
+  {id:"summstau-ist-da", img:"summstau", date:"2026-11-09", tag:{de:"Werkstatt",en:"Workshop"}, words:["biene","stau"],
    title:{de:"Wie Summstau entstanden ist",en:"How Summstau came about"},
    teaser:{de:"Aus einem Bus-Puzzle wurde ein Bienenstock. Und die Pixel verschwinden nicht einfach, sie werden abgebaut.",en:"A bus puzzle turned into a beehive. And the pixels don't just vanish, they get harvested."},
    body:{de:`<p>Ich mag die Stau-Puzzles, bei denen Busse und Fahrgäste in der richtigen Reihenfolge loslegen müssen. Das Prinzip ist genial, das Thema eher nicht. Also wurde aus dem Parkplatz ein Bienenstock.</p><h2>Die Regeln</h2><p>Die Bienen stecken im Stau. Losfliegen kann nur, wer einen freien Weg nach oben hat. Draußen landet die Biene auf einer Landeblume und baut vom Pixelbild ab, was ihre Farbe hat, immer von außen nach innen. Sind alle Blumen besetzt und keine Biene findet mehr etwas, heißt es: Summstau.</p><h2>Abbauen statt verschwinden</h2><p>Mir war wichtig, dass sich jeder Zug gut anfühlt. Deshalb fliegen die Pixel sichtbar zur Biene, statt einfach zu verschwinden. Eine kleine Version kannst du hier auf der Seite spielen.</p>`,
          en:`<p>I love those traffic-jam puzzles where buses and passengers have to move in the right order. Brilliant mechanic, less brilliant theme. So the car park became a beehive.</p><h2>The rules</h2><p>The bees are stuck in a jam. Only a bee with a clear path upwards can take off. Outside, it lands on a landing flower and harvests its colour from the pixel picture, always from the outside in. If every flower is taken and no bee finds anything, it's a Summstau.</p><h2>Harvesting instead of vanishing</h2><p>I wanted every move to feel good. So the pixels visibly fly to the bee instead of just disappearing. You can play a small version right here on the site.</p>`}},
-  {id:"troedelradar-im-test", date:"2026-11-07", tag:{de:"Test",en:"Testing"}, words:["flohmarkt"],
+  {id:"troedelradar-im-test", img:"troedelradar", date:"2026-11-07", tag:{de:"Test",en:"Testing"}, words:["flohmarkt"],
    title:{de:"Trödelradar ist im Test",en:"Trödelradar is in testing"},
    teaser:{de:"Rund 1.800 Flohmärkte, über 9.000 Termine und eine App, die sie alle findet.",en:"Around 1,800 flea markets, more than 9,000 dates and one app that finds them all."},
    body:{de:`<p>Trödelradar beantwortet eine einfache Frage: Wo ist am Wochenende ein Flohmarkt in meiner Nähe? Du gibst deine Postleitzahl ein und siehst, was in der Umgebung los ist.</p><p>Drin sind rund 1.800 Märkte mit über 9.000 Terminen bis ins Jahr 2027. Viele davon habe ich bei den Veranstaltern bestätigen lassen. Mit der Routenplanung klapperst du mehrere Märkte an einem Tag ab, die Navigation übernimmt Google Maps.</p><p>Gestartet wird in Wellen: erst Märkte, Routen und Funde, später Standplätze und mehr. Die App ist jetzt im geschlossenen Test bei Google Play.</p>`,
          en:`<p>Trödelradar answers one simple question: where is a flea market near me this weekend? Enter your postcode and see what's on nearby.</p><p>It covers around 1,800 markets with more than 9,000 dates into 2027, many of them confirmed with the organisers. Route planning lets you visit several markets in one day, Google Maps handles the navigation.</p><p>The launch comes in waves: markets, routes and finds first, stalls and more later. The app is now in closed testing on Google Play.</p>`}},
-  {id:"warum-noun", date:"2026-11-05", tag:{de:"Studio",en:"Studio"}, words:["studio","ding"],
+  {id:"warum-noun", img:"noun", date:"2026-11-05", tag:{de:"Studio",en:"Studio"}, words:["studio","ding"],
    title:{de:"Warum mein Studio NOUN heißt",en:"Why my studio is called NOUN"},
    teaser:{de:"Ein Substantiv ist ein Wort für ein Ding. Und fast jede meiner Ideen fängt mit einem Ding an.",en:"A noun is a word for a thing. And almost every idea of mine starts with a thing."},
    body:{de:`<p>Ein Kratzbaum. Ein Ameisenhaus. Eine Eieruhr. Wenn ich auf meine Projektliste schaue, steht da fast immer zuerst ein Gegenstand. Daraus entsteht dann die Frage, welches Spiel oder welche App darin steckt.</p><p>Deshalb NOUN, englisch für Substantiv. Der Name erinnert mich daran, bei den Dingen anzufangen und nicht bei dem, was gerade alle anderen machen.</p><p>Und falls du ein Ding hast, aus dem eine App werden sollte: Dafür gibt es den Ideenkasten.</p>`,
          en:`<p>A cat tree. An ant nest. An egg timer. When I look at my project list, there is almost always an object first. Then comes the question of what game or app is hiding inside it.</p><p>Hence NOUN. The name reminds me to start with things, not with whatever everyone else is doing right now.</p><p>And if you have a thing that should become an app: that is what the idea box is for.</p>`}},
-  {id:"die-erste-app", date:"2026-11-01", tag:{de:"Werkstatt",en:"Workshop"}, words:["kratzbaum","katze","werkstatt"],
+  {id:"die-erste-app", img:"kratzbaum", date:"2026-11-01", tag:{de:"Werkstatt",en:"Workshop"}, words:["kratzbaum","katze","werkstatt"],
    title:{de:"Die erste App: Kratzbaum-Krawall",en:"The first app: Kratzbaum-Krawall"},
    teaser:{de:"Fünf Katzen, ein Leckerli-Budget und ein Chromebook. Wie mein erstes Spiel zu Google Play kam.",en:"Five cats, a budget of treats and a Chromebook. How my first game made it to Google Play."},
    body:{de:`<p>Kratzbaum-Krawall war das Projekt, mit dem ich mein Google-Play-Konto eingeweiht habe. Du baust mit einem Leckerli-Budget einen Kratzbaum, und dann kommen Archie, May, Dori, Leopold und Nala und testen ihn. Nicht vorsichtig.</p><p>Aus der Idee wurde schnell ein großes Spiel: über 30 Level vom Wohnzimmer bis ins Weltall, Rettungsmissionen, ein Duell zu zweit und ein Katzenhaus, in dem man die Katzen pflegt.</p><h2>Bauen ohne Android Studio</h2><p>Ich arbeite am Chromebook und am Handy, Android Studio läuft da nicht. Deshalb baue ich meine Apps über GitHub und Codemagic in der Cloud. Es war nicht alles glatt, aber es ist online. Und das war das Ziel.</p>`,
@@ -893,8 +1008,8 @@ const NOUNS = {
 const PRESS = {
   short:{de:"NOUN Studio ist ein Ein-Mann-Studio aus Rothenburg ob der Tauber, das Apps und Spiele für Android und iOS entwickelt. Jede Idee beginnt mit einem Ding.",
          en:"NOUN Studio is a one-person studio from Rothenburg ob der Tauber, Germany, making apps and games for Android and iOS. Every idea starts with a thing."},
-  long:{de:"NOUN Studio wurde im November 2026 von Jason in Rothenburg ob der Tauber gegründet. Der Name kommt vom englischen Wort für Substantiv: Fast jede App des Studios beginnt mit einem Gegenstand, vom Kratzbaum über den Bienenstock bis zum Flohmarkt. Der Podcast-Tracker Hörspur ist seit dem 14. November im App Store. Kratzbaum-Krawall, Flatterhörnchen, Trödelradar, Hörspur und Top Fragger sind im geschlossenen Test bei Google Play, Kratzbaum-Krawall hat außerdem die Apple-Prüfung bestanden. Zu Weihnachten 2026 kommt das 3D-Schlittenrennen Schlittensause.",
-        en:"NOUN Studio was founded in November 2026 by Jason in Rothenburg ob der Tauber, Germany. The name comes from the word itself: almost every app the studio makes starts with an object, from a cat tree to a beehive to a flea market. The podcast tracker Hörspur has been on the App Store since 14 November. Kratzbaum-Krawall, Flatterhörnchen, Trödelradar, Hörspur and Top Fragger are in closed testing on Google Play, and Kratzbaum-Krawall has also passed Apple review. For Christmas 2026 comes the 3D sled race Schlittensause."}
+  long:{de:"NOUN Studio wurde im November 2026 von Jason in Rothenburg ob der Tauber gegründet. Der Name kommt vom englischen Wort für Substantiv: Fast jede App des Studios beginnt mit einem Gegenstand, vom Kratzbaum über den Würfel bis zum Flohmarkt. Anfang Dezember 2026 sind zwölf Apps im App Store, darunter das 3D-Bauspiel Kratzbaum-Krawall, das Weihnachtsrennen Schlittensause, das Sammelspiel Pflanzenstube &amp; Lädchen und der Podcast-Tracker Hörspur. Kratzbaum-Krawall und Flatterhörnchen gibt es auch bei Google Play, die übrigen Apps folgen dort nach und nach.",
+        en:"NOUN Studio was founded in November 2026 by Jason in Rothenburg ob der Tauber, Germany. The name comes from the word itself: almost every app the studio makes starts with an object, from a cat tree to a die to a flea market. As of early December 2026, twelve apps are on the App Store, including the 3D building game Kratzbaum-Krawall, the Christmas racer Schlittensause, the collecting game Pflanzenstube &amp; Lädchen and the podcast tracker Hörspur. Kratzbaum-Krawall and Flatterhörnchen are also on Google Play, with the other apps following there step by step."}
 };
 
 const LEGAL = {
@@ -916,7 +1031,7 @@ const I = {
   hero_cta1:["Apps ansehen","See the apps"], hero_cta2:["Direkt spielen","Play right now"],
   fact1:["Apps bei Google Play","apps on Google Play"], fact2:["Projekte in der Werkstatt","projects in the workshop"], fact3:["Mensch dahinter","human behind it"],
   apps_h:["Apps &amp; Spiele","Apps &amp; games"],
-  apps_lead:["Was schon im Play Store ist, was gerade fertig wird und was noch in der Werkstatt liegt. Tipp auf eine App für alle Details.","What's already on the Play Store, what's nearly done and what's still in the workshop. Tap an app for all the details."],
+  apps_lead:["Was du schon spielen kannst, was gerade fertig wird und was noch in der Werkstatt liegt. Bei jeder App siehst du, ob es sie fürs iPhone, für Android oder für beides gibt.","What you can play right now, what's nearly done and what's still in the workshop. Each app shows whether it's out for iPhone, Android or both."],
   apps_side:["Plural: die Apps","plural: apps"], f_all:["Alle","All"], f_live:["Im Store","In the store"], f_dev:["In Arbeit","In progress"],
   shop_h:["In der Werkstatt","In the workshop"],
   shop_lead:["Daran arbeite ich gerade. Stimm ab, auf welches Projekt du dich am meisten freust. Eine Stimme pro Person, du kannst sie jederzeit ändern.","This is what I'm working on. Vote for the project you're most looking forward to. One vote per person, you can change it any time."],
@@ -1005,7 +1120,7 @@ Object.assign(I, {
   ding_empty:["Diesen Monat stehen noch keine Kandidaten fest.","No candidates picked for this month yet."],
   ding_first:["Das erste Ding des Monats wird im Dezember gekürt.","The first thing of the month will be crowned in December."],
   hero_cta2:["Summstau Mini spielen","Play Summstau Mini"],
-  fact1:["App im App Store","app on the App Store"], fact2:["Apps im Test bei Google Play","apps in testing on Google Play"], fact3:["Projekte in der Werkstatt","projects in the workshop"],
+  fact1:["Apps im App Store","apps on the App Store"], fact2:["Spiele bei Google Play, 10 weitere folgen","games on Google Play, 10 more to follow"], fact3:["Projekte in der Werkstatt","projects in the workshop"],
   f_live:["Bei Google Play","On Google Play"],
   play_lead:["Eine kleine Version von Summstau zum Ausprobieren. Ernte das Pixelbild ab, bevor die Landeblumen voll sind.","A small version of Summstau to try out. Harvest the pixel picture before the landing flowers fill up."],
   g_level:["Level","Level"], g_px:["Pixel übrig","pixels left"], g_extra:["+1 Landeblume","+1 landing flower"], g_reset:["Neu starten","Restart"],
@@ -1023,9 +1138,11 @@ Object.assign(I, {
   tl3:["Hörspur erscheint im App Store, Kratzbaum-Krawall besteht die Apple-Prüfung","Hörspur launches on the App Store, Kratzbaum-Krawall passes Apple review"],
   tl5:["Kratzbaum-Krawall 1.2 mit 45 Sprachen, Schlittensause eingereicht","Kratzbaum-Krawall 1.2 with 45 languages, Schlittensause submitted"],
   tl4:["Saisonmärkte in Trödelradar","Seasonal markets in Trödelradar"],
+  tl6:["Kratzbaum-Krawall und Flatterhörnchen für alle bei Google Play","Kratzbaum-Krawall and Flatterhörnchen available to everyone on Google Play"],
+  tl7:["Zwölf Apps im App Store, von Pflanzenstube bis Ohne Bohne","Twelve apps on the App Store, from Pflanzenstube to Ohne Bohne"],
   test_lead:["Spiel neue Apps vor allen anderen und hilf mit deinem Feedback. Du brauchst ein Android-Handy und die E-Mail-Adresse deines Google-Kontos.","Play new apps before anyone else and help with your feedback. You need an Android phone and the email address of your Google account."],
-  fs_apps:["Veröffentlicht und im Test","Released and in testing"],
-  st_test:["Im Test bei Google Play","In testing on Google Play"], st_soon:["Upload","Upload"], st_soon2:["Bald bei Google Play","Coming to Google Play"], st_dev:["In Arbeit","In progress"],
+  fs_apps:["Veröffentlicht","Released"],
+  st_test:["Im Test bei Google Play","In testing on Google Play"], st_live:["Jetzt spielbar","Available now"], st_notyet:["Noch nicht erschienen","Not released yet"], f_live:["Jetzt spielen","Play now"], f_soon:["Bald","Coming soon"], pl_ios:["iPhone","iPhone"], pl_android:["Android","Android"], ps_live:["✓","✓"], ps_soon:["bald","soon"], ps_none:["noch nicht","not yet"], store_ios:["App Store","App Store"], store_android:["Google Play","Google Play"], store_get:["Jetzt laden","Download on"], store_soon:["Kommt bald","Coming soon"], store_none:["Noch nicht erschienen","Not released yet"], live_h:["Jetzt spielbar","Available now"], st_soon:["Upload","Upload"], st_soon2:["Bald bei Google Play","Coming to Google Play"], st_dev:["In Arbeit","In progress"],
   want_test:["Als Tester melden","Sign up to test"], test_join:["Jetzt mittesten","Join the test"]
 });
 
@@ -1071,7 +1188,20 @@ document.addEventListener("click", e => {
   copyText(b.dataset.copy || document.getElementById(b.dataset.copyEl).textContent);
 });
 const iconHtml = (a,extra="") => a.img ? `<div class="icon img ${extra}" aria-hidden="true"><img src="${a.img}" alt="" loading="lazy" width="56" height="56"></div>` : `<div class="icon ${extra}" style="background:${a.color}" aria-hidden="true">${a.letter}</div>`;
-const statusLabel = a => a.badge ? L(a.badge) : a.status==="soon" && !a.date ? t("st_soon2") : a.status==="soon" ? `${t("st_soon")} ${new Date(a.date+"T12:00:00").toLocaleDateString(lang==="en"?"en-GB":"de-DE",{day:"numeric",month:"short"})}` : t("st_"+a.status);
+const APPLE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>';
+const PLAY_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.2 2.6c-.3.3-.4.7-.4 1.2v16.4c0 .5.1.9.4 1.2l9.3-9.4-9.3-9.4zm10.5 10.6 2.6 2.6-11 6.3c-.4.2-.8.3-1.1.2l9.5-9.1zm0-2.4L5.2 1.7c.3-.1.7 0 1.1.2l11 6.3-2.6 2.6zm3.8 4.2-3-2.9 3-3 3.4 2c.9.5.9 1.4 0 1.9l-3.4 2z"/></svg>';
+const storeState = (a,k) => { const v = a.stores && a.stores[k]; return !v ? "none" : /^https?:/.test(v) ? "live" : v; };
+const storePills = a => a.stores ? ["ios","android"].map(k => {
+  const st = storeState(a,k);
+  return `<span class="pill ${st}">${k==="ios"?APPLE_SVG:PLAY_SVG}<span>${t("pl_"+k)}</span><b>${t("ps_"+st)}</b></span>`;
+}).join("") : "";
+const storeButtons = a => ["ios","android"].map(k => {
+  const st = storeState(a,k), name = t(k==="ios"?"store_ios":"store_android"), ic = k==="ios"?APPLE_SVG:PLAY_SVG;
+  return st==="live"
+    ? `<a class="store-btn live" href="${esc(a.stores[k])}" target="_blank" rel="noopener">${ic}<span><small>${t("store_get")}</small>${name}</span></a>`
+    : `<span class="store-btn ${st}" aria-disabled="true">${ic}<span><small>${t(st==="soon"?"store_soon":"store_none")}</small>${name}</span></span>`;
+}).join("");
+const statusLabel = a => a.status==="live" ? t("st_live") : a.stores && a.status==="soon" && storeState(a,"ios")==="none" && storeState(a,"android")==="none" ? t("st_notyet") : a.status==="soon" && !a.date ? t("st_soon2") : a.status==="soon" ? `${t("st_soon")} ${new Date(a.date+"T12:00:00").toLocaleDateString(lang==="en"?"en-GB":"de-DE",{day:"numeric",month:"short"})}` : t("st_"+a.status);
 const appById = id => APPS.find(a => a.id===id);
 const wordChip = w => `<a class="word" href="#wort-${w}">${esc(L(WORDS[w]))}</a>`;
 
@@ -1087,8 +1217,13 @@ document.getElementById("rand-btn").addEventListener("click", () => rollNoun(tru
 
 /* ============ Apps ============ */
 let currentFilter = "alle";
+function renderLiveStrip(){
+  const el = document.getElementById("live-strip"); if(!el) return;
+  el.innerHTML = APPS.filter(a => a.status==="live").map(a => `<a href="#app-${a.id}"><img src="${a.img}" alt="" width="64" height="64" loading="lazy">${esc(a.name)}</a>`).join("");
+}
 function renderApps(filter){
-  const list = APPS.filter(a => filter==="alle" || (filter==="live" ? a.status!=="dev" : a.status==="dev"));
+  renderLiveStrip();
+  const list = APPS.filter(a => filter==="alle" || a.status===filter);
   document.getElementById("app-grid").innerHTML = list.map(a => `
     <a class="app" href="#app-${a.id}">
       <div class="app-top">
@@ -1096,6 +1231,7 @@ function renderApps(filter){
         <div><h3>${esc(a.name)}</h3><div class="genre">${esc(L(a.genre))}</div></div>
       </div>
       <p>${esc(L(a.text))}</p>
+      ${a.stores ? `<div class="pills">${storePills(a)}</div>` : ""}
       <div class="app-foot"><span class="status ${a.status}">${statusLabel(a)}</span><span class="more">${t("more")} →</span></div>
     </a>`).join("");
 }
@@ -1113,7 +1249,7 @@ function renderAppPage(a){
   const shots = a.shots ? Array.from({length:a.shots},(_,i)=>`<button type="button" class="shot" data-src="shots/${a.id}-${i+1}.webp" aria-label="Screenshot ${i+1}"><img src="shots/${a.id}-${i+1}.webp" alt="${esc(a.name)} Screenshot ${i+1}" loading="lazy" width="360" height="740"></button>`).join("") : "";
   const store = a.status==="dev"
     ? `<a class="btn primary" href="#mitmachen">${t("want_test")}</a><a class="btn" href="#werkstatt">${t("vote_this")}</a>`
-    : (a.play ? `<a class="btn primary" href="${esc(a.play)}" target="_blank" rel="noopener">${t("get_play")}</a>` : `<a class="btn primary" href="#mitmachen">${t("test_join")}</a>`);
+    : storeButtons(a) + (storeState(a,"android")==="soon" ? `<a class="btn small" href="#mitmachen">${t("test_join")}</a>` : "");
   const log = a.log.length
     ? `<ol class="log">${a.log.map(l=>`<li><span class="v">v${l.v}</span><span><b>${esc(l.d)}</b><br>${esc(L(l.t))}</span></li>`).join("")}</ol>`
     : `<p class="muted" style="margin:0 0 4px">${t("no_log")}</p>${phaseHtml(a.phase ?? 3)}`;
@@ -1210,7 +1346,7 @@ async function submitTo(form, table, row, okKey){
 function renderTesterApps(){
   const box = document.getElementById("tester-apps");
   const checked = new Set([...box.querySelectorAll("input:checked")].map(i=>i.value));
-  box.innerHTML = APPS.filter(a => a.status!=="dev").map(a =>
+  box.innerHTML = APPS.filter(a => storeState(a,"android")==="soon").map(a =>
     `<label class="check"><input type="checkbox" value="${a.id}" ${checked.has(a.id)?"checked":""}> ${esc(a.name)}</label>`).join("");
 }
 document.getElementById("idea-form").addEventListener("submit", e => {
@@ -1246,7 +1382,8 @@ document.getElementById("contact-form").addEventListener("submit", e => {
 /* ============ Blog + Lexikon ============ */
 function renderPosts(){
   document.getElementById("post-list").innerHTML = POSTS.map(p => `
-    <a class="post-row" href="#${p.id}">
+    <a class="post-row${p.img?" has-img":""}" href="#${p.id}">
+      ${p.img ? `<img class="thumb" src="blog/${p.img}.webp" alt="" loading="lazy" width="150" height="75">` : ""}
       <time class="mono" datetime="${p.date}">${fmt(p.date)}</time>
       <div><h3>${esc(L(p.title))}</h3><p>${esc(L(p.teaser))}</p></div>
       <span class="tag">${esc(L(p.tag))}</span>
@@ -1501,14 +1638,14 @@ function ssRelabel(){ if(!ss) return; document.getElementById("g-pic").textConte
 /* ============ Werkstatt-Ticker ============
    Live kommen die Einträge aus der Supabase-Tabelle "ticker". Diese Liste ist der Ersatz, solange keine Verbindung besteht. */
 const TICKER_FALLBACK = [
-  {datum:"2026-11-16", text_de:"Schlittensause ist bei Google Play und im App Store eingereicht.", text_en:"Schlittensause has been submitted to Google Play and the App Store.", link:"#schlittensause"},
-  {datum:"2026-11-16", text_de:"Kratzbaum-Krawall 1.2 ist fertig: 45 Sprachen und Bauteile, die sich anpassen.", text_en:"Kratzbaum-Krawall 1.2 is done: 45 languages and parts that adapt.", link:"#kratzbaum-45-sprachen"},
-  {datum:"2026-11-14", text_de:"Hörspur ist öffentlich im App Store.", text_en:"Hörspur is live on the App Store.", link:"#hoerspur-im-app-store"},
-  {datum:"2026-11-13", text_de:"Kratzbaum-Krawall hat die Apple-Prüfung bestanden.", text_en:"Kratzbaum-Krawall has passed Apple review.", link:"#app-kratzbaum-krawall"},
-  {datum:"2026-11-13", text_de:"Top Fragger startet in den geschlossenen Test bei Google Play.", text_en:"Top Fragger enters closed testing on Google Play.", link:"#app-top-fragger"},
-  {datum:"2026-11-13", text_de:"Flatterhörnchen: Das nächste Update bringt die Rettung per Werbevideo.", text_en:"Flatterhörnchen: the next update adds a revive via ad video.", link:"#app-flatterhoernchen"},
-  {datum:"2026-11-16", text_de:"Neu in der Werkstatt: Pfotenjagd, ein Spiel für echte Katzen.", text_en:"New in the workshop: Pfotenjagd, a game for real cats.", link:"#app-pfotenjagd"},
-  {datum:"2026-11-07", text_de:"Trödelradar: Saisonmärkte wie Weihnachtsmärkte kommen im Januar.", text_en:"Trödelradar: seasonal markets like Christmas fairs arrive in January.", link:"#app-troedelradar"}
+  {datum:"2026-12-03", text_de:"Zwölf Apps sind jetzt im App Store.", text_en:"Twelve apps are now on the App Store.", link:"#zwoelf-apps-im-app-store"},
+  {datum:"2026-12-03", text_de:"Neu im App Store: Pflanzenstube & Lädchen, Wohnwerk, Grading Café, Katzenkompass und Ohne Bohne.", text_en:"New on the App Store: Pflanzenstube & Lädchen, Wohnwerk, Grading Café, Katzenkompass and Ohne Bohne.", link:"#apps"},
+  {datum:"2026-12-03", text_de:"Flatterhörnchen 1.1 mit Rettung per Werbevideo, jetzt auch bei Google Play.", text_en:"Flatterhörnchen 1.1 with ad-video revive, now on Google Play too.", link:"#app-flatterhoernchen"},
+  {datum:"2026-12-02", text_de:"Schlittensause ist pünktlich zum Advent im App Store.", text_en:"Schlittensause is on the App Store just in time for Advent.", link:"#app-schlittensause"},
+  {datum:"2026-11-30", text_de:"Gezinkt: sechs Sechsen am Stück, jetzt im App Store.", text_en:"Gezinkt: six sixes in a row, now on the App Store.", link:"#app-gezinkt"},
+  {datum:"2026-11-29", text_de:"Kratzbaum-Krawall ist bei Google Play für alle da, mit Widgets.", text_en:"Kratzbaum-Krawall is available to everyone on Google Play, with widgets.", link:"#kratzbaum-krawall-ueberall"},
+  {datum:"2026-11-30", text_de:"Hörspur 1.1 bringt Hörspur Plus und Spotlight für Podcasts.", text_en:"Hörspur 1.1 brings Hörspur Plus and spotlights for podcasts.", link:"#app-hoerspur"},
+  {datum:"2026-11-14", text_de:"Hörspur war die erste App im App Store.", text_en:"Hörspur was the first app on the App Store.", link:"#hoerspur-im-app-store"}
 ];
 let tickerItems = TICKER_FALLBACK.slice(), tickerIdx = 0, tickerTimer = null;
 function tickerShow(){
@@ -1604,12 +1741,17 @@ const SOCIAL = [
   {id:"instagram", name:"Instagram", handle:"@nounnounstudio", url:"https://www.instagram.com/nounnounstudio/", color:"#d6336c",
    icon:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/>'},
   {id:"x", name:"X", handle:"@NOUNNOUNStudio", url:"https://x.com/NOUNNOUNStudio", color:"#14121F",
-   icon:'<path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'}
+   icon:'<path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'},
+  {id:"youtube", name:"YouTube", handle:"NOUN Studio", url:"https://www.youtube.com/channel/UCbzxfUAdqJq_LCDHx5XV9-A", color:"#e62117",
+   icon:'<rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>'}
 ];
-const SOCIAL_SOON = ["TikTok","YouTube"];
+const SOCIAL_SOON = ["TikTok"];
 /* Eingebettete Posts: neuen Post-Link oben ergänzen (Instagram oder X).
    Mit Supabase kommen sie zusätzlich aus der Tabelle "social_posts" (Spalten platform, datum, url). */
 const SOCIAL_EMBEDS = [
+  {platform:"x", datum:"2026-12-04T13:49", url:"https://x.com/NOUNNOUNStudio/status/2128849073230794898"},
+  {platform:"instagram", datum:"2026-12-04", url:"https://www.instagram.com/reel/Dgh329puZ4D/"},
+  {platform:"x", datum:"2026-12-04T13:48", url:"https://x.com/NOUNNOUNStudio/status/2128848852006608915"},
   {platform:"instagram", datum:"2026-11-16", url:"https://www.instagram.com/p/DfU3NlKowMp/"},
   {platform:"x", datum:"2026-11-04", url:"https://x.com/NOUNNOUNStudio/status/2118012169287856131"}
 ];
@@ -1687,7 +1829,7 @@ function route(rerender){
     view = "post"; const p = POSTS.find(x=>x.id===h);
     document.getElementById("p-meta").textContent = fmt(p.date)+" · "+L(p.tag);
     document.getElementById("p-title").textContent = L(p.title);
-    document.getElementById("p-body").innerHTML = L(p.body);
+    document.getElementById("p-body").innerHTML = (p.img ? `<img class="p-hero" src="blog/${p.img}.webp" alt="" width="800" height="400">` : "") + L(p.body);
     document.getElementById("p-words").innerHTML = p.words.map(wordChip).join("");
   }
   else if(h.startsWith("wort-") && WORDS[h.slice(5)]){ view = "word"; renderWordPage(h.slice(5)); }
