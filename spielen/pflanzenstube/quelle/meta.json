@@ -32,14 +32,6 @@
   "fact": "Die Löcher und Schlitze erscheinen erst an älteren Blättern."
  },
  {
-  "id": "pink",
-  "n": "Pink Princess",
-  "lat": "Philodendron erubescens",
-  "r": 2,
-  "base": 1600,
-  "fact": "Das Pink ist instabil: Jedes neue Blatt kann mehr oder weniger Farbe tragen."
- },
- {
   "id": "clari",
   "n": "Kristall-Anthurie",
   "lat": "Anthurium clarinervium",
@@ -56,20 +48,20 @@
   "fact": "Die Blattunterseite ist kräftig rot, die Oberseite silbern gepunktet."
  },
  {
+  "id": "pink",
+  "n": "Pink Princess",
+  "lat": "Philodendron erubescens",
+  "r": 2,
+  "base": 1600,
+  "fact": "Das Pink ist instabil: Jedes neue Blatt kann mehr oder weniger Farbe tragen."
+ },
+ {
   "id": "albo",
   "n": "Monstera Albo",
   "lat": "Monstera deliciosa ‘Albo Variegata’",
   "r": 3,
   "base": 8500,
   "fact": "Lässt sich nicht aus Samen ziehen. Jede Pflanze stammt von einem Steckling ab."
- },
- {
-  "id": "thai",
-  "n": "Thai Constellation",
-  "lat": "Monstera deliciosa ‘Thai Constellation’",
-  "r": 3,
-  "base": 7500,
-  "fact": "Die sternartigen Sprenkel sind stabil. Vermehrt wird sie meist im Labor."
  },
  {
   "id": "melano",
@@ -80,19 +72,27 @@
   "fact": "Der Name bedeutet wörtlich „schwarzes Gold“."
  },
  {
-  "id": "spirit",
-  "n": "Heiliggeist-Philodendron",
-  "lat": "Philodendron spiritus-sancti",
-  "r": 4,
-  "base": 60000,
-  "fact": "In der Natur sind nur noch wenige Exemplare in einem einzigen Gebiet in Brasilien bekannt."
+  "id": "thai",
+  "n": "Thai Constellation",
+  "lat": "Monstera deliciosa ‘Thai Constellation’",
+  "r": 3,
+  "base": 7500,
+  "fact": "Die sternartigen Sprenkel sind stabil. Vermehrt wird sie meist im Labor."
  },
  {
-  "id": "nepen",
-  "n": "Königskanne",
-  "lat": "Nepenthes rajah",
+  "id": "middle",
+  "n": "Middlemist-Rot",
+  "lat": "Camellia japonica ‘Middlemist’s Red’",
   "r": 4,
-  "base": 90000,
-  "fact": "Ihre Kannen fassen über zwei Liter und sind die größten aller Kannenpflanzen."
+  "base": 250000,
+  "fact": "Weltweit sind nur zwei Exemplare bekannt: in London und Neuseeland."
+ },
+ {
+  "id": "roth",
+  "n": "Gold von Kinabalu",
+  "lat": "Paphiopedilum rothschildianum",
+  "r": 4,
+  "base": 80000,
+  "fact": "Wächst wild nur rund um den Berg Kinabalu auf Borneo und braucht viele Jahre bis zur ersten Blüte."
  }
 ]

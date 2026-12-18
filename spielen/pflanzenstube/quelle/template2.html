@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="ad.orientation" content="portrait">
+<title>Pflanzenstube & Lädchen: Jetzt im Browser spielen</title>
+<meta name="description" content="Gieß deinen Steckling und finde heraus, welche Rarität in ihm steckt. Die spielbare Demo von Pflanzenstube & Lädchen von NOUN Studio.">
+<meta property="og:title" content="Pflanzenstube & Lädchen: Jetzt im Browser spielen">
+<meta property="og:description" content="Welche Rarität steckt in deinem Steckling? Gieß ihn und finde es heraus.">
+<meta property="og:image" content="https://nounstudio.de/spielen/pflanzenstube/og.png">
+<meta name="theme-color" content="#0f2a21">
+<link rel="icon" href="img/icon.webp">
+<style>
+@font-face{font-family:"Young Serif";font-weight:400;font-display:block;src:url(data:font/woff2;base64,__FONT_YS__) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:500;font-display:block;src:url(data:font/woff2;base64,__FONT_F5__) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:700;font-display:block;src:url(data:font/woff2;base64,__FONT_F7__) format("woff2")}
+:root{--bg:#0f2a21;--panel:#173a30;--gold:#e9c46a;--gold2:#b8892a;--cream:#f7f2e4;--ink:#173229;--rc:#e9c46a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:Figtree,system-ui,sans-serif;font-weight:500;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;background:#0f2a21}
+/* Szene */
+.scene{position:absolute;left:0;right:0;top:0;bottom:var(--cardh,190px);overflow:hidden;background:#2a5a49}
+.cam{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.2,1)}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none}
+.pl{transition:opacity .35s;transform-origin:50% 66%}
+.pl.grow{animation:grow .7s cubic-bezier(.3,1.7,.5,1)}
+@keyframes grow{0%{transform:scale(.9,1.06)}45%{transform:scale(1.06,.95)}100%{transform:none}}
+.pl.idle{animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.008,1.018)}}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0f2a21cc 0,#0f2a2100 22%,#0f2a2100 70%,#0f2a21 100%)}
+.flash{position:absolute;inset:0;background:#fff8e0;opacity:0;pointer-events:none}
+.flash.on{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.rays{position:absolute;left:50%;top:var(--oy,60%);width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;opacity:0;pointer-events:none;mix-blend-mode:screen;
+ background:repeating-conic-gradient(from 0deg,var(--rc) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%);transition:opacity .6s}
+.rays.on{opacity:.5;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:spark 1s ease-out forwards;box-shadow:0 0 8px currentColor}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.1);opacity:0}}
+.drop{position:absolute;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8fd0ff;box-shadow:0 0 6px #bfe6ff;pointer-events:none;animation:drop .75s cubic-bezier(.55,0,1,.6) forwards}
+@keyframes drop{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.can{position:absolute;width:96px;height:72px;pointer-events:none;opacity:0;transform-origin:20% 70%}
+.can.pour{animation:pour 1.05s ease-in-out}
+@keyframes pour{0%{opacity:0;transform:translate(30px,-10px) rotate(0)}20%{opacity:1;transform:translate(0,0) rotate(0)}40%,75%{opacity:1;transform:rotate(-32deg)}100%{opacity:0;transform:translate(20px,-10px) rotate(0)}}
+/* Kopf */
+.top{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 0}
+.brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 2px 10px #0006}
+.brand b{font-family:"Young Serif",serif;font-weight:400;font-size:16px;line-height:1.08;text-shadow:0 1px 6px #0008}
+.pill{display:flex;align-items:center;gap:6px;background:#0f2a21d9;border-radius:14px;padding:7px 11px;box-shadow:0 3px 10px #0004;backdrop-filter:blur(6px)}
+.pill span{font-family:"Young Serif",serif;font-size:17px;color:var(--gold)}
+.coin{width:22px;height:22px;flex:none}
+.lang{font-size:12px;font-weight:700;padding:9px 10px}
+.tag{position:absolute;z-index:4;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 58px);transform:translateX(-50%);white-space:nowrap;background:#0f2a21d9;border:1px solid #e9c46a77;border-radius:12px;padding:7px 14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);transition:opacity .3s}
+.odds{display:flex;gap:4px;justify-content:center;margin-top:5px}
+.odds i{width:8px;height:8px;border-radius:50%}
+/* Rarität-Roll */
+.roll{position:absolute;z-index:6;left:50%;top:36%;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:12px 26px;border-radius:18px;background:var(--rc);color:#fff;font-family:"Young Serif",serif;font-size:30px;white-space:nowrap;box-shadow:0 10px 40px #0008,0 0 0 4px #fff3;transition:transform .25s cubic-bezier(.3,1.8,.5,1),opacity .2s;text-shadow:0 2px 6px #0005}
+.roll.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.roll.land{animation:land .5s}
+@keyframes land{40%{transform:translate(-50%,-50%) scale(1.25)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+/* Karte */
+.card{position:absolute;z-index:5;left:0;right:0;bottom:0;background:var(--cream);color:var(--ink);border-radius:24px 24px 0 0;padding:16px 18px max(16px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0006;min-height:190px}
+.step{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c2477c}
+.card h2{font-family:"Young Serif",serif;font-weight:400;font-size:23px;line-height:1.12;margin:3px 0 4px}
+.card p{font-size:14.5px;line-height:1.38;color:#405c52}
+.row{display:flex;align-items:center;gap:14px}.row>div{flex:1;min-width:0}
+.water{position:relative;flex:none;width:76px;height:76px;border-radius:22px;background:var(--panel);display:grid;place-items:center;box-shadow:0 0 0 3px var(--gold),0 8px 18px #0004}
+.water:active{transform:scale(.92)}
+.water svg{width:40px;height:40px}
+.water.hint:after{content:"";position:absolute;inset:-3px;border-radius:24px;border:3px solid var(--gold);animation:ring 1.3s ease-out infinite}
+@keyframes ring{to{transform:scale(1.35);opacity:0}}
+.finger{position:absolute;right:6px;bottom:-14px;font-size:34px;pointer-events:none;animation:tap 1.3s ease-in-out infinite;filter:drop-shadow(0 3px 4px #0005)}
+@keyframes tap{0%,100%{transform:translate(8px,10px)}50%{transform:translate(0,0) scale(.92)}}
+.bar{display:flex;gap:6px;margin-top:10px}.bar i{flex:1;height:8px;border-radius:4px;background:#e2dac4;overflow:hidden;position:relative}
+.bar i.on:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#4aa3df,#7cc6f2);animation:fill .5s ease-out}
+@keyframes fill{from{transform:translateX(-100%)}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:17px;background:var(--gold);color:var(--ink);font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--gold2);margin-top:12px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gold2)}
+.btn.pulse{animation:bpulse 1.6s ease-in-out infinite}
+@keyframes bpulse{50%{transform:scale(1.03)}}
+.badge{display:inline-block;padding:4px 10px;border-radius:9px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.lat{font-style:italic;font-size:13px;color:#6b7f76}
+.val{display:flex;align-items:center;gap:6px;font-weight:700;margin-top:8px;font-size:16px}.val .coin{width:20px;height:20px}
+/* Laden */
+.sign{position:absolute;z-index:4;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 58px);transform:translateX(-50%) translateY(-120px);font-family:"Young Serif",serif;font-size:22px;color:var(--gold);background:#0f2a21;border:2px solid #e9c46a;border-radius:14px;padding:8px 20px;white-space:nowrap;transition:transform .5s cubic-bezier(.3,1.5,.5,1);box-shadow:0 6px 20px #0007}
+.sign.on{transform:translateX(-50%)}
+.bubble{position:absolute;z-index:6;left:5%;right:5%;top:calc(max(12px,env(safe-area-inset-top)) + 120px);background:var(--cream);color:var(--ink);border-radius:18px;padding:12px 14px 12px 64px;box-shadow:0 10px 24px #0007;transform:scale(.5);opacity:0;transition:.35s cubic-bezier(.3,1.5,.5,1);min-height:60px}
+.bubble.on{transform:none;opacity:1}
+.bubble .av{position:absolute;left:12px;top:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"Young Serif",serif;font-size:19px;color:#fff}
+.bubble b{display:block;font-size:12px;color:#c2477c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.flycoin{position:absolute;z-index:9;width:24px;height:24px;pointer-events:none;transition:transform .75s cubic-bezier(.5,-.3,.6,1),opacity .75s}
+.pill.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.15)}}
+/* Ende */
+.end{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;padding:24px 22px max(24px,env(safe-area-inset-bottom));background:radial-gradient(90% 60% at 50% 30%,#245243f5,#0f2a21fa);opacity:0;pointer-events:none;transition:opacity .4s;overflow:auto}
+.end.on{opacity:1;pointer-events:auto}
+.end img.ic{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 20px #0007;margin:0 auto 14px}
+.end h1{font-family:"Young Serif",serif;font-weight:400;font-size:28px;line-height:1.14;text-align:center}
+.end h1 em{font-style:normal;color:var(--gold)}
+.end p{text-align:center;font-size:15px;line-height:1.4;opacity:.88;margin:10px 0 4px}
+.coll{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0 4px}
+.coll div{aspect-ratio:.82;border-radius:12px;background:#ffffff10;display:grid;place-items:center;position:relative;overflow:hidden}
+.coll div.got{background:#ffffff1f;box-shadow:inset 0 -3px 0 var(--c)}
+.coll img{width:88%;height:88%;object-fit:contain}
+.coll div span{font-family:"Young Serif",serif;color:#ffffff38;font-size:18px}
+.got-t{text-align:center;font-size:13px;opacity:.75}
+.store{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:17px;background:#000;color:#fff;margin-top:16px;font-size:17px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px #0006}
+.store svg{width:24px;height:24px}
+.soon{text-align:center;font-size:13px;opacity:.65;margin-top:8px}
+.again{background:transparent;border:2px solid #e9c46a;color:var(--gold);box-shadow:none;margin-top:14px}
+.foot{text-align:center;font-size:11px;opacity:.45;margin-top:14px}
+.load{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);transition:opacity .4s}
+.load.off{opacity:0;pointer-events:none}
+.load img{width:76px;border-radius:18px;animation:bpulse 1.2s infinite}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="scene" id="scene">
+  <div class="cam" id="cam"><img id="bg" alt=""><img class="pl" id="pa" alt=""><img class="pl" id="pb" alt="" style="opacity:0"></div>
+  <div class="rays" id="rays"></div>
+  <div class="shade"></div>
+  <div class="flash" id="flash"></div>
+ </div>
+ <svg class="can" id="can" viewBox="0 0 96 72"><path d="M30 24h34l-4 40H34z" fill="#c9774a"/><path d="M30 24h34" stroke="#a85f37" stroke-width="5" stroke-linecap="round"/><path d="M62 32q20-6 30-22" stroke="#c9774a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="91" cy="10" r="5" fill="#a85f37"/><path d="M34 30q-16 0-14 14t12 8" stroke="#a85f37" stroke-width="5" fill="none"/></svg>
+
+ <div class="top">
+  <div class="brand"><img src="img/icon.webp" alt=""><b>Pflanzenstube<br>&amp; Lädchen</b></div>
+  <button class="pill lang" id="lang">EN</button>
+  <div class="pill" id="cpill"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b8892a"/><circle cx="12" cy="12" r="8.6" fill="#e9c46a"/><path d="M12 18v-6m0 0c0-3 2-5 5-5 0 3-2 5-5 5zm0 1c0-2.4-1.6-4-4-4 0 2.4 1.6 4 4 4z" stroke="#8a6414" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span id="coins">0</span></div>
+ </div>
+ <div class="tag" id="tag"><span id="tagt"></span><div class="odds" id="odds"></div></div>
+ <div class="sign" id="sign"></div>
+ <div class="roll" id="roll"></div>
+ <div class="bubble" id="bubble"><div class="av" id="av"></div><b id="bname"></b><span id="btext"></span></div>
+
+ <div class="card" id="card"></div>
+
+ <div class="end" id="end">
+  <img class="ic" src="img/icon.webp" alt="">
+  <h1 id="endh"></h1>
+  <p id="endp"></p>
+  <div class="coll" id="coll"></div>
+  <div class="got-t" id="gott"></div>
+  <a class="store" id="appstore" href="#"><svg viewBox="0 0 24 24" fill="#fff"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg><span id="appt"></span></a>
+  <div class="soon" id="soon"></div>
+  <button class="btn again" id="again"></button>
+  <div class="foot">NOUN Studio · nounstudio.de</div>
+ </div>
+ <div class="load" id="load"><img src="img/icon.webp" alt=""></div>
+</div>
+
+<script>
+"use strict";
+var SP=__SPECIES__,RAR=__RAR__,BASE=__BASE__,IMGDIR=__IMGDIR__;
+var STORE_IOS="https://apps.apple.com/de/app/pflanzenstube-l%C3%A4dchen/id6836725815";
+var T={
+ de:{mystery:"Unbekannter Steckling",shop:"Dein Lädchen",step:"Gießen {a} von 3",
+  w0h:"Gieß deinen Steckling",w0p:"Tippe auf die Kanne. Welche Rarität steckt in ihm?",
+  w1h:"Er hat Wurzeln geschlagen!",w1p:"Ab in den Topf. Gieß weiter, er wächst!",
+  w2h:"Gleich zeigt sie sich",w2p:"Noch ein letztes Mal gießen …",
+  worth:"Wert",sell:"Im Lädchen verkaufen",wait:"Kundschaft kommt",waitp:"Mal sehen, wer sich in deine Pflanze verliebt.",
+  cust:["Frau Berger","Herr Okafor","Lina","Opa Heinz","Frau Yilmaz","Herr Brandt"],
+  buy0:"Oh, wie hübsch! Die nehme ich mit.",buy2:"Eine {n}? Die suche ich seit Monaten!",buy3:"Ist das wirklich eine {n}? Ich zahle jeden Preis!",
+  sold:"Verkauft für {v} Taler!",soldp:"Im Spiel baust du daraus dein eigenes Pflanzenreich.",next:"Weiter",
+  endh:"Das war nur <em>ein</em> Steckling.",endp:"Im Spiel warten fast 150 echte Arten, dein eigenes Haus mit Garten und ein Lädchen mit Stammkundschaft.",
+  app:"Gratis im App Store",soon:"Für Android bald bei Google Play",again:"Noch einen Steckling ziehen",got:"Gesammelt: {a} von {b} Arten dieser Demo"},
+ en:{mystery:"Mystery cutting",shop:"Your little shop",step:"Watering {a} of 3",
+  w0h:"Water your cutting",w0p:"Tap the can. Which rarity is hiding in it?",
+  w1h:"It has grown roots!",w1p:"Into the pot it goes. Keep watering, it's growing!",
+  w2h:"It's about to show itself",w2p:"Water it one last time …",
+  worth:"Value",sell:"Sell it in your shop",wait:"A customer is coming",waitp:"Let's see who falls in love with your plant.",
+  cust:["Mrs Berger","Mr Okafor","Lina","Grandpa Heinz","Mrs Yilmaz","Mr Brandt"],
+  buy0:"Oh, how pretty! I'll take it.",buy2:"A {n}? I've been looking for one for months!",buy3:"Is that really a {n}? I'll pay any price!",
+  sold:"Sold for {v} coins!",soldp:"In the game you turn this into your own plant empire.",next:"Continue",
+  endh:"That was just <em>one</em> cutting.",endp:"The game has almost 150 real species, your own house with a garden and a little shop with regulars.",
+  app:"Free on the App Store",soon:"Coming soon to Google Play for Android",again:"Grow another cutting",got:"Collected: {a} of {b} species in this demo"}
+};
+var L=/^de/i.test(navigator.language||"de")?"de":"en";
+function t(k,o){var s=T[L][k];if(o)for(var x in o)s=s.split("{"+x+"}").join(o[x]);return s}
+var $=function(i){return document.getElementById(i)};
+var st={sp:null,stage:0,coins:0,seen:[],phase:"grow",busy:false,first:true};
+try{var sv=JSON.parse(localStorage.getItem("pfs_demo2")||"{}");st.coins=sv.c||0;st.seen=sv.s||[]}catch(e){}
+function save(){try{localStorage.setItem("pfs_demo2",JSON.stringify({c:st.coins,s:st.seen}))}catch(e){}}
+function fmt(n){return n.toLocaleString(L==="de"?"de-DE":"en-US")}
+function nm(s){return L==="de"?s.n:s.ne}
+function rn(r){return L==="de"?RAR[r].n:RAR[r].ne}
+function src(id,k){return IMGDIR[id+"_"+k]||("img/"+id+"_"+k+".webp")}
+function coinSvg(){return '<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b8892a"/><circle cx="12" cy="12" r="8.6" fill="#e9c46a"/></svg>'}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+var W=[34,26,24,13,3];
+function pick(){var last=st.sp&&st.sp.id,cnt=[0,0,0,0,0];SP.forEach(function(s){cnt[s.r]++});
+ var pool=SP.filter(function(s){return s.id!==last}),tot=0;pool.forEach(function(s){tot+=W[s.r]/cnt[s.r]});var r=Math.random()*tot;
+ for(var i=0;i<pool.length;i++){r-=W[pool[i].r]/cnt[pool[i].r];if(r<=0)return pool[i]}return pool[0]}
+function preload(sp,cb){var list=["bg",0,1,2,3],n=list.length;list.forEach(function(k){var im=new Image();im.onload=im.onerror=function(){if(--n===0&&cb)cb()};im.src=src(sp.id,k)})}
+
+function geo(){var sc=$("scene"),w=sc.clientWidth,h=sc.clientHeight,k=Math.max(w/720,h/960),dw=720*k,dh=960*k;return {w:w,h:h,dw:dw,dh:dh,ix:(w-dw)*.5,iy:(h-dh)*.62}}
+function camFor(stg){var G=geo(),B=BASE[st.sp.id],bb=B.bb[stg],top=bb[1],bot=Math.max(bb[3],B.b[1]),hh=(bot-top)*G.dh,cx=G.ix+(bb[0]+bb[2])/2*G.dw,cy=G.iy+(top+bot)/2*G.dh;
+ var z=stg===3?1:Math.min(2.3,Math.max(1,G.h*.5/hh));var tx=G.w/2-z*cx,ty=G.h*.55-z*cy;
+ tx=Math.min(-z*G.ix,Math.max(G.w-z*(G.ix+G.dw),tx));ty=Math.min(-z*G.iy,Math.max(G.h-z*(G.iy+G.dh),ty));
+ return {z:z,tx:tx,ty:ty,px:tx+z*G.ix+z*B.b[0]*G.dw,py:ty+z*G.iy+z*B.b[1]*G.dh,top:ty+z*(G.iy+top*G.dh)}}
+function setOrigin(){var c=camFor(st.stage);$("rays").style.setProperty("--oy",(c.top+(c.py-c.top)*.45)+"px");return {x:c.px,y:c.py,top:c.top}}
+function setCam(inst){var c=camFor(st.stage),el=$("cam");if(inst){el.style.transition="none"}el.style.transform="translate("+c.tx+"px,"+c.ty+"px) scale("+c.z+")";if(inst){void el.offsetWidth;el.style.transition=""}setOrigin()}
+var front="pa";
+function showStage(k,anim){var a=$(front),b=$(front==="pa"?"pb":"pa");
+ if(!anim){a.src=src(st.sp.id,k);a.style.opacity=1;b.style.opacity=0;return}
+ b.src=src(st.sp.id,k);b.style.opacity=1;a.style.opacity=0;b.classList.remove("grow","idle");void b.offsetWidth;b.classList.add("grow");front=b.id;
+ setTimeout(function(){b.classList.remove("grow");b.classList.add("idle")},750)}
+
+function newRound(){st.sp=pick();st.stage=0;st.busy=true;$("load").classList.remove("off");
+ preload(st.sp,function(){$("bg").src=src(st.sp.id,"bg");showStage(0,false);setCam(true);$("load").classList.add("off");st.busy=false;
+  var nx=pick();preload(nx)});
+ $("rays").classList.remove("on");$("tag").style.opacity=1;$("sign").classList.remove("on");$("bubble").classList.remove("on");$("roll").classList.remove("on");
+ st.phase="grow";render()}
+
+function render(){var c=$("card"),sp=st.sp;
+ $("tagt").textContent=t("mystery");$("odds").innerHTML=RAR.map(function(r){return '<i style="background:'+r.c+'"></i>'}).join("");
+ $("sign").textContent=t("shop");
+ if(st.phase==="grow"){var k=st.stage;
+  c.innerHTML='<div class="row"><div><div class="step">'+t("step",{a:k+1})+'</div><h2>'+t("w"+k+"h")+'</h2><p>'+t("w"+k+"p")+'</p></div>'+
+  '<button class="water'+(st.first?" hint":"")+'" id="wbtn" aria-label="Gießen"><svg viewBox="0 0 96 72"><path d="M30 24h34l-4 40H34z" fill="#e9c46a"/><path d="M62 32q20-6 30-22" stroke="#e9c46a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M34 30q-16 0-14 14t12 8" stroke="#e9c46a" stroke-width="6" fill="none"/></svg>'+(st.first&&k===0?'<span class="finger">👆</span>':'')+'</button></div>'+
+  '<div class="bar">'+[0,1,2].map(function(i){return '<i class="'+(i<k?"on":"")+'"></i>'}).join("")+'</div>';
+  $("wbtn").onclick=water}
+ else if(st.phase==="reveal"){var R=RAR[sp.r];
+  c.innerHTML='<span class="badge" style="background:'+R.c+'">'+rn(sp.r)+'</span><h2 style="margin-top:6px">'+nm(sp)+'</h2><div class="lat">'+sp.lat+'</div><p style="margin-top:6px">'+(L==="de"?sp.fact:sp.facte)+'</p>'+
+  '<div class="val">'+t("worth")+': '+coinSvg()+fmt(sp.base)+'</div><button class="btn pulse" id="sell">'+t("sell")+'</button>';
+  $("sell").onclick=function(){go("shop")}}
+ else if(st.phase==="shop"){c.innerHTML='<div class="step">'+t("shop")+'</div><h2>'+t("wait")+'</h2><p>'+t("waitp")+'</p>'}
+ else if(st.phase==="sold"){c.innerHTML='<div class="step">'+t("shop")+'</div><h2>'+t("sold",{v:fmt(sp.base)})+'</h2><p>'+t("soldp")+'</p><button class="btn pulse" id="nx">'+t("next")+'</button>';$("nx").onclick=function(){go("end")}}
+ $("scene").style.setProperty("--cardh",Math.max(170,c.offsetHeight-22)+"px");
+ $("endh").innerHTML=t("endh");$("endp").textContent=t("endp");$("appt").textContent=t("app");$("soon").textContent=t("soon");$("again").textContent=t("again");
+ if(st.phase==="end")renderEnd()}
+
+function water(){if(st.busy)return;st.busy=true;st.first=false;vib(15);
+ var o=setOrigin(),can=$("can"),app=$("app"),sc=$("scene");
+
+ var cy=Math.max(80,o.top-60);can.style.left=(o.x+20)+"px";can.style.top=cy+"px";can.classList.remove("pour");void can.offsetWidth;can.classList.add("pour");
+ var tip={x:o.x+20+88,y:cy+14};
+ for(var i=0;i<16;i++)(function(i){setTimeout(function(){var d=document.createElement("div");d.className="drop";d.style.left=(tip.x-10+Math.random()*8)+"px";d.style.top=(tip.y+8)+"px";
+  d.style.setProperty("--dx",(-70-Math.random()*40)+"px");d.style.setProperty("--dy",(o.y-tip.y-30+Math.random()*20)+"px");app.appendChild(d);setTimeout(d.remove.bind(d),800)},300+i*35)})(i);
+ setTimeout(function(){st.stage++;
+  if(st.stage<3){showStage(st.stage,true);setCam();sparks(10,"#9be06a");vib(25);st.busy=false;render()}
+  else reveal()},950)}
+
+function reveal(){var sp=st.sp,R=RAR[sp.r];$("tag").style.opacity=0;
+ var roll=$("roll"),seq=[],n=10+sp.r;for(var i=0;i<n;i++)seq.push(i%5);seq.push(sp.r);
+ roll.classList.add("on");var i=0;
+ (function tick(){var r=seq[i];roll.textContent=rn(r);roll.style.setProperty("--rc",RAR[r].c);vib(6);
+  if(++i<seq.length)setTimeout(tick,45+i*i*.55);else land()})();
+ function land(){roll.classList.add("land");$("app").style.setProperty("--rc",R.c);
+  $("flash").classList.remove("on");void $("flash").offsetWidth;$("flash").classList.add("on");
+  showStage(3,true);setCam();
+  if(sp.r>=2){$("rays").classList.add("on");$("scene").classList.add("shake");vib([40,40,90]);setTimeout(function(){$("scene").classList.remove("shake")},500)}
+  sparks(sp.r>=2?40:18,R.c);
+  if(st.seen.indexOf(sp.id)<0){st.seen.push(sp.id);save()}
+  setTimeout(function(){roll.classList.remove("on","land");st.phase="reveal";st.busy=false;history.pushState({p:"reveal"},"");render()},1300)}}
+
+function sparks(n,col){var sc=$("scene"),o=setOrigin();for(var i=0;i<n;i++){var e=document.createElement("div");e.className="spark";var a=Math.random()*6.28,d=60+Math.random()*(n>20?190:110);
+ e.style.left=o.x+"px";e.style.top=(o.top+(o.y-o.top)*.45)+"px";var c=i%3?col:"#ffe9a8";e.style.background=c;e.style.color=c;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d-30+"px");sc.appendChild(e);setTimeout(e.remove.bind(e),1050)}}
+
+function runShop(){var sp=st.sp,ci=Math.floor(Math.random()*6),cols=["#c2477c","#3a68bd","#23857a","#bb7a12","#a83f94","#5f8a63"];
+ $("sign").classList.add("on");$("rays").classList.remove("on");
+ $("av").textContent=t("cust")[ci].replace(/^(Frau|Herr|Opa|Mrs|Mr|Grandpa) /,"").charAt(0);$("av").style.background=cols[ci];
+ $("bname").textContent=t("cust")[ci];$("btext").textContent=t(sp.r>=3?"buy3":sp.r>=2?"buy2":"buy0",{n:nm(sp)});
+ st.tm=setTimeout(function(){if(st.phase!=="shop")return;$("bubble").classList.add("on");vib(10);
+  st.tm=setTimeout(function(){if(st.phase!=="shop")return;flyCoins(sp.base);st.phase="sold";render()},1500)},700)}
+
+function flyCoins(v){var app=$("app"),a=app.getBoundingClientRect(),o=setOrigin(),to=$("coins").getBoundingClientRect(),n=14,start=st.coins;
+ for(var i=0;i<n;i++)(function(i){var e=document.createElement("div");e.className="flycoin";e.innerHTML=coinSvg();var x=o.x-12+(Math.random()*90-45),y=o.top+(o.y-o.top)*.4+(Math.random()*60-30);
+  e.style.left=x+"px";e.style.top=y+"px";app.appendChild(e);
+  setTimeout(function(){e.style.transform="translate("+(to.left-a.left+4-x)+"px,"+(to.top-a.top+4-y)+"px) scale(.8)"},40+i*55);
+  setTimeout(function(){e.remove();st.coins=start+Math.round(v*(i+1)/n);$("coins").textContent=fmt(st.coins);var p=$("cpill");p.classList.remove("bump");void p.offsetWidth;p.classList.add("bump");vib(5)},800+i*55)})(i);
+ setTimeout(save,1700)}
+
+function renderEnd(){$("coll").innerHTML=SP.map(function(s){var g=st.seen.indexOf(s.id)>=0;return '<div class="'+(g?"got":"")+'" style="--c:'+RAR[s.r].c+'">'+(g?'<img src="'+src(s.id,"t")+'" alt="'+nm(s)+'">':'<span>?</span>')+'</div>'}).join("");
+ $("gott").textContent=t("got",{a:st.seen.length,b:SP.length})}
+
+function show(p){clearTimeout(st.tm);$("end").classList.toggle("on",p==="end");
+ if(p==="grow"){newRound();return}
+ if(p==="shop"){st.phase="shop";render();runShop();return}
+ st.phase=p;render()}
+function go(p){history.pushState({p:p},"");show(p)}
+window.addEventListener("popstate",function(e){var p=e.state&&e.state.p||"grow";
+ if(p==="grow"){$("end").classList.remove("on");newRound();return}
+ if(p==="reveal"){clearTimeout(st.tm);$("end").classList.remove("on");$("bubble").classList.remove("on");$("sign").classList.remove("on");st.phase=st.phase==="sold"||st.sold?"sold":"reveal";if(st.phase==="sold"){$("sign").classList.add("on")}render();return}
+ if(p==="shop"){clearTimeout(st.tm);$("end").classList.remove("on");st.phase="sold";$("sign").classList.add("on");render();return}
+ show(p)});
+$("again").onclick=function(){go("grow")};
+$("lang").onclick=function(){L=L==="de"?"en":"de";$("lang").textContent=L==="de"?"EN":"DE";document.documentElement.lang=L;render()};
+function openStore(){if(window.mraid&&mraid.open)mraid.open(STORE_IOS);else window.open(STORE_IOS,"_blank","noopener")}
+$("appstore").onclick=function(e){e.preventDefault();openStore()};
+window.addEventListener("resize",function(){if(st.sp)setCam(true)});
+$("lang").textContent=L==="de"?"EN":"DE";$("coins").textContent=fmt(st.coins);
+history.replaceState({p:"grow"},"");newRound();
+</script>
+</body>
+</html>
