@@ -1,0 +1,98 @@
+[
+ {
+  "id": "aloe",
+  "n": "Aloe",
+  "lat": "Aloe vera",
+  "r": 0,
+  "base": 40,
+  "fact": "Das Gel in den Blättern wird seit Jahrtausenden genutzt."
+ },
+ {
+  "id": "friede",
+  "n": "Einblatt",
+  "lat": "Spathiphyllum wallisii",
+  "r": 0,
+  "base": 60,
+  "fact": "Lässt bei Durst deutlich die Blätter hängen und erholt sich nach dem Gießen schnell."
+ },
+ {
+  "id": "pilea",
+  "n": "Ufopflanze",
+  "lat": "Pilea peperomioides",
+  "r": 1,
+  "base": 150,
+  "fact": "Wurde lange von Hand zu Hand weitergegeben, bevor sie in den Handel kam."
+ },
+ {
+  "id": "monst",
+  "n": "Fensterblatt",
+  "lat": "Monstera deliciosa",
+  "r": 1,
+  "base": 280,
+  "fact": "Die Löcher und Schlitze erscheinen erst an älteren Blättern."
+ },
+ {
+  "id": "pink",
+  "n": "Pink Princess",
+  "lat": "Philodendron erubescens",
+  "r": 2,
+  "base": 1600,
+  "fact": "Das Pink ist instabil: Jedes neue Blatt kann mehr oder weniger Farbe tragen."
+ },
+ {
+  "id": "clari",
+  "n": "Kristall-Anthurie",
+  "lat": "Anthurium clarinervium",
+  "r": 2,
+  "base": 2100,
+  "fact": "Die Blätter fühlen sich an wie Samt und sind fast so steif wie Karton."
+ },
+ {
+  "id": "macul",
+  "n": "Forellenbegonie",
+  "lat": "Begonia maculata",
+  "r": 2,
+  "base": 1300,
+  "fact": "Die Blattunterseite ist kräftig rot, die Oberseite silbern gepunktet."
+ },
+ {
+  "id": "albo",
+  "n": "Monstera Albo",
+  "lat": "Monstera deliciosa ‘Albo Variegata’",
+  "r": 3,
+  "base": 8500,
+  "fact": "Lässt sich nicht aus Samen ziehen. Jede Pflanze stammt von einem Steckling ab."
+ },
+ {
+  "id": "thai",
+  "n": "Thai Constellation",
+  "lat": "Monstera deliciosa ‘Thai Constellation’",
+  "r": 3,
+  "base": 7500,
+  "fact": "Die sternartigen Sprenkel sind stabil. Vermehrt wird sie meist im Labor."
+ },
+ {
+  "id": "melano",
+  "n": "Schwarzgold-Philodendron",
+  "lat": "Philodendron melanochrysum",
+  "r": 3,
+  "base": 6000,
+  "fact": "Der Name bedeutet wörtlich „schwarzes Gold“."
+ },
+ {
+  "id": "spirit",
+  "n": "Heiliggeist-Philodendron",
+  "lat": "Philodendron spiritus-sancti",
+  "r": 4,
+  "base": 60000,
+  "fact": "In der Natur sind nur noch wenige Exemplare in einem einzigen Gebiet in Brasilien bekannt."
+ },
+ {
+  "id": "nepen",
+  "n": "Königskanne",
+  "lat": "Nepenthes rajah",
+  "r": 4,
+  "base": 90000,
+  "fact": "Ihre Kannen fassen über zwei Liter und sind die größten aller Kannenpflanzen."
+ }
+]

@@ -349,6 +349,7 @@ footer a{color:var(--muted)}
 .store-btn{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 13px;border-radius:12px;background:#14121f;color:#fff;text-decoration:none;font-weight:600;line-height:1.15;min-height:48px}
 .store-btn svg{width:22px;height:22px;flex:none}
 .store-btn small{display:block;font:500 .68rem var(--mono);opacity:.8;font-weight:400}
+.store-btn.demo{background:#2f6b3a}
 .store-btn.soon,.store-btn.none{background:transparent;color:var(--muted);border:1px dashed var(--line)}
 @media (hover:hover){a.store-btn:hover{transform:translateY(-1px)}}
 .post-row{grid-template-columns:120px 1fr auto}
@@ -801,7 +802,7 @@ const APPS = [
    feat:{de:["Echter 3D-Würfel, der jedes Mal anders springt","Ehrlicher Zufall: Die angezeigte Chance ist genau die, mit der gewürfelt wird","Vier Upgrades und eine Pech-Statistik mit deinem bittersten Abbruch","Ohne Konto, ohne Internetzwang"],
          en:["A real 3D die that bounces differently every time","Honest randomness: the chance shown is exactly the chance used","Four upgrades and a bad luck stat with your most painful miss","No account, no internet required"]},
    log:[{v:"1.0",d:"Nov 2026",t:{de:"Im App Store erschienen",en:"Released on the App Store"}}], faq:[], words:["wuerfel","zahl"], play:""},
-  {id:"pflanzenstube", img:"icons/pflanzenstube.webp", shots:6, name:"Pflanzenstube & Lädchen", status:"live", stores:{ios:"https://apps.apple.com/de/app/pflanzenstube-l%C3%A4dchen/id6836725815",android:"soon"}, color:"#2f6b3a", letter:"P",
+  {id:"pflanzenstube", img:"icons/pflanzenstube.webp", shots:6, name:"Pflanzenstube & Lädchen", status:"live", stores:{ios:"https://apps.apple.com/de/app/pflanzenstube-l%C3%A4dchen/id6836725815",android:"soon"}, demo:"/spielen/pflanzenstube/", color:"#2f6b3a", letter:"P",
    genre:{de:"Sammel- und Ladenspiel",en:"Collecting and shop game"},
    text:{de:"Sammle fast 150 echte Pflanzenarten, vermehre deine Lieblinge und eröffne nebenan dein eigenes kleines Pflanzenlädchen.",en:"Collect almost 150 real plant species, propagate your favourites and open your own little plant shop next door."},
    dict:{art:{de:"die",en:"noun"},pron:"/ˈpflant͡sn̩ˌʃtuːbə/",def:{de:"Zimmer, in dem mehr Pflanzen wohnen als Menschen. Wird mit der Zeit immer kleiner.",en:"A room where more plants live than people. Gets smaller over time."}},
@@ -1142,7 +1143,7 @@ Object.assign(I, {
   tl7:["Zwölf Apps im App Store, von Pflanzenstube bis Ohne Bohne","Twelve apps on the App Store, from Pflanzenstube to Ohne Bohne"],
   test_lead:["Spiel neue Apps vor allen anderen und hilf mit deinem Feedback. Du brauchst ein Android-Handy und die E-Mail-Adresse deines Google-Kontos.","Play new apps before anyone else and help with your feedback. You need an Android phone and the email address of your Google account."],
   fs_apps:["Veröffentlicht","Released"],
-  st_test:["Im Test bei Google Play","In testing on Google Play"], st_live:["Jetzt spielbar","Available now"], st_notyet:["Noch nicht erschienen","Not released yet"], f_live:["Jetzt spielen","Play now"], f_soon:["Bald","Coming soon"], pl_ios:["iPhone","iPhone"], pl_android:["Android","Android"], ps_live:["✓","✓"], ps_soon:["bald","soon"], ps_none:["noch nicht","not yet"], store_ios:["App Store","App Store"], store_android:["Google Play","Google Play"], store_get:["Jetzt laden","Download on"], store_soon:["Kommt bald","Coming soon"], store_none:["Noch nicht erschienen","Not released yet"], live_h:["Jetzt spielbar","Available now"], st_soon:["Upload","Upload"], st_soon2:["Bald bei Google Play","Coming to Google Play"], st_dev:["In Arbeit","In progress"],
+  st_test:["Im Test bei Google Play","In testing on Google Play"], st_live:["Jetzt spielbar","Available now"], st_notyet:["Noch nicht erschienen","Not released yet"], f_live:["Jetzt spielen","Play now"], f_soon:["Bald","Coming soon"], pl_ios:["iPhone","iPhone"], pl_android:["Android","Android"], ps_live:["✓","✓"], ps_soon:["bald","soon"], ps_none:["noch nicht","not yet"], store_ios:["App Store","App Store"], store_android:["Google Play","Google Play"], store_get:["Jetzt laden","Download on"], store_demo:["Ohne Download","No download"], store_play:["Im Browser spielen","Play in browser"], store_soon:["Kommt bald","Coming soon"], store_none:["Noch nicht erschienen","Not released yet"], live_h:["Jetzt spielbar","Available now"], st_soon:["Upload","Upload"], st_soon2:["Bald bei Google Play","Coming to Google Play"], st_dev:["In Arbeit","In progress"],
   want_test:["Als Tester melden","Sign up to test"], test_join:["Jetzt mittesten","Join the test"]
 });
 
@@ -1195,12 +1196,13 @@ const storePills = a => a.stores ? ["ios","android"].map(k => {
   const st = storeState(a,k);
   return `<span class="pill ${st}">${k==="ios"?APPLE_SVG:PLAY_SVG}<span>${t("pl_"+k)}</span><b>${t("ps_"+st)}</b></span>`;
 }).join("") : "";
+const PLAY_DEMO_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 const storeButtons = a => ["ios","android"].map(k => {
   const st = storeState(a,k), name = t(k==="ios"?"store_ios":"store_android"), ic = k==="ios"?APPLE_SVG:PLAY_SVG;
   return st==="live"
     ? `<a class="store-btn live" href="${esc(a.stores[k])}" target="_blank" rel="noopener">${ic}<span><small>${t("store_get")}</small>${name}</span></a>`
     : `<span class="store-btn ${st}" aria-disabled="true">${ic}<span><small>${t(st==="soon"?"store_soon":"store_none")}</small>${name}</span></span>`;
-}).join("");
+}).join("") + (a.demo ? `<a class="store-btn live demo" href="${esc(a.demo)}">${PLAY_DEMO_SVG}<span><small>${t("store_demo")}</small>${t("store_play")}</span></a>` : "");
 const statusLabel = a => a.status==="live" ? t("st_live") : a.stores && a.status==="soon" && storeState(a,"ios")==="none" && storeState(a,"android")==="none" ? t("st_notyet") : a.status==="soon" && !a.date ? t("st_soon2") : a.status==="soon" ? `${t("st_soon")} ${new Date(a.date+"T12:00:00").toLocaleDateString(lang==="en"?"en-GB":"de-DE",{day:"numeric",month:"short"})}` : t("st_"+a.status);
 const appById = id => APPS.find(a => a.id===id);
 const wordChip = w => `<a class="word" href="#wort-${w}">${esc(L(WORDS[w]))}</a>`;
