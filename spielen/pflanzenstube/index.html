@@ -22,13 +22,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #app{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;background:#0f2a21}
 /* Szene */
 .scene{position:absolute;left:0;right:0;top:0;bottom:var(--cardh,190px);overflow:hidden;background:#2a5a49}
-.cam{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.2,1)}
-.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none}
-.pl{transition:opacity .35s;transform-origin:50% 66%}
-.pl.grow{animation:grow .7s cubic-bezier(.3,1.7,.5,1)}
-@keyframes grow{0%{transform:scale(.9,1.06)}45%{transform:scale(1.06,.95)}100%{transform:none}}
-.pl.idle{animation:breathe 3.4s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.008,1.018)}}
+.fr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;pointer-events:none;will-change:transform,opacity}
+.fr.anim{transition:transform 1s cubic-bezier(.3,.1,.2,1),opacity .55s ease}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0f2a21cc 0,#0f2a2100 22%,#0f2a2100 70%,#0f2a21 100%)}
 .flash{position:absolute;inset:0;background:#fff8e0;opacity:0;pointer-events:none}
 .flash.on{animation:flash .9s ease-out}
@@ -39,11 +34,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes spin{to{transform:rotate(360deg)}}
 .spark{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:spark 1s ease-out forwards;box-shadow:0 0 8px currentColor}
 @keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.1);opacity:0}}
-.drop{position:absolute;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8fd0ff;box-shadow:0 0 6px #bfe6ff;pointer-events:none;animation:drop .75s cubic-bezier(.55,0,1,.6) forwards}
+.drop{position:absolute;z-index:6;width:7px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8fd0ff;box-shadow:0 0 6px #bfe6ff;pointer-events:none;animation:drop .6s cubic-bezier(.5,0,1,.7) forwards}
 @keyframes drop{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-.can{position:absolute;width:96px;height:72px;pointer-events:none;opacity:0;transform-origin:20% 70%}
-.can.pour{animation:pour 1.05s ease-in-out}
-@keyframes pour{0%{opacity:0;transform:translate(30px,-10px) rotate(0)}20%{opacity:1;transform:translate(0,0) rotate(0)}40%,75%{opacity:1;transform:rotate(-32deg)}100%{opacity:0;transform:translate(20px,-10px) rotate(0)}}
+.can{position:absolute;z-index:6;width:150px;height:107px;pointer-events:none;opacity:0;transform-origin:80% 70%;filter:drop-shadow(0 8px 10px #0006)}
+.can svg{width:100%;height:100%}
+.can.pour{animation:pour 1.5s ease-in-out}
+@keyframes pour{0%{opacity:0;transform:translate(40px,-20px) rotate(0)}18%{opacity:1;transform:translate(0,0) rotate(0)}36%,78%{opacity:1;transform:rotate(-24deg)}100%{opacity:0;transform:translate(40px,-20px) rotate(0)}}
 /* Kopf */
 .top{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 0}
 .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
@@ -71,7 +67,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .row{display:flex;align-items:center;gap:14px}.row>div{flex:1;min-width:0}
 .water{position:relative;flex:none;width:76px;height:76px;border-radius:22px;background:var(--panel);display:grid;place-items:center;box-shadow:0 0 0 3px var(--gold),0 8px 18px #0004}
 .water:active{transform:scale(.92)}
-.water svg{width:40px;height:40px}
+.water svg{width:52px;height:40px}
 .water.hint:after{content:"";position:absolute;inset:-3px;border-radius:24px;border:3px solid var(--gold);animation:ring 1.3s ease-out infinite}
 @keyframes ring{to{transform:scale(1.35);opacity:0}}
 .finger{position:absolute;right:6px;bottom:-14px;font-size:34px;pointer-events:none;animation:tap 1.3s ease-in-out infinite;filter:drop-shadow(0 3px 4px #0005)}
@@ -123,12 +119,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <body>
 <div id="app">
  <div class="scene" id="scene">
-  <div class="cam" id="cam"><img id="bg" alt=""><img class="pl" id="pa" alt=""><img class="pl" id="pb" alt="" style="opacity:0"></div>
+  <img class="fr" id="fa" alt=""><img class="fr" id="fb" alt="" style="opacity:0">
   <div class="rays" id="rays"></div>
   <div class="shade"></div>
   <div class="flash" id="flash"></div>
  </div>
- <svg class="can" id="can" viewBox="0 0 96 72"><path d="M30 24h34l-4 40H34z" fill="#c9774a"/><path d="M30 24h34" stroke="#a85f37" stroke-width="5" stroke-linecap="round"/><path d="M62 32q20-6 30-22" stroke="#c9774a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="91" cy="10" r="5" fill="#a85f37"/><path d="M34 30q-16 0-14 14t12 8" stroke="#a85f37" stroke-width="5" fill="none"/></svg>
+ <div class="can" id="can"><svg viewBox="0 0 140 100"><defs><linearGradient id="cg1" x1="0" x2="1"><stop offset="0" stop-color="#e09a62"/><stop offset=".55" stop-color="#c97a45"/><stop offset="1" stop-color="#a65d30"/></linearGradient></defs><path d="M58 34 L20 14" stroke="#b86a39" stroke-width="7" stroke-linecap="round"/><g transform="rotate(-28 17 13)"><rect x="4" y="6" width="16" height="14" rx="4" fill="#a65d30"/><circle id="rose" cx="6" cy="13" r="2" fill="#a65d30"/></g><path d="M52 30h62l-6 58q-1 8-9 8H67q-8 0-9-8z" fill="url(#cg1)"/><rect x="50" y="26" width="66" height="9" rx="4.5" fill="#d98c52"/><path d="M114 40q22 0 20 22t-24 20" stroke="#a65d30" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M64 46v36" stroke="#f3c08f" stroke-width="5" stroke-linecap="round" opacity=".6"/></svg></div>
 
  <div class="top">
   <div class="brand"><img src="img/icon.webp" alt=""><b>Pflanzenstube<br>&amp; Lädchen</b></div>
@@ -158,7 +154,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 <script>
 "use strict";
-var SP=[{"id": "aloe", "n": "Aloe", "lat": "Aloe vera", "r": 0, "base": 40, "fact": "Das Gel in den Blättern wird seit Jahrtausenden genutzt.", "ne": "Aloe", "facte": "The gel in its leaves has been used for thousands of years."}, {"id": "friede", "n": "Einblatt", "lat": "Spathiphyllum wallisii", "r": 0, "base": 60, "fact": "Lässt bei Durst deutlich die Blätter hängen und erholt sich nach dem Gießen schnell.", "ne": "Peace lily", "facte": "Droops visibly when thirsty and recovers quickly after watering."}, {"id": "pilea", "n": "Ufopflanze", "lat": "Pilea peperomioides", "r": 1, "base": 150, "fact": "Wurde lange von Hand zu Hand weitergegeben, bevor sie in den Handel kam.", "ne": "Chinese money plant", "facte": "Was passed from hand to hand for a long time before it reached the shops."}, {"id": "monst", "n": "Fensterblatt", "lat": "Monstera deliciosa", "r": 1, "base": 280, "fact": "Die Löcher und Schlitze erscheinen erst an älteren Blättern.", "ne": "Swiss cheese plant", "facte": "The holes and slits only appear on older leaves."}, {"id": "clari", "n": "Kristall-Anthurie", "lat": "Anthurium clarinervium", "r": 2, "base": 2100, "fact": "Die Blätter fühlen sich an wie Samt und sind fast so steif wie Karton.", "ne": "Clarinervium", "facte": "The leaves feel like velvet and are almost as stiff as cardboard."}, {"id": "macul", "n": "Forellenbegonie", "lat": "Begonia maculata", "r": 2, "base": 1300, "fact": "Die Blattunterseite ist kräftig rot, die Oberseite silbern gepunktet.", "ne": "Polka dot begonia", "facte": "The underside of the leaf is deep red, the top is dotted with silver."}, {"id": "pink", "n": "Pink Princess", "lat": "Philodendron erubescens", "r": 2, "base": 1600, "fact": "Das Pink ist instabil: Jedes neue Blatt kann mehr oder weniger Farbe tragen.", "ne": "Pink Princess", "facte": "The pink is unstable: every new leaf may carry more or less colour."}, {"id": "albo", "n": "Monstera Albo", "lat": "Monstera deliciosa ‘Albo Variegata’", "r": 3, "base": 8500, "fact": "Lässt sich nicht aus Samen ziehen. Jede Pflanze stammt von einem Steckling ab.", "ne": "Monstera Albo", "facte": "Cannot be grown from seed. Every plant comes from a cutting."}, {"id": "melano", "n": "Schwarzgold-Philodendron", "lat": "Philodendron melanochrysum", "r": 3, "base": 6000, "fact": "Der Name bedeutet wörtlich „schwarzes Gold“.", "ne": "Melanochrysum", "facte": "The name literally means “black gold”."}, {"id": "thai", "n": "Thai Constellation", "lat": "Monstera deliciosa ‘Thai Constellation’", "r": 3, "base": 7500, "fact": "Die sternartigen Sprenkel sind stabil. Vermehrt wird sie meist im Labor.", "ne": "Thai Constellation", "facte": "Its star-like speckles are stable. It is mostly propagated in the lab."}, {"id": "middle", "n": "Middlemist-Rot", "lat": "Camellia japonica ‘Middlemist’s Red’", "r": 4, "base": 250000, "fact": "Weltweit sind nur zwei Exemplare bekannt: in London und Neuseeland.", "ne": "Middlemist's Red", "facte": "Only two plants are known worldwide: in London and in New Zealand."}, {"id": "roth", "n": "Gold von Kinabalu", "lat": "Paphiopedilum rothschildianum", "r": 4, "base": 80000, "fact": "Wächst wild nur rund um den Berg Kinabalu auf Borneo und braucht viele Jahre bis zur ersten Blüte.", "ne": "Gold of Kinabalu", "facte": "Grows wild only around Mount Kinabalu on Borneo and takes many years to flower for the first time."}],RAR=[{"n": "Gewöhnlich", "c": "#5f8a63", "ne": "Common"}, {"n": "Beliebt", "c": "#23857a", "ne": "Popular"}, {"n": "Selten", "c": "#3a68bd", "ne": "Rare"}, {"n": "Rarität", "c": "#a83f94", "ne": "Rarity"}, {"n": "Legendär", "c": "#bb7a12", "ne": "Legendary"}],BASE={"aloe": {"b": [0.486672077982295, 0.5620729450458095], "bb": [[0.3958, 0.399, 0.6889, 0.5687], [0.3542, 0.3656, 0.75, 0.5823], [0.2806, 0.3385, 0.7472, 0.5823], [0.1958, 0.0875, 0.7792, 0.5844]]}, "friede": {"b": [0.4746873237684624, 0.6606556149463351], "bb": [[0.3653, 0.55, 0.5931, 0.6667], [0.3333, 0.4677, 0.6528, 0.676], [0.0681, 0.1417, 0.9069, 0.6833], [0.0, 0.0792, 0.9778, 0.6917]]}, "pilea": {"b": [0.5056848193853725, 0.5398272250954416], "bb": [[0.4236, 0.3406, 0.7736, 0.5469], [0.3069, 0.2333, 0.7944, 0.5604], [0.2056, 0.1594, 0.7944, 0.5604], [0.15, 0.1021, 0.8347, 0.576]]}, "monst": {"b": [0.5202687247056921, 0.7290453961388579], "bb": [[0.4861, 0.6365, 0.6194, 0.7333], [0.45, 0.5875, 0.6375, 0.7406], [0.1875, 0.1812, 0.8556, 0.7521], [0.1208, 0.1083, 0.9347, 0.7604]]}, "clari": {"b": [0.49003941455771477, 0.6505191576736649], "bb": [[0.4153, 0.5156, 0.6611, 0.6604], [0.3597, 0.4448, 0.6792, 0.6667], [0.1903, 0.1896, 0.8139, 0.6865], [0.1722, 0.0823, 0.8764, 0.6958]]}, "macul": {"b": [0.5802721626644157, 0.6545900084318269], "bb": [[0.5264, 0.5312, 0.7167, 0.6604], [0.4958, 0.4625, 0.7486, 0.6708], [0.2917, 0.2062, 0.8986, 0.6781], [0.1514, 0.099, 0.8361, 0.6781]]}, "albo": {"b": [0.4952228557699621, 0.7252444302704134], "bb": [[0.4347, 0.6417, 0.5917, 0.7302], [0.4292, 0.5854, 0.6125, 0.7375], [0.1694, 0.1823, 0.7958, 0.7542], [0.1097, 0.0927, 0.8806, 0.7562]]}, "melano": {"b": [0.4994940303842478, 0.6468140114662706], "bb": [[0.4444, 0.5125, 0.6431, 0.6531], [0.4181, 0.4344, 0.6694, 0.6635], [0.3028, 0.1656, 0.6917, 0.6708], [0.2569, 0.1135, 0.7278, 0.6781]]}, "pink": {"b": [0.5012436100952531, 0.650987587475652], "bb": [[0.4472, 0.5167, 0.6639, 0.6573], [0.4097, 0.4469, 0.6792, 0.6677], [0.2639, 0.175, 0.7444, 0.675], [0.2, 0.099, 0.7917, 0.675]]}, "thai": {"b": [0.5165138220420612, 0.728935493973873], "bb": [[0.4778, 0.6469, 0.6333, 0.7333], [0.4417, 0.5917, 0.6347, 0.7406], [0.1528, 0.1875, 0.8667, 0.7531], [0.0944, 0.1094, 0.925, 0.7604]]}, "middle": {"b": [0.5686854937326523, 0.7158433929826009], "bb": [[0.5306, 0.6292, 0.6681, 0.7208], [0.5125, 0.5771, 0.6903, 0.7292], [0.1944, 0.1948, 0.825, 0.7417], [0.1347, 0.0969, 0.8333, 0.7417]]}, "roth": {"b": [0.5457230743352652, 0.6422254857320341], "bb": [[0.4681, 0.5021, 0.7444, 0.649], [0.4208, 0.4437, 0.7167, 0.6594], [0.2208, 0.1812, 0.8708, 0.6667], [0.0486, 0.1146, 0.9278, 0.6729]]}},IMGDIR={};
+var SP=[{"id": "aloe", "n": "Aloe", "lat": "Aloe vera", "r": 0, "base": 40, "fact": "Das Gel in den Blättern wird seit Jahrtausenden genutzt.", "ne": "Aloe", "facte": "The gel in its leaves has been used for thousands of years."}, {"id": "friede", "n": "Einblatt", "lat": "Spathiphyllum wallisii", "r": 0, "base": 60, "fact": "Lässt bei Durst deutlich die Blätter hängen und erholt sich nach dem Gießen schnell.", "ne": "Peace lily", "facte": "Droops visibly when thirsty and recovers quickly after watering."}, {"id": "pilea", "n": "Ufopflanze", "lat": "Pilea peperomioides", "r": 1, "base": 150, "fact": "Wurde lange von Hand zu Hand weitergegeben, bevor sie in den Handel kam.", "ne": "Chinese money plant", "facte": "Was passed from hand to hand for a long time before it reached the shops."}, {"id": "monst", "n": "Fensterblatt", "lat": "Monstera deliciosa", "r": 1, "base": 280, "fact": "Die Löcher und Schlitze erscheinen erst an älteren Blättern.", "ne": "Swiss cheese plant", "facte": "The holes and slits only appear on older leaves."}, {"id": "clari", "n": "Kristall-Anthurie", "lat": "Anthurium clarinervium", "r": 2, "base": 2100, "fact": "Die Blätter fühlen sich an wie Samt und sind fast so steif wie Karton.", "ne": "Clarinervium", "facte": "The leaves feel like velvet and are almost as stiff as cardboard."}, {"id": "macul", "n": "Forellenbegonie", "lat": "Begonia maculata", "r": 2, "base": 1300, "fact": "Die Blattunterseite ist kräftig rot, die Oberseite silbern gepunktet.", "ne": "Polka dot begonia", "facte": "The underside of the leaf is deep red, the top is dotted with silver."}, {"id": "pink", "n": "Pink Princess", "lat": "Philodendron erubescens", "r": 2, "base": 1600, "fact": "Das Pink ist instabil: Jedes neue Blatt kann mehr oder weniger Farbe tragen.", "ne": "Pink Princess", "facte": "The pink is unstable: every new leaf may carry more or less colour."}, {"id": "albo", "n": "Monstera Albo", "lat": "Monstera deliciosa ‘Albo Variegata’", "r": 3, "base": 8500, "fact": "Lässt sich nicht aus Samen ziehen. Jede Pflanze stammt von einem Steckling ab.", "ne": "Monstera Albo", "facte": "Cannot be grown from seed. Every plant comes from a cutting."}, {"id": "melano", "n": "Schwarzgold-Philodendron", "lat": "Philodendron melanochrysum", "r": 3, "base": 6000, "fact": "Der Name bedeutet wörtlich „schwarzes Gold“.", "ne": "Melanochrysum", "facte": "The name literally means “black gold”."}, {"id": "thai", "n": "Thai Constellation", "lat": "Monstera deliciosa ‘Thai Constellation’", "r": 3, "base": 7500, "fact": "Die sternartigen Sprenkel sind stabil. Vermehrt wird sie meist im Labor.", "ne": "Thai Constellation", "facte": "Its star-like speckles are stable. It is mostly propagated in the lab."}, {"id": "middle", "n": "Middlemist-Rot", "lat": "Camellia japonica ‘Middlemist’s Red’", "r": 4, "base": 250000, "fact": "Weltweit sind nur zwei Exemplare bekannt: in London und Neuseeland.", "ne": "Middlemist's Red", "facte": "Only two plants are known worldwide: in London and in New Zealand."}, {"id": "roth", "n": "Gold von Kinabalu", "lat": "Paphiopedilum rothschildianum", "r": 4, "base": 80000, "fact": "Wächst wild nur rund um den Berg Kinabalu auf Borneo und braucht viele Jahre bis zur ersten Blüte.", "ne": "Gold of Kinabalu", "facte": "Grows wild only around Mount Kinabalu on Borneo and takes many years to flower for the first time."}],RAR=[{"n": "Gewöhnlich", "c": "#5f8a63", "ne": "Common"}, {"n": "Beliebt", "c": "#23857a", "ne": "Popular"}, {"n": "Selten", "c": "#3a68bd", "ne": "Rare"}, {"n": "Rarität", "c": "#a83f94", "ne": "Rarity"}, {"n": "Legendär", "c": "#bb7a12", "ne": "Legendary"}],CAM={"aloe": {"d": [2.4811953845711696, 3.6785900414540973, 4.527015367581381, 4.603344709088987], "base": [[0.5013276902702639, 0.7400014033929634], [0.46052708263871134, 0.6868863969865053], [0.4678567902833284, 0.6826775508671156], [0.4770681746592908, 0.8731615021605537]], "ctr": [[0.5, 0.5179450863062375, 0.2896431665907333], [0.5, 0.5142807492193199, 0.3313958809257133], [0.5000000000000001, 0.5132802451556642, 0.3476693055577421], [0.49999999999999994, 0.528455805398818, 0.15987256928444604]]}, "friede": {"d": [3.4243552846474903, 5.257593888401828, 13.704752746324923, 12.357512340146515], "base": [[0.6256234956244975, 0.6823445014297441], [0.5559264692963823, 0.7178109857135395], [0.4775645029342577, 0.7126584057562426], [0.47958491360018035, 0.7515465203115568]], "ctr": [[0.49999999999999994, 0.5146104241461351, 0.32342362781341294], [0.49999999999999983, 0.5163999713443215, 0.3075006590742917], [0.49999999999999994, 0.5157785227086086, 0.31622935824555276], [0.49999999999999994, 0.519326626580713, 0.2707009254999422]]}, "pilea": {"d": [3.061958326125559, 4.191505298765261, 5.872298193680749, 5.269906746213178], "base": [[0.38671684716955135, 0.7316517651660325], [0.5610857291888839, 0.7528628642092926], [0.49969857890647673, 0.7225190966610813], [0.504915542368461, 0.7903984238163047]], "ctr": [[0.4999999999999999, 0.5164414383328946, 0.31244695236691145], [0.5, 0.5192627337186626, 0.27219237888286923], [0.5000000000000001, 0.5171236859356553, 0.2969411468262713], [0.5, 0.5219040140121042, 0.24109306195871788]]}, "monst": {"d": [3.1185766456439468, 4.4994353886609995, 16.636950048140005, 16.255555612353437], "base": [[0.48126047591987836, 0.7493540150450576], [0.4934297143093114, 0.7679315139730816], [0.4990967530754059, 0.7775956831575954], [0.5190546618634644, 0.8240426436583307]], "ctr": [[0.49999999999999994, 0.5179450863062378, 0.2931080376567192], [0.5000000000000001, 0.5202913439386598, 0.2602960837650291], [0.5, 0.5209855026856895, 0.2520525660406075], [0.49999999999999994, 0.5247024568973601, 0.20616004746254685]]}, "clari": {"d": [3.337676185781648, 4.684077921909856, 10.292620332157348, 10.116952082738745], "base": [[0.6044784033304069, 0.7097638618363844], [0.5479258158706679, 0.7406251813668077], [0.47883380411574733, 0.7506299391288994], [0.4920480209881664, 0.784587048430498]], "ctr": [[0.4999999999999999, 0.5175510488431035, 0.28489044496984656], [0.5000000000000001, 0.5183449756565544, 0.28314183905438395], [0.4999999999999999, 0.5183839717468569, 0.2860840608087565], [0.5000000000000001, 0.5219672233975466, 0.23850559768385565]]}, "macul": {"d": [2.7425926664004603, 4.075419974758877, 10.095979539910228, 8.901039516202973], "base": [[0.49225943010244516, 0.7471042076647084], [0.5111554239680408, 0.7589243784450603], [0.47522373198853873, 0.7346782699237663], [0.5849369406342833, 0.8397830928175023]], "ctr": [[0.5, 0.5179450863062377, 0.29227410304868795], [0.5000000000000001, 0.5202913439386601, 0.25748285695998635], [0.5, 0.5174537160738493, 0.2960101121462876], [0.49999999999999994, 0.5250546968802448, 0.2041395391568111]]}, "pink": {"d": [3.0199670300468404, 4.271825577442012, 8.248843220909473, 7.5026832459615775], "base": [[0.4045862995207175, 0.74474829440847], [0.5100076254173838, 0.763843188440022], [0.49749167614260187, 0.805068067774738], [0.5012741804511598, 0.8853063788811327]], "ctr": [[0.5, 0.5179450863062377, 0.291401141398019], [0.5000000000000001, 0.52029134393866, 0.25901865107655736], [0.5000000000000001, 0.5234217011633172, 0.22127912083525064], [0.49999999999999994, 0.5296525537048776, 0.1445753486549602]]}, "albo": {"d": [3.1058196479128974, 4.40383570680712, 14.852784604993223, 14.675078093011606], "base": [[0.6077742279593911, 0.7207257013704371], [0.5108118527182967, 0.7684489215103443], [0.5057052743396382, 0.8026903699022225], [0.4893162260742884, 0.8566542972216672]], "ctr": [[0.5000000000000001, 0.5176881748774765, 0.2867632080756457], [0.5, 0.5202913439386601, 0.2604578130885767], [0.5, 0.522556501318644, 0.23410166307196495], [0.5000000000000001, 0.5267169820845883, 0.18246965727337167]]}, "melano": {"d": [2.915564858292779, 4.28519642974413, 8.269307654173039, 7.294174739647645], "base": [[0.4896384234268806, 0.7507742556903285], [0.4945666141461183, 0.770300584583426], [0.5042915670364309, 0.8080235045157156], [0.4982403020856596, 0.8868776425394248]], "ctr": [[0.49999999999999994, 0.5179450863062377, 0.2936346230053828], [0.5000000000000001, 0.5202913439386597, 0.26103671113829896], [0.5000000000000001, 0.5234217011633172, 0.22199179046024686], [0.5, 0.5296893293078471, 0.14424262113042047]]}, "thai": {"d": [3.491861108260276, 4.415897540920613, 18.327620715694486, 17.110379805619598], "base": [[0.4362687986775166, 0.6852224794680156], [0.5020144816698011, 0.7659370842557686], [0.5124201981684099, 0.7553606483202211], [0.51740086431503, 0.8039937285465366]], "ctr": [[0.5000000000000001, 0.5159038436572414, 0.3024267984190465], [0.4999999999999999, 0.520152980827203, 0.2619133691330784], [0.5000000000000001, 0.5189416260256989, 0.27836863128643674], [0.49999999999999994, 0.5234781199970673, 0.22015909236084164]]}, "middle": {"d": [2.718539474527828, 4.0785529077965705, 14.381410159400595, 11.83253657959919], "base": [[0.49345732318592905, 0.7454268654484782], [0.5000000000000001, 0.7663353603162799], [0.5781747635700005, 0.7656125893987693], [0.5812743806935408, 0.8885119230574703]], "ctr": [[0.5, 0.5179450863062373, 0.29165254776830757], [0.5000000000000001, 0.52029134393866, 0.2597972501682557], [0.5, 0.5203862345006411, 0.258042123552918], [0.5000000000000001, 0.529689329307847, 0.1444280578176964]]}, "roth": {"d": [3.5747655308161868, 4.479061913414215, 10.529781310164742, 10.584768853314907], "base": [[0.516975029106944, 0.6869905526829084], [0.5241912733014243, 0.7481252417480357], [0.5219381948595841, 0.7285223858180776], [0.5410094671222654, 0.7593025891700638]], "ctr": [[0.5, 0.5149985356177308, 0.31871549641675406], [0.5, 0.5187820172834253, 0.2785163002447002], [0.5, 0.5172611655072704, 0.29693308486974035], [0.49999999999999994, 0.5196066072873323, 0.2686895637754468]]}},IMGDIR={};
 var STORE_IOS="https://apps.apple.com/de/app/pflanzenstube-l%C3%A4dchen/id6836725815";
 var T={
  de:{mystery:"Unbekannter Steckling",shop:"Dein Lädchen",step:"Gießen {a} von 3",
@@ -199,23 +195,21 @@ var W=[34,26,24,13,3];
 function pick(){var last=st.sp&&st.sp.id,cnt=[0,0,0,0,0];SP.forEach(function(s){cnt[s.r]++});
  var pool=SP.filter(function(s){return s.id!==last}),tot=0;pool.forEach(function(s){tot+=W[s.r]/cnt[s.r]});var r=Math.random()*tot;
  for(var i=0;i<pool.length;i++){r-=W[pool[i].r]/cnt[pool[i].r];if(r<=0)return pool[i]}return pool[0]}
-function preload(sp,cb){var list=["bg",0,1,2,3],n=list.length;list.forEach(function(k){var im=new Image();im.onload=im.onerror=function(){if(--n===0&&cb)cb()};im.src=src(sp.id,k)})}
+function preload(sp,cb){var list=[0,1,2,3],n=list.length;list.forEach(function(k){var im=new Image();im.onload=im.onerror=function(){if(--n===0&&cb)cb()};im.src=src(sp.id,k)})}
 
-function geo(){var sc=$("scene"),w=sc.clientWidth,h=sc.clientHeight,k=Math.max(w/720,h/960),dw=720*k,dh=960*k;return {w:w,h:h,dw:dw,dh:dh,ix:(w-dw)*.5,iy:(h-dh)*.62}}
-function camFor(stg){var G=geo(),B=BASE[st.sp.id],bb=B.bb[stg],top=bb[1],bot=Math.max(bb[3],B.b[1]),hh=(bot-top)*G.dh,cx=G.ix+(bb[0]+bb[2])/2*G.dw,cy=G.iy+(top+bot)/2*G.dh;
- var z=stg===3?1:Math.min(2.3,Math.max(1,G.h*.5/hh));var tx=G.w/2-z*cx,ty=G.h*.55-z*cy;
- tx=Math.min(-z*G.ix,Math.max(G.w-z*(G.ix+G.dw),tx));ty=Math.min(-z*G.iy,Math.max(G.h-z*(G.iy+G.dh),ty));
- return {z:z,tx:tx,ty:ty,px:tx+z*G.ix+z*B.b[0]*G.dw,py:ty+z*G.iy+z*B.b[1]*G.dh,top:ty+z*(G.iy+top*G.dh)}}
-function setOrigin(){var c=camFor(st.stage);$("rays").style.setProperty("--oy",(c.top+(c.py-c.top)*.45)+"px");return {x:c.px,y:c.py,top:c.top}}
-function setCam(inst){var c=camFor(st.stage),el=$("cam");if(inst){el.style.transition="none"}el.style.transform="translate("+c.tx+"px,"+c.ty+"px) scale("+c.z+")";if(inst){void el.offsetWidth;el.style.transition=""}setOrigin()}
-var front="pa";
-function showStage(k,anim){var a=$(front),b=$(front==="pa"?"pb":"pa");
- if(!anim){a.src=src(st.sp.id,k);a.style.opacity=1;b.style.opacity=0;return}
- b.src=src(st.sp.id,k);b.style.opacity=1;a.style.opacity=0;b.classList.remove("grow","idle");void b.offsetWidth;b.classList.add("grow");front=b.id;
- setTimeout(function(){b.classList.remove("grow");b.classList.add("idle")},750)}
-
+function geo(){var sc=$("scene"),w=sc.clientWidth,h=sc.clientHeight,k=Math.max(w/1080,h/1440),dw=1080*k,dh=1440*k;return {w:w,h:h,dw:dw,dh:dh,ix:(w-dw)*.5,iy:(h-dh)*.55}}
+function pt(n){var G=geo();return {x:G.ix+n[0]*G.dw,y:G.iy+n[1]*G.dh}}
+function setOrigin(){var C=CAM[st.sp.id],k=st.stage,b=pt(C.base[k]),c=pt(C.ctr[k]),tp=pt([0,C.ctr[k][2]]);$("rays").style.setProperty("--oy",c.y+"px");return {x:b.x,y:b.y,cx:c.x,cy:c.y,top:tp.y}}
+var front="fa";
+function showStage(k,anim){var a=$(front),b=$(front==="fa"?"fb":"fa"),C=CAM[st.sp.id];
+ if(!anim){a.classList.remove("anim");a.src=src(st.sp.id,k);a.style.opacity=1;a.style.transform="none";b.style.opacity=0;return}
+ var r=C.d[k]/C.d[k-1],o=setOrigin(),G=geo(),bo=pt(C.base[k]),ao=pt(C.base[k-1]);
+ b.classList.remove("anim");b.style.transformOrigin=bo.x+"px "+bo.y+"px";b.style.transform="scale("+r+")";b.style.opacity=0;
+ a.classList.remove("anim");a.style.transformOrigin=ao.x+"px "+ao.y+"px";a.style.transform="none";
+ var im=new Image();im.onload=im.onerror=function(){b.src=im.src;void b.offsetWidth;b.classList.add("anim");a.classList.add("anim");
+  b.style.transform="none";b.style.opacity=1;a.style.transform="scale("+(1/r)+")";a.style.opacity=0};im.src=src(st.sp.id,k);front=b.id}
 function newRound(){st.sp=pick();st.stage=0;st.busy=true;$("load").classList.remove("off");
- preload(st.sp,function(){$("bg").src=src(st.sp.id,"bg");showStage(0,false);setCam(true);$("load").classList.add("off");st.busy=false;
+ preload(st.sp,function(){showStage(0,false);$("load").classList.add("off");st.busy=false;
   var nx=pick();preload(nx)});
  $("rays").classList.remove("on");$("tag").style.opacity=1;$("sign").classList.remove("on");$("bubble").classList.remove("on");$("roll").classList.remove("on");
  st.phase="grow";render()}
@@ -225,7 +219,7 @@ function render(){var c=$("card"),sp=st.sp;
  $("sign").textContent=t("shop");
  if(st.phase==="grow"){var k=st.stage;
   c.innerHTML='<div class="row"><div><div class="step">'+t("step",{a:k+1})+'</div><h2>'+t("w"+k+"h")+'</h2><p>'+t("w"+k+"p")+'</p></div>'+
-  '<button class="water'+(st.first?" hint":"")+'" id="wbtn" aria-label="Gießen"><svg viewBox="0 0 96 72"><path d="M30 24h34l-4 40H34z" fill="#e9c46a"/><path d="M62 32q20-6 30-22" stroke="#e9c46a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M34 30q-16 0-14 14t12 8" stroke="#e9c46a" stroke-width="6" fill="none"/></svg>'+(st.first&&k===0?'<span class="finger">👆</span>':'')+'</button></div>'+
+  '<button class="water'+(st.first?" hint":"")+'" id="wbtn" aria-label="Gießen"><svg viewBox="0 0 140 100"><path d="M58 34 L20 14" stroke="#e9c46a" stroke-width="8" stroke-linecap="round"/><rect x="4" y="2" width="18" height="16" rx="5" fill="#e9c46a" transform="rotate(-28 13 10)"/><path d="M52 30h62l-6 58q-1 8-9 8H67q-8 0-9-8z" fill="#e9c46a"/><path d="M114 40q22 0 20 22t-24 20" stroke="#e9c46a" stroke-width="8" fill="none" stroke-linecap="round"/></svg>'+(st.first&&k===0?'<span class="finger">👆</span>':'')+'</button></div>'+
   '<div class="bar">'+[0,1,2].map(function(i){return '<i class="'+(i<k?"on":"")+'"></i>'}).join("")+'</div>';
   $("wbtn").onclick=water}
  else if(st.phase==="reveal"){var R=RAR[sp.r];
@@ -239,15 +233,15 @@ function render(){var c=$("card"),sp=st.sp;
  if(st.phase==="end")renderEnd()}
 
 function water(){if(st.busy)return;st.busy=true;st.first=false;vib(15);
- var o=setOrigin(),can=$("can"),app=$("app"),sc=$("scene");
-
- var cy=Math.max(80,o.top-60);can.style.left=(o.x+20)+"px";can.style.top=cy+"px";can.classList.remove("pour");void can.offsetWidth;can.classList.add("pour");
- var tip={x:o.x+20+88,y:cy+14};
- for(var i=0;i<16;i++)(function(i){setTimeout(function(){var d=document.createElement("div");d.className="drop";d.style.left=(tip.x-10+Math.random()*8)+"px";d.style.top=(tip.y+8)+"px";
-  d.style.setProperty("--dx",(-70-Math.random()*40)+"px");d.style.setProperty("--dy",(o.y-tip.y-30+Math.random()*20)+"px");app.appendChild(d);setTimeout(d.remove.bind(d),800)},300+i*35)})(i);
+ var o=setOrigin(),can=$("can"),app=$("app"),sw=$("scene").clientWidth;
+ var tx=o.cx,ty=o.top-10;var left=Math.min(sw-150,Math.max(0,tx-6)),top=Math.max(118,ty-120);
+ can.style.left=left+"px";can.style.top=top+"px";can.classList.remove("pour");void can.offsetWidth;can.classList.add("pour");
+ setTimeout(function(){var r=$("rose").getBoundingClientRect(),A=app.getBoundingClientRect(),sx=r.left-A.left,sy=r.top-A.top;
+  for(var i=0;i<26;i++)(function(i){setTimeout(function(){var d=document.createElement("div");d.className="drop";d.style.left=(sx-6+Math.random()*12)+"px";d.style.top=(sy+4)+"px";
+   d.style.setProperty("--dx",(-14+Math.random()*28)+"px");d.style.setProperty("--dy",(Math.max(90,o.cy-sy+40)+Math.random()*30)+"px");app.appendChild(d);setTimeout(d.remove.bind(d),650)},i*26)})(i)},560);
  setTimeout(function(){st.stage++;
-  if(st.stage<3){showStage(st.stage,true);setCam();sparks(10,"#9be06a");vib(25);st.busy=false;render()}
-  else reveal()},950)}
+  if(st.stage<3){showStage(st.stage,true);setTimeout(function(){sparks(12,"#9be06a")},500);vib(25);st.busy=false;render()}
+  else reveal()},1300)}
 
 function reveal(){var sp=st.sp,R=RAR[sp.r];$("tag").style.opacity=0;
  var roll=$("roll"),seq=[],n=10+sp.r;for(var i=0;i<n;i++)seq.push(i%5);seq.push(sp.r);
@@ -256,14 +250,14 @@ function reveal(){var sp=st.sp,R=RAR[sp.r];$("tag").style.opacity=0;
   if(++i<seq.length)setTimeout(tick,45+i*i*.55);else land()})();
  function land(){roll.classList.add("land");$("app").style.setProperty("--rc",R.c);
   $("flash").classList.remove("on");void $("flash").offsetWidth;$("flash").classList.add("on");
-  showStage(3,true);setCam();
+  showStage(3,true);
   if(sp.r>=2){$("rays").classList.add("on");$("scene").classList.add("shake");vib([40,40,90]);setTimeout(function(){$("scene").classList.remove("shake")},500)}
   sparks(sp.r>=2?40:18,R.c);
   if(st.seen.indexOf(sp.id)<0){st.seen.push(sp.id);save()}
   setTimeout(function(){roll.classList.remove("on","land");st.phase="reveal";st.busy=false;history.pushState({p:"reveal"},"");render()},1300)}}
 
 function sparks(n,col){var sc=$("scene"),o=setOrigin();for(var i=0;i<n;i++){var e=document.createElement("div");e.className="spark";var a=Math.random()*6.28,d=60+Math.random()*(n>20?190:110);
- e.style.left=o.x+"px";e.style.top=(o.top+(o.y-o.top)*.45)+"px";var c=i%3?col:"#ffe9a8";e.style.background=c;e.style.color=c;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d-30+"px");sc.appendChild(e);setTimeout(e.remove.bind(e),1050)}}
+ e.style.left=o.cx+"px";e.style.top=o.cy+"px";var c=i%3?col:"#ffe9a8";e.style.background=c;e.style.color=c;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d-30+"px");sc.appendChild(e);setTimeout(e.remove.bind(e),1050)}}
 
 function runShop(){var sp=st.sp,ci=Math.floor(Math.random()*6),cols=["#c2477c","#3a68bd","#23857a","#bb7a12","#a83f94","#5f8a63"];
  $("sign").classList.add("on");$("rays").classList.remove("on");
@@ -273,7 +267,7 @@ function runShop(){var sp=st.sp,ci=Math.floor(Math.random()*6),cols=["#c2477c","
   st.tm=setTimeout(function(){if(st.phase!=="shop")return;flyCoins(sp.base);st.phase="sold";render()},1500)},700)}
 
 function flyCoins(v){var app=$("app"),a=app.getBoundingClientRect(),o=setOrigin(),to=$("coins").getBoundingClientRect(),n=14,start=st.coins;
- for(var i=0;i<n;i++)(function(i){var e=document.createElement("div");e.className="flycoin";e.innerHTML=coinSvg();var x=o.x-12+(Math.random()*90-45),y=o.top+(o.y-o.top)*.4+(Math.random()*60-30);
+ for(var i=0;i<n;i++)(function(i){var e=document.createElement("div");e.className="flycoin";e.innerHTML=coinSvg();var x=o.cx-12+(Math.random()*90-45),y=o.cy+(Math.random()*60-30);
   e.style.left=x+"px";e.style.top=y+"px";app.appendChild(e);
   setTimeout(function(){e.style.transform="translate("+(to.left-a.left+4-x)+"px,"+(to.top-a.top+4-y)+"px) scale(.8)"},40+i*55);
   setTimeout(function(){e.remove();st.coins=start+Math.round(v*(i+1)/n);$("coins").textContent=fmt(st.coins);var p=$("cpill");p.classList.remove("bump");void p.offsetWidth;p.classList.add("bump");vib(5)},800+i*55)})(i);
@@ -296,7 +290,7 @@ $("again").onclick=function(){go("grow")};
 $("lang").onclick=function(){L=L==="de"?"en":"de";$("lang").textContent=L==="de"?"EN":"DE";document.documentElement.lang=L;render()};
 function openStore(){if(window.mraid&&mraid.open)mraid.open(STORE_IOS);else window.open(STORE_IOS,"_blank","noopener")}
 $("appstore").onclick=function(e){e.preventDefault();openStore()};
-window.addEventListener("resize",function(){if(st.sp)setCam(true)});
+
 $("lang").textContent=L==="de"?"EN":"DE";$("coins").textContent=fmt(st.coins);
 history.replaceState({p:"grow"},"");newRound();
 </script>

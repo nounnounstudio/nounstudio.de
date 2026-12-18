@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer-core';import fs from 'node:fs';
-const OUT='/home/claude/demo/r2/';fs.mkdirSync(OUT,{recursive:true});
+const OUT='/home/claude/demo/r3/';fs.mkdirSync(OUT,{recursive:true});
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error'||m.text().startsWith('#'))console.log(m.text().slice(0,300))});
 await p.goto('file:///home/claude/pflanzenstube/dist/index.html');await new Promise(r=>setTimeout(r,7000));
@@ -43,25 +43,16 @@ for(const id of ids){
     if(st===1){const k=Math.min(1,SIZE.S.H/z.H);F.scale.setScalar(k);F.position.y=SIZE.S.ph*.92-z.ph*.92*k}}
    G.position.set(0,top,0);return G};
   const groups=[0,1,2,3].map(mk);
-  // Kamera auf Stufe 3 + Hocker einpassen
-  S.add(room);const box=new THREE.Box3();S.add(groups[3]);groups[3].updateMatrixWorld(true);box.setFromObject(groups[3]);box.expandByPoint(new THREE.Vector3(0,0,0));S.remove(groups[3]);
-  const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
-  const fov=cam.fov*Math.PI/180,hh=size.y*1.18,ww=Math.max(size.x,size.z)*1.25;
-  const d=Math.max(hh/2/Math.tan(fov/2),ww/2/Math.tan(fov/2)/cam.aspect*.55);
-  cam.position.set(c.x+d*.18,c.y+d*.22+size.y*.05,d+.3);cam.lookAt(c.x,c.y-size.y*.02,0);cam.updateProjectionMatrix();
-  // Fensterplatz an der Wand je nach Ausschnitt
-  const out={};
-  r.setClearColor(0x000000,1);r.render(S,cam);out.bg=c.toDataURL?null:null;out.bg=r.domElement.toDataURL('image/jpeg',.88);
-  S.remove(room);
-  // Pflanzen mit Schattenfänger (nur Schatten auf durchsichtigem Grund)
-  const sc=new THREE.Mesh(new THREE.CircleGeometry(.72,40),new THREE.ShadowMaterial({opacity:.35}));sc.rotation.x=-Math.PI/2;sc.position.y=top+.005;sc.receiveShadow=true;
-  out.st=[];r.setClearColor(0x000000,0);
-  for(const g of groups){S.add(g);S.add(sc);r.render(S,cam);out.st.push(r.domElement.toDataURL('image/png'));S.remove(g);S.remove(sc)}
-  // Fußpunkt des Topfes in Bildkoordinaten
-  const v=new THREE.Vector3(0,top,0).project(cam);out.base=[(v.x+1)/2,(1-v.y)/2];
-  return out},id);
- fs.writeFileSync(OUT+id+'_bg.jpg',Buffer.from(res.bg.split(',')[1],'base64'));
- res.st.forEach((u,i)=>fs.writeFileSync(OUT+id+'_'+i+'.png',Buffer.from(u.split(',')[1],'base64')));
- fs.writeFileSync(OUT+id+'_base.json',JSON.stringify(res.base));console.log('ok',id,res.base.map(x=>x.toFixed(3)).join(','));
+  S.add(room);const out={st:[],d:[],base:[],ctr:[]};const F=[.46,.52,.6,.76];
+  for(let k=0;k<4;k++){const g=groups[k];S.add(g);g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g);box.expandByPoint(new THREE.Vector3(0,top,0));
+   const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());const fov=cam.fov*Math.PI/180;
+   const d=Math.max(size.y/F[k]/2/Math.tan(fov/2),size.x/(F[k]+.1)/2/Math.tan(fov/2)/cam.aspect);
+   const dir=new THREE.Vector3(.18,.24,1).normalize();cam.position.copy(c).addScaledVector(dir,d);cam.lookAt(c.x,c.y+size.y*.04,c.z);cam.updateProjectionMatrix();
+   r.setClearColor(0x000000,1);r.render(S,cam);out.st.push(r.domElement.toDataURL('image/png'));S.remove(g);out.d.push(d);
+   const v=new THREE.Vector3(0,top,0).project(cam);out.base.push([(v.x+1)/2,(1-v.y)/2]);const w=c.clone().project(cam);out.ctr.push([(w.x+1)/2,(1-w.y)/2]);
+   const tp=new THREE.Vector3(0,box.max.y,0).project(cam);out.ctr[k].push((1-tp.y)/2)}
+  S.remove(room);return out},id);
+ res.st.forEach((u,i)=>fs.writeFileSync(OUT+id+'_f'+i+'.png',Buffer.from(u.split(',')[1],'base64')));
+ fs.writeFileSync(OUT+id+'_cam.json',JSON.stringify({d:res.d,base:res.base,ctr:res.ctr}));console.log('ok',id);
 }
 await b.close();

@@ -8,5 +8,5 @@ for r in RAR: r['ne']=EN[r['n']]
 b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 h=open('template2.html').read()
 h=h.replace('__FONT_YS__',b64('young-serif-latin-400-normal.woff2')).replace('__FONT_F5__',b64('figtree-latin-500-normal.woff2')).replace('__FONT_F7__',b64('figtree-latin-700-normal.woff2'))
-h=h.replace('__SPECIES__',json.dumps(meta,ensure_ascii=False)).replace('__RAR__',json.dumps(RAR,ensure_ascii=False)).replace('__BASE__',open('base.json').read()).replace('__IMGDIR__','{}')
+h=h.replace('__SPECIES__',json.dumps(meta,ensure_ascii=False)).replace('__RAR__',json.dumps(RAR,ensure_ascii=False)).replace('__CAM__',open('cam.json').read()).replace('__IMGDIR__','{}')
 open('web/index.html','w').write(h);print(len(h)//1024,'KB')
