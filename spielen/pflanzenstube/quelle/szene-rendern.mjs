@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer-core';import fs from 'node:fs';
-const OUT='/home/claude/demo/r3/';fs.mkdirSync(OUT,{recursive:true});
+const OUT='/home/claude/demo/r4/';fs.mkdirSync(OUT,{recursive:true});
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error'||m.text().startsWith('#'))console.log(m.text().slice(0,300))});
 await p.goto('file:///home/claude/pflanzenstube/dist/index.html');await new Promise(r=>setTimeout(r,7000));
@@ -38,7 +38,9 @@ for(const id of ids){
    const F=new THREE.Group();G.add(F);
    if(geos.leaf){const m=new THREE.Mesh(geos.leaf,leafMaterial(id,false,true));m.castShadow=true;F.add(m)}
    if(geos.stem){const m=new THREE.Mesh(geos.stem,stemMat());m.castShadow=true;F.add(m)}
-   if(cut){G.add(new THREE.Mesh(glassPotGeo(),vaseMat()));G.add(new THREE.Mesh(waterGeo(),waterMat()))}
+   if(cut){const vm=vaseMat().clone();vm.opacity=.13;vm.shininess=220;const wm=waterMat().clone();wm.opacity=.16;
+     const v=new THREE.Mesh(glassPotGeo(),vm);v.renderOrder=3;const w=new THREE.Mesh(waterGeo(),wm);w.renderOrder=2;G.add(w);G.add(v);
+     F.traverse(o=>{if(o.isMesh)o.renderOrder=1});F.scale.setScalar(1.18)}
    else{const pm=new THREE.Mesh(potGeo('terra',st===1?'S':sp.s),furnMat);pm.castShadow=true;G.add(pm);
     if(st===1){const k=Math.min(1,SIZE.S.H/z.H);F.scale.setScalar(k);F.position.y=SIZE.S.ph*.92-z.ph*.92*k}}
    G.position.set(0,top,0);return G};
