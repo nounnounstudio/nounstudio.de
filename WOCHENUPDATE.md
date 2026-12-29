@@ -9,7 +9,7 @@ Er schreibt nur Deutsch. Nachricht an ihn: kurz, Listen durchnummeriert, „Schr
 
 1. Repo `nounnounstudio/nounstudio.de`, Zweig `main`, GitHub Pages. Alles steckt in `index.html`.
 2. Commit-Autor: `git -c user.name="NOUN Studio" -c user.email="nounnounstudio@gmail.com" commit ...`, pushen mit `git -c push.negotiate=true push`.
-3. Nicht anfassen: `CNAME`, den Shopify-Meta-Tag, den Ordner `spielen/` (Demo aus einer anderen Sitzung), den Datenschutz-Abschnitt „Aufrufzähler“ und den Block `ZAEHLER` im Skript.
+3. Nicht anfassen: `CNAME`, den Shopify-Meta-Tag, den Ordner `spielen/pflanzenstube/` (Demo aus einer anderen Sitzung), den Datenschutz-Abschnitt „Aufrufzähler“, die Blöcke `ZAEHLER`, `BACKEND` und `LIVE_LESEN` im Skript. Newsletter, Tester, Ideen und Abstimmung laufen über Funktionen im Supabase-Projekt jobzettel (Tabellen `web_*`); darum kümmert sich eine eigene Aufgabe.
 4. Kein Nachname auf der Seite (nur „Jason“), außer in Impressum und Datenschutz.
 5. In allen Texten **kein Gedankenstrich (–)**. Texte sollen klingen wie von einem Menschen geschrieben. Alles auf Deutsch und Englisch (`de`/`en`).
 6. Jeder Blogbeitrag braucht ein Bild (`img`, Datei `blog/<name>.webp`, etwa 800×400), auch in der Vorschau.
