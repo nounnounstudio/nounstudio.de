@@ -750,7 +750,9 @@ footer a{color:var(--muted)}
 /* ============ Server-Anbindung ============
    Sobald die Seite auf eigener Domain läuft: Supabase-Projekt-URL und
    den öffentlichen "anon"-Schlüssel eintragen. Leer = Vorschau-Modus. */
-const BACKEND = { url: "", anonKey: "" };
+const BACKEND = { url: "https://jwufqxwxvplpmgwsstwr.supabase.co", anonKey: "sb_publishable_m2CqAk792v-Qwat9qDoL4A_JbUXOFeA" };
+/* Ticker, Ding des Monats und Social-Posts kommen weiter aus der Seite selbst, nur Formulare und Abstimmung gehen an den Server */
+const LIVE_LESEN = false;
 const LIVE = !!(BACKEND.url && BACKEND.anonKey);
 
 /* ============ Inhalte ============ */
@@ -1191,7 +1193,8 @@ const I = {
   copied:["Kopiert","Copied"], copy_fail:["Kopieren hat nicht geklappt. Bitte markieren und selbst kopieren.","Copying didn't work. Please select and copy it yourself."],
   ok_idea:["Danke! Deine Idee liegt im Kasten.","Thanks! Your idea is in the box."], err_idea:["Bitte nenn zuerst ein Ding.","Please name a thing first."],
   ok_test:["Danke! Du stehst auf der Testerliste. Die Einladung kommt per Mail, sobald ein Test startet.","Thanks! You're on the tester list. You'll get an email invite as soon as a test starts."],
-  ok_news:["Fast geschafft! Bitte bestätige die Anmeldung in der Mail, die gleich kommt.","Almost there! Please confirm your sign-up in the email that's on its way."],
+  ok_news:["Fast geschafft! Du bekommst in den nächsten Tagen eine Mail mit einem Link zur Bestätigung.","Almost there! In the next few days you'll get an email with a link to confirm."],
+  nl_ok:["Danke, dein Newsletter ist bestätigt.","Thanks, your newsletter sign-up is confirmed."], nl_ab:["Du bist abgemeldet und bekommst keinen Newsletter mehr.","You're unsubscribed and won't get the newsletter any more."], nl_err:["Dieser Link ist ungültig oder abgelaufen. Schreib mir einfach eine Mail.","This link is invalid or has expired. Just send me an email."],
   ok_preview:["Im Vorschau-Modus nur in deinem Browser gemerkt.","In preview mode this is only kept in your browser."],
   err_mail:["Bitte gib eine gültige E-Mail-Adresse ein.","Please enter a valid email address."],
   err_consent:["Bitte bestätige das Häkchen.","Please tick the consent box."], err_apps:["Bitte wähl mindestens eine App.","Please pick at least one app."],
@@ -1405,7 +1408,7 @@ async function sb(path, opts={}){
 }
 async function save(table, row){
   if(!LIVE){ localPush("noun-preview-"+table, {...row, at:new Date().toISOString()}); return "preview"; }
-  await sb(table, {method:"POST", headers:{Prefer:"return=minimal"}, body:JSON.stringify(row)});
+  await sb("rpc/web_formular", {method:"POST", body:JSON.stringify({p_art:table, p_daten:row})});
   return "live";
 }
 
@@ -1417,7 +1420,7 @@ let counts = {};
 async function loadCounts(){
   if(!LIVE){ counts = {}; if(myVote) counts[myVote] = 1; renderRoad(); return; }
   try{
-    const r = await sb("vote_counts?select=app,votes");
+    const r = await sb("rpc/web_stimmen_zahlen", {method:"POST", body:"{}"});
     counts = {}; (await r.json()).forEach(x => counts[x.app] = x.votes); renderRoad();
   }catch(e){ renderRoad(); }
 }
@@ -1444,7 +1447,7 @@ document.getElementById("road").addEventListener("click", async e => {
   if(!LIVE){ counts = {[app]:1}; renderRoad(); return; }
   counts[app] = (counts[app]||0)+1; if(prev) counts[prev] = Math.max(0,(counts[prev]||1)-1); renderRoad();
   try{
-    await sb("votes?on_conflict=voter_id", {method:"POST", headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({voter_id:voterId, app})});
+    await sb("rpc/web_abstimmen", {method:"POST", body:JSON.stringify({p_voter:voterId, p_app:app})});
     loadCounts();
   }catch(err){ myVote = prev; toast(t("err_send")); loadCounts(); }
 });
@@ -1784,7 +1787,7 @@ function tickerStart(){
 }
 document.getElementById("tk-next").addEventListener("click", () => { tickerIdx++; tickerShow(); tickerStart(); });
 async function tickerLoad(){
-  if(!LIVE) return tickerStart();
+  if(!LIVE_LESEN) return tickerStart();
   try{
     const r = await sb("ticker?select=datum,text_de,text_en,link&aktiv=eq.true&order=datum.desc&limit=12");
     const rows = await r.json(); if(rows.length) tickerItems = rows;
@@ -1801,7 +1804,7 @@ const DING_DEMO = [
   {id:"demo-3", noun:"Schneekugel", text_de:"Eine kleine Welt im Glas, die man schüttelt und baut.", text_en:"A tiny world in a glass that you shake and build."}
 ];
 const dingMonth = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
-let dingItems = [], dingCounts = {}, dingWinners = [], dingDemo = !LIVE, dingMine = null;
+let dingItems = [], dingCounts = {}, dingWinners = [], dingDemo = !LIVE_LESEN, dingMine = null;
 try{ dingMine = localStorage.getItem("noun-ding-"+dingMonth()); }catch(e){}
 function renderDing(){
   const m = dingMonth(), [y,mo] = m.split("-");
@@ -1828,7 +1831,7 @@ function renderDing(){
     : `<li class="muted">${esc(t("ding_first"))}</li>`;
 }
 async function dingLoad(){
-  if(!LIVE){ dingItems = DING_DEMO; dingCounts = dingMine ? {[dingMine]:1} : {}; return renderDing(); }
+  if(!LIVE_LESEN){ dingItems = DING_DEMO; dingCounts = dingMine ? {[dingMine]:1} : {}; return renderDing(); }
   try{
     const m = dingMonth();
     const [k, c, w] = await Promise.all([
@@ -1845,7 +1848,7 @@ document.getElementById("ding-list").addEventListener("click", async e => {
   const id = b.dataset.ding; if(id===dingMine) return;
   const prev = dingMine; dingMine = id;
   try{ localStorage.setItem("noun-ding-"+dingMonth(), id); }catch(err){}
-  if(!LIVE){ dingCounts = {[id]:1}; return renderDing(); }
+  if(!LIVE_LESEN){ dingCounts = {[id]:1}; return renderDing(); }
   dingCounts[id] = (dingCounts[id]||0)+1; if(prev) dingCounts[prev] = Math.max(0,(dingCounts[prev]||1)-1); renderDing();
   try{
     await sb("ding_votes?on_conflict=voter_id,monat", {method:"POST", headers:{Prefer:"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({voter_id:voterId, monat:dingMonth(), kandidat_id:+id})});
@@ -1915,7 +1918,7 @@ document.addEventListener("click", e => {
   renderSocialFeed();
 });
 async function socialLoad(){
-  if(LIVE){
+  if(LIVE_LESEN){
     try{
       const rows = await (await sb("social_posts?select=platform,datum,url&aktiv=eq.true&order=datum.desc&limit=20")).json();
       const seen = new Set(SOCIAL_EMBEDS.map(p=>p.url));
@@ -1959,8 +1962,17 @@ function zaehle(seite){
       body: JSON.stringify({p_seite:seite, p_herkunft:herkunft, p_geraet:geraet, p_sprache:(navigator.language||"").slice(0,5)})}).catch(()=>{});
   }catch(e){}
 }
+async function newsletterLink(aktion, token){
+  try{
+    const r = await sb("rpc/web_newsletter_status", {method:"POST", body:JSON.stringify({p_token:token, p_aktion:aktion})});
+    const res = await r.json(); toast(t(res==="ok" ? (aktion==="bestaetigen" ? "nl_ok" : "nl_ab") : "nl_err"));
+  }catch(e){ toast(t("nl_err")); }
+  try{ history.replaceState(null, "", location.pathname); }catch(e){}
+}
 function route(rerender){
   const h = decodeURIComponent(location.hash.slice(1));
+  const nl = h.match(/^newsletter-(bestaetigen|abmelden)-([0-9a-f-]{36})$/);
+  if(nl){ newsletterLink(nl[1], nl[2]); }
   let view = "home";
   if(h.startsWith("app-") && appById(h.slice(4))){ view = "app"; renderAppPage(appById(h.slice(4))); }
   else if(POSTS.some(p=>p.id===h)){
