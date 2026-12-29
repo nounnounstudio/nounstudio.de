@@ -361,6 +361,13 @@ footer a{color:var(--muted)}
 .post-row.has-img .tag{grid-column:3;grid-row:1}
 @media (max-width:640px){.post-row.has-img{grid-template-columns:1fr}.post-row.has-img .thumb{width:100%;grid-row:auto;grid-column:auto}.post-row.has-img time,.post-row.has-img > div,.post-row.has-img .tag{grid-column:auto;grid-row:auto}}
 .p-hero{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:18px;border:1px solid var(--line);margin:0 0 22px;display:block}
+.sdw{display:flex;gap:14px;align-items:center;margin:22px 0 0;padding:14px;border:1px solid var(--line);border-radius:18px;text-decoration:none;color:inherit;background:var(--card, rgba(127,127,127,.06));max-width:620px}
+.sdw img{width:72px;height:72px;border-radius:18px;flex:none;border:1px solid var(--line)}
+.sdw small{display:block;font-family:var(--mono, monospace);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sdw b{display:block;font-size:1.1rem;margin:2px 0}
+.sdw span.tx{font-size:.92rem;line-height:1.4;color:var(--muted)}
+.sdw:empty{display:none}
+.rating{font-size:.85rem;color:var(--muted);margin:2px 0 0}
 .live-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:6px 0 0;scrollbar-width:thin}
 .live-strip a{flex:none;width:76px;text-align:center;text-decoration:none;color:inherit;font-size:.72rem;line-height:1.2}
 .live-strip img{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 6px;border:1px solid var(--line)}
@@ -418,6 +425,7 @@ footer a{color:var(--muted)}
         <span><strong>11</strong><span data-i="fact2">Apps bei Google Play, 10 weitere folgen</span></span>
         <span><strong>100+</strong><span data-i="fact3">Projekte in der Werkstatt</span></span>
       </div>
+      <a class="sdw" id="sdw" href="#"></a>
       <div class="live-head mono" data-i="live_h" style="margin-top:22px;color:var(--muted)">Jetzt spielbar</div>
       <div class="live-strip" id="live-strip"></div>
     </div>
@@ -848,7 +856,7 @@ const APPS = [
    dict:{art:{de:"das",en:"noun"},pron:"/ˈtʁuːkˌbɪlt/",def:{de:"Bild, das genau so aussieht wie die Wahrheit. Ist es aber nicht.",en:"A picture that looks exactly like the truth. It isn't."}},
    feat:{de:["Online mit Freunden oder an einem Handy","Hinweise geben, bluffen, abstimmen","Viele Kartendecks mit eigenen Bildwelten"],en:["Online with friends or on one phone","Give clues, bluff, vote","Lots of card decks with their own art styles"]},
    log:[{v:"1.0",d:"Dez 2026",t:{de:"Im App Store und bei Google Play erschienen",en:"Released on the App Store and Google Play"}}], faq:[], words:["bild"], play:""},
-  {id:"solarfeld", img:"icons/solarfeld.webp", shots:6, name:"Solarfeld", status:"live", stores:{ios:"https://apps.apple.com/de/app/solarfeld-idle-sonnenpark/id6843820435",android:"soon"}, color:"#1d3557", letter:"S",
+  {id:"solarfeld", img:"icons/solarfeld.webp", shots:6, demo:"/spielen/solarfeld/", name:"Solarfeld", status:"live", stores:{ios:"https://apps.apple.com/de/app/solarfeld-idle-sonnenpark/id6843820435",android:"soon"}, color:"#1d3557", letter:"S",
    genre:{de:"Idle-Spiel",en:"Idle game"},
    text:{de:"Ein Knopf. Ein Feld. Immer mehr Panels. Bau einen Solarpark ganz ohne Stress, verkauf den Strom und bau weiter.",en:"One button. One field. More and more panels. Build a solar park without any stress, sell the power and keep building."},
    dict:{art:{de:"das",en:"noun"},pron:"/zoˈlaːɐ̯ˌfɛlt/",def:{de:"Wiese, auf der statt Kühen Panels stehen. Die Sonne findet das gut.",en:"A meadow with panels instead of cows. The sun approves."}},
@@ -866,7 +874,7 @@ const APPS = [
    dict:{art:{de:"",en:"phrase"},pron:"/ˈʃeːʁə ʃtaɪ̯n ˈpapiːɐ̯/",def:{de:"Uraltes Verfahren, um Streit zu klären. Jetzt mit Elo.",en:"An ancient way to settle arguments. Now with Elo."}},
    feat:{de:["Ranked mit Elo, von Bronze bis Legende","Ranglisten für Stadt, Bundesland und Deutschland","Blitz, Duell und Turniere"],en:["Ranked with Elo, from Bronze to Legend","Rankings for city, state and Germany","Blitz, duel and tournaments"]},
    log:[{v:"1.0",d:"Dez 2026",t:{de:"Im App Store, Google Play folgt",en:"On the App Store, Google Play to follow"}}], faq:[], words:["schere"], play:""},
-  {id:"shut-the-box", img:"icons/shut-the-box.webp", shots:6, name:"Shut the Box Ranked", status:"live", stores:{ios:"https://apps.apple.com/de/app/shut-the-box-ranked/id6845179239",android:"soon"}, color:"#10432a", letter:"STB",
+  {id:"shut-the-box", img:"icons/shut-the-box.webp", shots:6, demo:"/spielen/shut-the-box/", name:"Shut the Box Ranked", status:"live", stores:{ios:"https://apps.apple.com/de/app/shut-the-box-ranked/id6845179239",android:"soon"}, color:"#10432a", letter:"STB",
    genre:{de:"Würfelspiel",en:"Dice game"},
    text:{de:"Das Würfelspiel aus der Kneipe, jetzt gegen echte Gegner: würfeln, Klappen umlegen, in Monats-Saisons aufsteigen.",en:"The pub dice game, now against real opponents: roll, flip the tiles, climb in monthly seasons."},
    dict:{art:{de:"die",en:"noun"},pron:"/ˈklapə/",def:{de:"Holzbrettchen, das umfällt, sobald die Würfel es wollen.",en:"A little wooden tile that falls whenever the dice say so."}},
@@ -1108,8 +1116,8 @@ const PRESS = {
 const LEGAL = {
   impressum:{de:`<h1>Impressum</h1><p>Angaben gemäß § 5 DDG</p><p>Jason Wühr<br>NOUN Studio<br>Milchmarkt 6<br>91541 Rothenburg ob der Tauber</p><h2>Kontakt</h2><p>E-Mail: nounnounstudio@gmail.com</p><h2>Verantwortlich für den Inhalt</h2><p>Jason Wühr, Anschrift wie oben</p>`,
              en:`<h1>Legal notice</h1><p>Information according to § 5 DDG (German Digital Services Act)</p><p>Jason Wühr<br>NOUN Studio<br>Milchmarkt 6<br>91541 Rothenburg ob der Tauber<br>Germany</p><h2>Contact</h2><p>Email: nounnounstudio@gmail.com</p><h2>Responsible for content</h2><p>Jason Wühr, address as above</p>`},
-  datenschutz:{de:`<h1>Datenschutz</h1><p>Diese Webseite setzt keine Tracking-Cookies und nutzt keine Analyse-Dienste.</p><h2>Verantwortlicher</h2><p>Jason Wühr, NOUN Studio, Milchmarkt 6, 91541 Rothenburg ob der Tauber, nounnounstudio@gmail.com</p><h2>Newsletter</h2><p>Wenn du dich für den Newsletter anmeldest, speichere ich deine E-Mail-Adresse und die gewünschte Sprache, um dir Neuigkeiten zu NOUN Studio zu schicken. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit per Mail widerrufen kannst. Die Anmeldung wird per Bestätigungsmail abgesichert.</p><h2>Tester-Anmeldung</h2><p>Für Testeinladungen speichere ich die E-Mail-Adresse deines Google-Kontos und die gewählten Apps. Grundlage ist deine Einwilligung, die du jederzeit widerrufen kannst.</p><h2>Ideenkasten und Abstimmung</h2><p>Ideen werden ohne Namen gespeichert. Für die Abstimmung speichert dein Browser eine zufällige Kennung, damit jede Person nur einmal abstimmt.</p><h2>Speicherort</h2><p>Die Daten liegen bei Supabase, einem Datenbank-Anbieter, mit dem ein Vertrag zur Auftragsverarbeitung besteht.</p><h2>Kontakt per E-Mail</h2><p>Wenn du mir schreibst, verwende ich deine Angaben nur, um deine Anfrage zu beantworten.</p><h2>Schriftarten</h2><p>Für die Darstellung werden Schriftarten von Google Fonts geladen. Dabei wird deine IP-Adresse an Google übertragen.</p><h2>Social-Media-Posts</h2><p>Im Bereich Social können meine Posts von Instagram und X eingebettet angezeigt werden. Sie werden erst geladen, wenn du auf „Posts anzeigen“ tippst. Dann werden Inhalte von Meta (Instagram) und X geladen, wobei deine IP-Adresse und technische Daten an diese Anbieter übertragen werden und dort Cookies gesetzt werden können. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Deine Wahl merkt sich dein Browser; du kannst sie widerrufen, indem du die Websitedaten löschst. Links zu Instagram, X und anderen Plattformen öffnen deren Seiten, dort gelten deren Datenschutzbestimmungen.</p><h2>Deine Rechte</h2><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>`,
-                en:`<h1>Privacy</h1><p>This website sets no tracking cookies and uses no analytics services.</p><h2>Controller</h2><p>Jason Wühr, NOUN Studio, Milchmarkt 6, 91541 Rothenburg ob der Tauber, Germany, nounnounstudio@gmail.com</p><h2>Newsletter</h2><p>If you sign up for the newsletter, I store your email address and preferred language to send you NOUN Studio news. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by email. Sign-up is confirmed by email.</p><h2>Tester sign-up</h2><p>For test invitations I store the email address of your Google account and the apps you chose, based on your consent, which you can withdraw at any time.</p><h2>Idea box and voting</h2><p>Ideas are stored without names. For voting, your browser stores a random ID so each person votes only once.</p><h2>Where data is stored</h2><p>Data is stored with Supabase, a database provider under a data processing agreement.</p><h2>Email contact</h2><p>If you write to me, I only use your details to answer your request.</p><h2>Fonts</h2><p>Fonts are loaded from Google Fonts, which transmits your IP address to Google.</p><h2>Social media posts</h2><p>The Social section can show my posts from Instagram and X as embeds. They only load after you tap “Show posts”. Content is then loaded from Meta (Instagram) and X, which transmits your IP address and technical data to those providers and may set cookies. The legal basis is your consent (Art. 6(1)(a) GDPR). Your browser remembers the choice; you can withdraw it by clearing the site data. Links to Instagram, X and other platforms open their sites, where their privacy policies apply.</p><h2>Your rights</h2><p>You have the right to access, rectification, erasure and restriction of processing, and to lodge a complaint with a data protection authority.</p>`}
+  datenschutz:{de:`<h1>Datenschutz</h1><p>Diese Webseite setzt keine Tracking-Cookies.</p><h2>Aufrufzähler</h2><p>Damit ich sehe, wie oft die Seite und einzelne Apps oder Beiträge aufgerufen werden, zählt die Seite Aufrufe. Gespeichert werden nur die aufgerufene Unterseite, die Webseite, von der du kommst (nur der Name, zum Beispiel instagram.com), die Geräteart (Handy, Tablet oder PC), die Spracheinstellung deines Browsers und der Zeitpunkt. Es werden keine Cookies gesetzt, nichts auf deinem Gerät gespeichert und keine IP-Adresse oder Kennung abgelegt, sodass sich kein Aufruf einer Person zuordnen lässt. Grundlage ist mein berechtigtes Interesse an einer einfachen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO). Die Daten liegen bei Supabase (Rechenzentrum in Frankfurt).</p><h2>Verantwortlicher</h2><p>Jason Wühr, NOUN Studio, Milchmarkt 6, 91541 Rothenburg ob der Tauber, nounnounstudio@gmail.com</p><h2>Newsletter</h2><p>Wenn du dich für den Newsletter anmeldest, speichere ich deine E-Mail-Adresse und die gewünschte Sprache, um dir Neuigkeiten zu NOUN Studio zu schicken. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit per Mail widerrufen kannst. Die Anmeldung wird per Bestätigungsmail abgesichert.</p><h2>Tester-Anmeldung</h2><p>Für Testeinladungen speichere ich die E-Mail-Adresse deines Google-Kontos und die gewählten Apps. Grundlage ist deine Einwilligung, die du jederzeit widerrufen kannst.</p><h2>Ideenkasten und Abstimmung</h2><p>Ideen werden ohne Namen gespeichert. Für die Abstimmung speichert dein Browser eine zufällige Kennung, damit jede Person nur einmal abstimmt.</p><h2>Speicherort</h2><p>Die Daten liegen bei Supabase, einem Datenbank-Anbieter, mit dem ein Vertrag zur Auftragsverarbeitung besteht.</p><h2>Kontakt per E-Mail</h2><p>Wenn du mir schreibst, verwende ich deine Angaben nur, um deine Anfrage zu beantworten.</p><h2>Schriftarten</h2><p>Für die Darstellung werden Schriftarten von Google Fonts geladen. Dabei wird deine IP-Adresse an Google übertragen.</p><h2>Social-Media-Posts</h2><p>Im Bereich Social können meine Posts von Instagram und X eingebettet angezeigt werden. Sie werden erst geladen, wenn du auf „Posts anzeigen“ tippst. Dann werden Inhalte von Meta (Instagram) und X geladen, wobei deine IP-Adresse und technische Daten an diese Anbieter übertragen werden und dort Cookies gesetzt werden können. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Deine Wahl merkt sich dein Browser; du kannst sie widerrufen, indem du die Websitedaten löschst. Links zu Instagram, X und anderen Plattformen öffnen deren Seiten, dort gelten deren Datenschutzbestimmungen.</p><h2>Deine Rechte</h2><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>`,
+                en:`<h1>Privacy</h1><p>This website sets no tracking cookies.</p><h2>View counter</h2><p>To see how often the site and individual apps or posts are viewed, the site counts views. Only the page viewed, the website you came from (just its name, for example instagram.com), the device type (phone, tablet or PC), your browser language and the time are stored. No cookies are set, nothing is stored on your device and no IP address or identifier is kept, so no view can be linked to a person. The legal basis is my legitimate interest in simple reach measurement (Art. 6(1)(f) GDPR). The data is stored with Supabase (data centre in Frankfurt).</p><h2>Controller</h2><p>Jason Wühr, NOUN Studio, Milchmarkt 6, 91541 Rothenburg ob der Tauber, Germany, nounnounstudio@gmail.com</p><h2>Newsletter</h2><p>If you sign up for the newsletter, I store your email address and preferred language to send you NOUN Studio news. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by email. Sign-up is confirmed by email.</p><h2>Tester sign-up</h2><p>For test invitations I store the email address of your Google account and the apps you chose, based on your consent, which you can withdraw at any time.</p><h2>Idea box and voting</h2><p>Ideas are stored without names. For voting, your browser stores a random ID so each person votes only once.</p><h2>Where data is stored</h2><p>Data is stored with Supabase, a database provider under a data processing agreement.</p><h2>Email contact</h2><p>If you write to me, I only use your details to answer your request.</p><h2>Fonts</h2><p>Fonts are loaded from Google Fonts, which transmits your IP address to Google.</p><h2>Social media posts</h2><p>The Social section can show my posts from Instagram and X as embeds. They only load after you tap “Show posts”. Content is then loaded from Meta (Instagram) and X, which transmits your IP address and technical data to those providers and may set cookies. The legal basis is your consent (Art. 6(1)(a) GDPR). Your browser remembers the choice; you can withdraw it by clearing the site data. Links to Instagram, X and other platforms open their sites, where their privacy policies apply.</p><h2>Your rights</h2><p>You have the right to access, rectification, erasure and restriction of processing, and to lodge a complaint with a data protection authority.</p>`}
 };
 
 /* ============ Oberflächentexte ============ */
@@ -1236,6 +1244,7 @@ Object.assign(I, {
   tl8:["Neue Spiele und Apps: Trugbild, Solarfeld, Jobzettel, Schere Stein Papier Ranked, Shut the Box Ranked, Gullyschlucker, Funkstille, Kabine und Prüfungsreif","New games and apps: Trugbild, Solarfeld, Jobzettel, Rock Paper Scissors Ranked, Shut the Box Ranked, Gullyschlucker, Funkstille, Kabine and Prüfungsreif"],
   tl9:["Elf Apps für alle bei Google Play","Eleven apps available to everyone on Google Play"],
   tl10:["21 Apps im App Store","21 apps on the App Store"],
+  sdw:["Spiel der Woche","Game of the week"], ratings:["Bewertungen im App Store","ratings on the App Store"],
   test_lead:["Spiel neue Apps vor allen anderen und hilf mit deinem Feedback. Du brauchst ein Android-Handy und die E-Mail-Adresse deines Google-Kontos.","Play new apps before anyone else and help with your feedback. You need an Android phone and the email address of your Google account."],
   fs_apps:["Veröffentlicht","Released"],
   st_test:["Im Test bei Google Play","In testing on Google Play"], st_live:["Jetzt spielbar","Available now"], st_notyet:["Noch nicht erschienen","Not released yet"], f_live:["Jetzt spielen","Play now"], f_soon:["Bald","Coming soon"], pl_ios:["iPhone","iPhone"], pl_android:["Android","Android"], ps_live:["✓","✓"], ps_soon:["bald","soon"], ps_none:["noch nicht","not yet"], store_ios:["App Store","App Store"], store_android:["Google Play","Google Play"], store_get:["Jetzt laden","Download on"], store_demo:["Ohne Download","No download"], store_play:["Im Browser spielen","Play in browser"], store_soon:["Kommt bald","Coming soon"], store_none:["Noch nicht erschienen","Not released yet"], live_h:["Jetzt spielbar","Available now"], st_soon:["Upload","Upload"], st_soon2:["Bald bei Google Play","Coming to Google Play"], st_dev:["In Arbeit","In progress"],
@@ -1314,7 +1323,19 @@ document.getElementById("rand-btn").addEventListener("click", () => rollNoun(tru
 
 /* ============ Apps ============ */
 let currentFilter = "alle";
+/* Spiel der Woche: wird beim Sonntagsupdate gewechselt */
+const SPIEL_DER_WOCHE = {id:"funkstille", de:"Eine Sonde fliegt in 14 echten Tagen zum Mars, und jede Antwort braucht Minuten. Perfekt für zwischendurch, ein paar Blicke am Tag reichen.", en:"A probe flies to Mars in 14 real days, and every reply takes minutes. Perfect for in between, a few glances a day are enough."};
+function renderSdw(){
+  const el = document.getElementById("sdw"); const a = el && appById(SPIEL_DER_WOCHE.id); if(!a){ if(el) el.innerHTML=""; return; }
+  el.href = "#app-"+a.id;
+  el.innerHTML = `<img src="${a.img}" alt="" width="72" height="72"><span><small>${t("sdw")}</small><b>${esc(a.name)}</b><span class="tx">${esc(L(SPIEL_DER_WOCHE))}</span></span>`;
+}
+function ratingHtml(a){
+  const r = a.rating; if(!r || !(r.count>=3)) return "";
+  return `<div class="rating">★ ${r.avg.toFixed(1).replace(".", lang==="de"?",":".")} · ${r.count} ${t("ratings")}</div>`;
+}
 function renderLiveStrip(){
+  renderSdw();
   const el = document.getElementById("live-strip"); if(!el) return;
   el.innerHTML = APPS.filter(a => a.status==="live").map(a => `<a href="#app-${a.id}"><img src="${a.img}" alt="" width="64" height="64" loading="lazy">${esc(a.name)}</a>`).join("");
 }
@@ -1325,7 +1346,7 @@ function renderApps(filter){
     <a class="app" href="#app-${a.id}">
       <div class="app-top">
         ${iconHtml(a)}
-        <div><h3>${esc(a.name)}</h3><div class="genre">${esc(L(a.genre))}</div></div>
+        <div><h3>${esc(a.name)}</h3><div class="genre">${esc(L(a.genre))}</div>${ratingHtml(a)}</div>
       </div>
       <p>${esc(L(a.text))}</p>
       ${a.stores ? `<div class="pills">${storePills(a)}</div>` : ""}
@@ -1354,7 +1375,7 @@ function renderAppPage(a){
     <a class="btn back small" href="#apps">${t("back_apps")}</a>
     <div class="app-hero">
       ${iconHtml(a,"big")}
-      <div><h1>${esc(a.name)}</h1><div class="muted">${esc(L(a.genre))} · <span class="status ${a.status}" style="display:inline-block">${statusLabel(a)}</span></div></div>
+      <div><h1>${esc(a.name)}</h1><div class="muted">${esc(L(a.genre))} · <span class="status ${a.status}" style="display:inline-block">${statusLabel(a)}</span></div>${ratingHtml(a)}</div>
     </div>
     <div class="dict">
       <div class="mono muted">${t("dict_word")}</div>
@@ -1923,6 +1944,21 @@ function scrollToSection(id){
   const pad = id==="start" ? 0 : 40;
   window.scrollTo({top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head + pad), behavior:"auto"});
 }
+/* ============ Aufrufzähler: ohne Cookies, ohne Speicher im Browser, ohne IP ============ */
+const ZAEHLER = { url:"https://jwufqxwxvplpmgwsstwr.supabase.co/rest/v1/rpc/web_aufruf", key:"sb_publishable_m2CqAk792v-Qwat9qDoL4A_JbUXOFeA" };
+let zaehlerLetzte = null;
+function zaehle(seite){
+  try{
+    if(seite===zaehlerLetzte) return; zaehlerLetzte = seite;
+    if(!/(^|\.)nounstudio\.de$/.test(location.hostname) || navigator.webdriver) return;
+    let herkunft = null;
+    try{ const r = document.referrer && new URL(document.referrer).hostname.replace(/^www\./,""); if(r && !/nounstudio\.de$/.test(r)) herkunft = r; }catch(e){}
+    const w = Math.min(screen.width, screen.height), ua = navigator.userAgent;
+    const geraet = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) ? "tablet" : (/Mobi|iPhone|Android/i.test(ua) || w < 500) ? "handy" : "pc";
+    fetch(ZAEHLER.url, {method:"POST", keepalive:true, headers:{apikey:ZAEHLER.key, Authorization:"Bearer "+ZAEHLER.key, "Content-Type":"application/json"},
+      body: JSON.stringify({p_seite:seite, p_herkunft:herkunft, p_geraet:geraet, p_sprache:(navigator.language||"").slice(0,5)})}).catch(()=>{});
+  }catch(e){}
+}
 function route(rerender){
   const h = decodeURIComponent(location.hash.slice(1));
   let view = "home";
@@ -1937,6 +1973,7 @@ function route(rerender){
   else if(h.startsWith("wort-") && WORDS[h.slice(5)]){ view = "word"; renderWordPage(h.slice(5)); }
   else if(LEGAL[h]){ view = "legal"; renderLegal(h); }
   document.body.dataset.view = view;
+  zaehle(view==="home" ? "/" : view==="app" ? "app/"+h.slice(4) : view==="post" ? "blog/"+h : view==="word" ? "wort/"+h.slice(5) : h);
   if(!rerender){
     if(view==="home" && SECTIONS.includes(h)) scrollToSection(h);
     else window.scrollTo({top:0, behavior:"auto"});

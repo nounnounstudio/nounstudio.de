@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Solarfeld</title>
+<style>
+@font-face{font-family:"Chakra Petch";font-weight:500;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}
+</style>
+<style>
+/* Layout: eine Szene füllt den Bildschirm (Himmel, Landschaftsband, Feld);
+   Zähler schwebt oben, unten sitzen der Bauknopf und daneben der Ausbau. Eine feste Welt, kein Hell/Dunkel-Wechsel. */
+:root{
+  color-scheme: dark;
+  --nacht:#14153a;
+  --tinte:#1b1730;
+  --sand:#e8c48c;
+  --kobalt:#2456c9;
+  --sonne:#ffb627;
+  --papier:#fff6e2;
+  --rot:#e2452f;
+  --display:"Chakra Petch","Trebuchet MS",Verdana,sans-serif;
+  --text:"Figtree","Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+.leiste{top:calc(12px + env(safe-area-inset-top,0px)) !important}
+#bau,#start .fuss{bottom:calc(18px + env(safe-area-inset-bottom,0px)) !important}
+.innen,.blatt{padding-top:calc(14px + env(safe-area-inset-top,0px)) !important}
+body{background:var(--nacht);color:var(--papier);font-family:var(--text);overflow:hidden;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#buehne{position:relative;height:100%;width:100%;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--papier);outline-offset:3px}
+.schicht{position:absolute;inset:0;display:none;pointer-events:none}
+.schicht.an{display:block}
+.schicht > *{pointer-events:auto}
+
+#start .kopf{position:absolute;left:20px;right:20px;top:6%;pointer-events:none}
+#start h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,13vw,84px);line-height:.92;margin:0;
+  letter-spacing:-.02em;text-shadow:0 3px 0 rgba(27,23,48,.45),0 0 22px rgba(27,23,48,.35)}
+#start p{margin:12px 0 0;font-size:17px;max-width:22ch;line-height:1.35;text-shadow:0 1px 6px rgba(27,23,48,.7)}
+#start .fuss{position:absolute;left:16px;right:16px;bottom:18px;display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto}
+
+.gross{display:block;width:100%;padding:18px 18px;border-radius:18px;background:var(--sonne);color:var(--tinte);
+  font-family:var(--display);font-weight:700;font-size:21px;box-shadow:0 6px 0 #b9770a, 0 14px 24px rgba(0,0,0,.35);
+  position:relative;overflow:hidden;transition:transform .06s}
+.gross:active{transform:translateY(4px);box-shadow:0 2px 0 #b9770a, 0 6px 12px rgba(0,0,0,.35)}
+.leise{background:rgba(27,23,48,.78);color:var(--papier);padding:13px 18px;border-radius:14px;font-weight:600;font-size:16px;
+  backdrop-filter:blur(6px)}
+
+.leiste{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:stretch;max-width:520px;margin:0 auto}
+.rund{flex:0 0 auto;width:46px;border-radius:14px;background:rgba(27,23,48,.78);font-size:20px;font-weight:700;backdrop-filter:blur(6px)}
+#zaehler{flex:1 1 auto;min-width:0;background:var(--tinte);border-radius:14px;padding:8px 12px 9px;
+  box-shadow:inset 0 0 0 2px rgba(255,246,226,.12), 0 8px 18px rgba(0,0,0,.3)}
+#zaehler .zeile{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#stand{font-family:var(--display);font-weight:700;font-size:clamp(18px,5.4vw,28px);font-variant-numeric:tabular-nums;
+  white-space:nowrap;line-height:1.05;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#neben{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;font-size:11.5px;font-weight:600;line-height:1.3;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+#neben span:last-child{opacity:.65}
+#scheibe{height:7px;margin-top:7px;border-radius:4px;background:linear-gradient(#8d8a86,#d9d6cf 45%,#77736e);position:relative;overflow:hidden}
+#marke{position:absolute;top:0;bottom:0;width:16%;background:var(--rot);left:0;will-change:transform}
+#karte{position:absolute;left:12px;right:12px;top:82px;max-width:520px;margin:0 auto;display:flex;gap:4px;align-items:flex-end;height:26px;padding:5px 8px;
+  background:rgba(27,23,48,.6);border-radius:11px;backdrop-filter:blur(6px);cursor:pointer}
+#karte i{flex:1 1 0;height:10px;border-radius:3px;background:rgba(255,246,226,.22);position:relative;overflow:hidden}
+#karte i b{position:absolute;left:0;top:0;bottom:0;background:var(--sonne)}
+#karte i.hof{background:rgba(255,246,226,.6);height:13px}
+#karte i.stadt{background:rgba(140,190,255,.75);height:16px}
+#karte i.hier{outline:2px solid var(--papier);outline-offset:1px}
+#zielreihe{position:absolute;left:12px;right:12px;top:113px;max-width:520px;margin:0 auto;height:22px;display:flex;gap:6px}
+#zielzeile{position:relative;flex:1 1 auto;min-width:0;height:22px;border-radius:9px;background:rgba(27,23,48,.6);
+  overflow:hidden;backdrop-filter:blur(6px)}
+#zielfuell{position:absolute;left:0;top:0;bottom:0;background:rgba(255,182,39,.5);width:0;transition:width .4s}
+#zieltext{position:relative;display:block;text-align:center;font-size:12px;font-weight:700;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+#menge{flex:0 0 58px;border-radius:18px;background:var(--tinte);font-family:var(--display);font-weight:700;font-size:16px;box-shadow:0 6px 0 #0c0a18, 0 14px 24px rgba(0,0,0,.35)}
+#menge:active{transform:translateY(4px);box-shadow:0 2px 0 #0c0a18}
+#finger{position:absolute;width:60px;height:60px;border-radius:50%;border:4px solid var(--papier);box-shadow:0 0 0 3px rgba(27,23,48,.5);pointer-events:none;display:none;
+  animation:puls 1s ease-in-out infinite;z-index:6}
+@keyframes puls{0%,100%{transform:scale(.8);opacity:1}50%{transform:scale(1.25);opacity:.45}}
+#fenster{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,21,58,.55);z-index:8;padding:20px}
+#fenster.an{display:flex}
+#fenster .fk{background:var(--tinte);border-radius:22px;padding:20px 18px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#fenster h3{font-family:var(--display);font-size:22px;margin:0}
+#fenster p{margin:0;font-size:15px;line-height:1.45;opacity:.9}
+#fPips{display:flex;gap:6px}
+#fPips:empty{display:none}
+#fPips i{flex:1;height:8px;border-radius:4px;background:rgba(255,246,226,.2)}
+#fPips i.an{background:var(--sonne)}
+#reiter{display:flex;gap:6px;padding:0 12px 8px}
+.rt{flex:1;min-height:44px;padding:9px 2px;border-radius:11px;background:rgba(255,246,226,.08);font-weight:700;font-size:14px;color:rgba(255,246,226,.7)}
+.rt.an{background:var(--papier);color:var(--tinte)}
+#zielliste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+#zielliste li{padding:8px 12px;border-radius:10px;background:rgba(255,246,226,.06);opacity:.55}
+#zielliste li.ok{opacity:.9;text-decoration:line-through;text-decoration-color:rgba(255,246,226,.5)}
+#zielliste li.dran{opacity:1;background:rgba(255,182,39,.22);font-weight:700}
+#zahlen h3{font-family:var(--display);font-size:19px;margin:6px 0 0}
+#boost{position:absolute;left:12px;top:144px;min-height:42px;padding:8px 12px;font-size:13px;border-radius:12px;background:var(--sonne);color:var(--tinte);font-weight:700;
+  box-shadow:0 3px 0 #b9770a;z-index:2}
+#boost.laeuft{background:rgba(27,23,48,.78);color:var(--sonne);box-shadow:none}
+#kiste2{position:absolute;left:50%;transform:translateX(-50%);top:186px;padding:9px 14px;font-size:14px;border-radius:12px;background:var(--sonne);color:var(--tinte);
+  font-weight:700;box-shadow:0 3px 0 #b9770a;white-space:nowrap;z-index:2}
+#video{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,30,.88);z-index:20;padding:24px}
+#video.an{display:flex}
+#video .fk{text-align:center;display:flex;flex-direction:column;gap:12px;max-width:320px}
+#video h3{font-family:var(--display);font-size:24px;margin:0}
+#video p{margin:0;font-size:15px;line-height:1.45;opacity:.85}
+#vZeit{font-family:var(--display);font-size:54px;color:var(--sonne)}
+#ganz{position:absolute;right:12px;top:144px;display:none;padding:8px 12px;font-size:13px;border-radius:12px}
+#ganz.an{display:block}
+
+#bau{position:absolute;left:12px;right:12px;bottom:16px;max-width:520px;margin:0 auto}
+#bau .zeile{display:flex;gap:10px;align-items:stretch}
+#ausbauknopf{flex:0 0 78px;border-radius:18px;background:var(--tinte);font-weight:700;font-size:13px;position:relative;
+  box-shadow:0 6px 0 #0c0a18, 0 14px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#ausbauknopf:active{transform:translateY(4px);box-shadow:0 2px 0 #0c0a18}
+#ausbauknopf svg{width:24px;height:24px}
+#punkt{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--rot);
+  border:3px solid var(--papier);display:none}
+#punkt.an{display:block}
+#bauknopf{flex:1 1 auto;min-width:0}
+#bauknopf .fuell{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.38);pointer-events:none}
+#bauknopf .inhalt{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#bauknopf .preis{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bauknopf.zu{background:#c9a15a;box-shadow:0 6px 0 #8c6a2a, 0 14px 24px rgba(0,0,0,.35)}
+#hinweis{text-align:center;font-size:13px;font-weight:600;margin:0 0 9px;text-shadow:0 1px 5px rgba(27,23,48,.9);min-height:17px}
+
+#meldung{position:absolute;left:16px;right:16px;top:144px;max-width:460px;margin:0 auto;background:var(--papier);color:var(--tinte);
+  border-radius:14px;padding:11px 14px;font-weight:700;font-size:15px;text-align:center;box-shadow:0 10px 22px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:5}
+#meldung.an{opacity:1;transform:none}
+
+/* Ausbau */
+#ausbau .blatt{position:absolute;left:0;right:0;bottom:0;max-height:66%;display:flex;flex-direction:column;background:var(--tinte);
+  border-radius:22px 22px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.45);max-width:560px;margin:0 auto}
+#ausbau header{display:flex;align-items:center;gap:12px;padding:12px 14px 8px}
+#ausbau h2,#zahlen h2,#verkauf h2{font-family:var(--display);font-size:24px;margin:0;flex:1}
+#ausbau header .rund{height:42px;background:rgba(255,246,226,.1)}
+#konto{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--sonne)}
+#liste{overflow-y:auto;padding:4px 12px 16px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.karte{display:flex;gap:10px;align-items:center;background:rgba(255,246,226,.07);border-radius:16px;padding:10px 10px 10px 12px}
+.karte .ik{flex:0 0 34px;height:34px;color:var(--sonne)}
+.karte .ik svg{width:34px;height:34px}
+.karte .kt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.karte b{font-size:16px}
+.karte .st{font-size:12px;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums}
+.karte .wi{font-size:13px;line-height:1.3;opacity:.88}
+.schalt{align-self:flex-start;margin-top:5px;padding:10px 12px;border-radius:9px;background:rgba(94,224,128,.2);color:#9ff0b4;font-size:12px;font-weight:700}
+.schalt.aus{background:rgba(255,246,226,.14);color:rgba(255,246,226,.8)}
+.kauf{flex:0 0 auto;min-width:92px;padding:11px 10px;border-radius:12px;background:var(--sonne);color:var(--tinte);
+  font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 #b9770a;white-space:nowrap}
+.kauf:active{transform:translateY(3px);box-shadow:0 1px 0 #b9770a}
+.kauf.zu{background:rgba(255,246,226,.14);color:rgba(255,246,226,.6);box-shadow:none}
+.kauf.fertig{background:transparent;color:rgba(255,246,226,.55);box-shadow:none;font-family:var(--text);font-size:13px}
+
+#zahlen,#verkauf,#welt{background:rgba(20,21,58,.95);overflow-y:auto;pointer-events:auto}
+#weltchip{position:relative;flex:0 0 auto;box-sizing:border-box;height:38px;border:solid transparent;border-width:8px 0;margin:-8px 0;background-clip:padding-box;border-radius:9px/17px;background-color:rgba(27,23,48,.72);overflow:hidden;
+  padding:0 9px;font-size:12px;font-weight:700;line-height:22px;white-space:nowrap;color:var(--papier);font-family:var(--text)}
+#weltfuell{position:absolute;left:0;top:0;bottom:0;background:rgba(94,224,128,.45);width:0;transition:width .4s}
+#welttext{position:relative}
+#welt .innen{max-width:520px;margin:0 auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:12px}
+#welt header{display:flex;align-items:center;gap:12px}
+.weltkopf{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:rgba(94,224,128,.12)}
+.weltkopf .em{font-size:40px;line-height:1}
+.weltkopf b{display:block;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+.weltkopf span{font-size:13px;opacity:.8}
+.stufe{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,246,226,.06)}
+.stufe .em{font-size:26px;width:34px;text-align:center;line-height:1}
+.stufe .tx{flex:1 1 auto;min-width:0}
+.stufe .tx b{display:block;font-family:var(--display);font-size:16px}
+.stufe .tx span{font-size:12.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.stufe .bal{height:6px;border-radius:3px;background:rgba(255,246,226,.15);margin-top:6px;overflow:hidden}
+.stufe .bal i{display:block;height:100%;background:var(--sonne)}
+.stufe .hk{font-weight:700;color:#9ff0b4;font-size:18px}
+.stufe.ok{background:rgba(94,224,128,.12)}
+.stufe.dran{box-shadow:inset 0 0 0 2px var(--sonne)}
+.stufe.zu{opacity:.45}
+.stufe{cursor:pointer}
+.stufe.sicht{box-shadow:inset 0 0 0 2px #9ff0b4}
+#wBuehne{position:relative;border-radius:16px;overflow:hidden;background:#0b1030}
+#wBuehne{box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,246,226,.08)}
+#wBuehne #wBild{position:relative;inset:auto;display:block;width:100%;height:min(340px,52vh);touch-action:auto}
+#wOben{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#wOben b{display:block;font-family:var(--display);font-size:21px;line-height:1.15}
+#wOben span{font-size:13px;font-weight:600;opacity:.9;font-variant-numeric:tabular-nums}
+#wDemo{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:rgba(255,182,39,.1);border:1px dashed rgba(255,182,39,.5)}
+#wDemo b{font-size:13px}
+#wDemo .dz{display:flex;gap:10px;align-items:center}
+#wDemo .dk{width:44px;height:44px;flex:0 0 44px;font-size:16px}
+#wDemo input{flex:1 1 auto;accent-color:#ffb627;height:30px}
+#ort{background:rgba(20,21,58,.97);overflow-y:auto;pointer-events:auto}
+#ort .innen{max-width:520px;margin:0 auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:12px}
+#ort header{display:flex;align-items:center;gap:12px}
+#ortQ{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:2px solid rgba(255,246,226,.2);background:rgba(255,246,226,.08);color:var(--papier)}
+#ortQ:focus{outline:none;border-color:var(--sonne)}
+.ortz{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:rgba(255,246,226,.06);color:var(--papier);font:inherit;min-height:52px}
+.ortz:active{background:rgba(255,182,39,.2)}
+.ortz .fl{font-size:24px}.ortz .tx{display:flex;flex-direction:column;min-width:0}.ortz b{font-size:15px}.ortz .tx span{font-size:12.5px;opacity:.7}
+#ortKnopf{align-self:center}
+#weltchip{max-width:48%;text-overflow:ellipsis}
+#wLeiste{position:absolute;left:14px;right:14px;bottom:12px;height:7px;border-radius:4px;background:rgba(255,246,226,.18);overflow:hidden}
+#wLeiste i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb627,#ffe08a);box-shadow:0 0 10px #ffb627;transition:width .5s}
+#zahlen .innen,#verkauf .innen{max-width:520px;margin:0 auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:16px}
+#zahlen header,#verkauf header{display:flex;align-items:center;gap:12px}
+#verkauf .gross.zu{background:rgba(255,246,226,.14);color:rgba(255,246,226,.6);box-shadow:none;font-size:17px}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;border-top:1px solid rgba(255,246,226,.16)}
+dt,dd{margin:0;padding:12px 0;border-bottom:1px solid rgba(255,246,226,.16)}
+dt{opacity:.8}
+dd{font-family:var(--display);font-weight:700;text-align:right;font-variant-numeric:tabular-nums;padding-left:14px}
+.klein{font-size:14px;line-height:1.45;opacity:.75;margin:0}
+.reihe{display:flex;flex-direction:column;gap:10px}
+@media (prefers-reduced-motion: reduce){.gross,#meldung{transition:none}}
+</style>
+</head>
+<body>
+<div id="buehne">
+  <canvas id="bild" aria-label="Solarpark vom Technikhof bis zur Stadt"></canvas>
+
+  <section id="start" class="schicht an">
+    <div class="kopf">
+      <h1>Solar&shy;feld</h1>
+      <p>Ein Knopf. Immer mehr Panels. Vom Hof bis zur Stadt.</p>
+    </div>
+    <div class="fuss">
+      <button class="gross" id="los">Losbauen</button>
+      <button class="leise" id="zuZahlen1">Zahlen ansehen</button>
+      <button class="leise" id="spr0" style="align-self:flex-start;padding:9px 14px;font-size:14px">English</button>
+    </div>
+  </section>
+
+  <section id="spiel" class="schicht">
+    <div class="leiste">
+      <button class="rund" id="zurueck1" aria-label="Zurück zum Start">&#8592;</button>
+      <div id="zaehler">
+        <div class="zeile"><span id="stand">0 €</span><span id="neben"><span id="leistung">0 kW</span><span id="tarif">8,0 ct/kWh</span></span></div>
+        <div id="scheibe"><div id="marke"></div></div>
+      </div>
+      <button class="rund" id="zuZahlen2" aria-label="Zahlen ansehen">&#8801;</button>
+    </div>
+    <div id="karte" aria-label="Übersicht: tippen, um dorthin zu springen"></div>
+    <div id="zielreihe"><div id="zielzeile"><b id="zielfuell"></b><span id="zieltext"></span></div><button id="weltchip" aria-label="Wie viel der Welt du mit Strom versorgst"><b id="weltfuell"></b><span id="welttext"></span></button></div>
+    <div id="finger"></div>
+    <button id="boost"></button>
+    <button id="kiste2" style="display:none"></button>
+    <div id="fenster"><div class="fk"><h3 id="fTitel"></h3><p id="fText"></p><div id="fPips"></div><div class="reihe"><button class="gross" id="fJa">Abholen</button><button class="leise" id="fAuch"></button></div></div></div>
+    <button class="leise" id="ganz">Zur Baustelle</button>
+    <div id="meldung" role="status"></div>
+    <div id="bau">
+      <p id="hinweis"></p>
+      <div class="zeile">
+        <button id="ausbauknopf" aria-label="Ausbau öffnen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <span>Ausbau</span><span id="punkt"></span>
+        </button>
+        <button class="gross" id="bauknopf"><span class="fuell" id="fuell"></span>
+          <span class="inhalt"><span id="bautext">Panel bauen</span><span class="preis" id="preis"></span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ausbau" class="schicht">
+    <div class="blatt">
+      <header><button class="rund" id="zurueck3" aria-label="Ausbau schließen">&#8592;</button><h2>Ausbau</h2><span id="konto"></span></header>
+      <div id="reiter"><button class="rt an" data-t="0">Technik</button><button class="rt" data-t="1">Parzellen</button><button class="rt" data-t="2">Patente</button><button class="rt" data-t="3">Shop</button></div>
+      <div id="liste"></div>
+    </div>
+  </section>
+
+  <div id="video"><div class="fk"><h3>Werbevideo</h3><p>Im Browser gibt es kein echtes Video. In der App läuft hier ein freiwilliges Werbevideo.</p><b id="vZeit">3</b></div></div>
+
+  <section id="verkauf" class="schicht">
+    <div class="innen">
+      <header><button class="rund" id="zurueck4" aria-label="Zurück zum Ausbau" style="height:46px">&#8592;</button><h2>Park verkaufen</h2></header>
+      <p class="klein" id="vText1" style="opacity:.9;font-size:15px">Ein Investor kauft deinen Solarpark. Dafür bekommst du Patente. Jedes Patent bringt dauerhaft +10 % Ertrag.</p>
+      <dl>
+        <dt>Deine Patente</dt><dd id="vJetzt"></dd>
+        <dt>Ertrag-Bonus jetzt</dt><dd id="vBonus"></dd>
+        <dt>Patente für diesen Verkauf</dt><dd id="vNeu"></dd>
+        <dt>Patentpunkte zum Ausgeben</dt><dd id="vPP"></dd>
+        <dt>Ertrag-Bonus danach</dt><dd id="vDann"></dd>
+      </dl>
+      <p class="klein" id="vText2">Du fängst mit einem Panel in der Wüste neu an. Geld, Panels und Ausbau sind dann weg. Patente, Statistik und Einstellungen bleiben. Je mehr du in diesem Park verdient hast, desto mehr Patente gibt es.</p>
+      <div class="reihe">
+        <button class="gross" id="vKnopf">Verkaufen und neu starten</button>
+        <button class="gross" id="vKnopf2" style="display:none">Verkaufen · neuer Park am Bergsee (Ertrag ×3)</button>
+        <p class="klein" id="vWelt"></p>
+        <button class="leise" id="vNein">Lieber weiterbauen</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="welt" class="schicht">
+    <div class="innen">
+      <header><button class="rund" id="zurueck5" aria-label="Zurück zum Feld" style="height:46px">&#8592;</button><h2 id="weltH">Strom für die Welt</h2></header>
+      <div class="weltkopf" style="display:none"><span class="em" id="wkEm"></span><div><b id="wkZahl"></b><span id="wkText"></span></div></div>
+      <div id="wBuehne"><canvas id="wBild" aria-label="Bild: so viel versorgt dein Strom"></canvas><div id="wOben"><b id="wTitel"></b><span id="wSub"></span></div><div id="wLeiste"><i id="wLeisteF"></i></div></div>
+      <button class="leise" id="ortKnopf">📍 Standort ändern</button>
+      <div id="wDemo" style="display:none"><b id="wDemoT">Vorschau</b><div class="dz"><button class="rund dk" id="wDemoL" aria-label="Vorherige Stufe">&#9664;</button><input type="range" id="wDemoR" min="0" max="100" value="50" aria-label="Wie viel versorgt ist"><button class="rund dk" id="wDemoN" aria-label="Nächste Stufe">&#9654;</button></div><button class="leise" id="wDemoP">▶ Alle Stufen abspielen</button></div>
+      <p class="klein" id="wJetzt" style="text-align:center"></p>
+      <div class="reihe" id="wListe"></div>
+      <p class="klein" id="wHilfe">Je mehr Leistung dein Park hat, desto mehr Haushalte versorgst du. Abgehakte Stufen bleiben geschafft, auch nach einem Parkverkauf.</p>
+    </div>
+  </section>
+
+  <section id="ort" class="schicht">
+    <div class="innen">
+      <header><button class="rund" id="zurueck6" aria-label="Zurück" style="height:46px">&#8592;</button><h2 id="ortH">Wo steht dein Park?</h2></header>
+      <p class="klein" id="ortText">Such deinen Ort. Von dort aus breitet sich dein Strom aus, über deine Region und dein Land bis um die ganze Welt.</p>
+      <input id="ortQ" type="search" autocomplete="off" placeholder="Stadt oder Ort suchen" aria-label="Stadt oder Ort suchen">
+      <div id="ortL" class="reihe"></div>
+      <p class="klein" id="ortQuelle" style="font-size:12px">Ortsdaten: GeoNames (CC BY 4.0) · Karten: Natural Earth</p>
+    </div>
+  </section>
+
+  <section id="zahlen" class="schicht">
+    <div class="innen">
+      <header><button class="rund" id="zurueck2" aria-label="Zurück" style="height:46px">&#8592;</button><h2>Zahlen</h2></header>
+      <dl>
+        <dt>Panels</dt><dd id="zPanels"></dd>
+        <dt>Parzellen</dt><dd id="zGrund"></dd>
+        <dt>Versorgte Haushalte</dt><dd id="zHaus"></dd>
+        <dt>Spitzenleistung mittags</dt><dd id="zSpitze"></dd>
+        <dt>Strompreis</dt><dd id="zPreis"></dd>
+        <dt>Strom erzeugt</dt><dd id="zStrom"></dd>
+        <dt>Geld verdient</dt><dd id="zGeld"></dd>
+        <dt>Patente</dt><dd id="zPat"></dd>
+        <dt>Spielzeit</dt><dd id="zZeit"></dd>
+      </dl>
+      <p class="klein" id="zHilfe">Jede volle Parzelle verdoppelt den Ertrag aller Panels. Sind alle zehn Parzellen voll, verstärkst du Panel für Panel. Während du wartest: aufs Feld tippen gibt einen Stromstoß, über verstaubte Panels wischen bringt mehr Ertrag, und der Ballon wirft beim Antippen eine Kiste ab. Zum Umschauen neben dem Feld wischen oder oben auf die Übersicht tippen.</p>
+      <h3>Ziele</h3>
+      <ul id="zielliste"></ul>
+      <div class="reihe">
+        <button class="leise" id="ton">Ton: an</button>
+        <button class="leise" id="musik">Musik: an</button>
+        <button class="leise" id="spr1">Sprache: Deutsch</button>
+        <button class="leise" id="wieder">Käufe wiederherstellen</button>
+        <button class="leise" id="statKnopf" style="display:none">Spielstatistik: aus</button>
+        <button class="leise" id="feedback">Feedback senden</button>
+        <button class="leise" id="dsLink">Datenschutzerklärung</button>
+        <button class="leise" id="neu">Neu anfangen</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+// Fehlerprotokoll: die letzten 10 Skriptfehler bleiben nur auf dem Gerät (für die Feedback-Mail).
+// Eine Sitzung mit Fehler fragt nie nach einer Bewertung (window.NS_FEHLER).
+function fehlerMerken(t){try{window.NS_FEHLER=true;var f=JSON.parse(localStorage.getItem('solarfeld-fehler')||'[]');f.push(new Date().toISOString().slice(0,16)+' '+String(t).slice(0,200));localStorage.setItem('solarfeld-fehler',JSON.stringify(f.slice(-10)))}catch(e){}
+  try{if(window.Native&&Native.ereignis)Native.ereignis('js_fehler',{text:String(t).slice(0,90)})}catch(e){}}
+window.addEventListener('error',function(e){if(e&&e.message)fehlerMerken(e.message+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||0))});
+window.addEventListener('unhandledrejection',function(e){fehlerMerken('Promise: '+(e&&e.reason&&(e.reason.message||e.reason)))});
+var SPR='de', EN={"Bezahlt wird sicher über Google Play oder den App Store. Einmalkäufe bleiben auch nach einem Neustart erhalten.": "Payment runs securely through Google Play or the App Store. One-time purchases stay with you after a restart.", "Video abgebrochen, keine Belohnung.": "Video cancelled, no reward.", "Gerade ist kein Video verfügbar. Versuch es gleich nochmal.": "No video available right now. Try again in a moment.", "Käufe gibt es nur in der App.": "Purchases are only available in the app.", "Der Kauf hat gerade nicht geklappt. Bitte später nochmal versuchen.": "The purchase didn't work right now. Please try again later.", "Gekauft: ": "Purchased: ", "Käufe wurden geprüft.": "Purchases checked.", "Käufe wiederherstellen": "Restore purchases", "Datenschutz-Einstellungen": "Privacy settings", "Datenschutzerklärung": "Privacy policy", "Bessere Panels": "Better panels", "Nachführung": "Sun tracking", "Batteriespeicher": "Battery storage", "Putzroboter": "Cleaning robot", "Bautrupp": "Build crew", "Trafo und Leitung": "Transformer and grid", "Polykristallin": "Polycrystalline", "Monokristallin": "Monocrystalline", "PERC": "PERC", "Bifazial": "Bifacial", "Tandem": "Tandem", "Perowskit": "Perovskite", "Wüste": "Desert", "Canyon": "Canyon", "Oase": "Oasis", "Salzsee": "Salt flat", "Hochebene": "Plateau", "Almwiese": "Alpine meadow", "Tannenwald": "Fir forest", "Seeufer": "Lakeshore", "Geröllfeld": "Scree field", "Gletscher": "Glacier", "Frühling": "Spring", "Sommer": "Summer", "Herbst": "Autumn", "Winter": "Winter", "Quad.": "Sp", "Trd.": "Sx", "Trio.": "Qi", "Brd.": "Qa", "Bio.": "T", "Mrd.": "B", "Mio.": "M", "Panels folgen der Sonne perfekt": "Panels follow the sun perfectly", "Panels drehen sich zur Sonne": "Panels turn toward the sun", "Genauere Drehung": "More precise tracking", " % Tagesertrag": "% daily output", "Nachts 60 % der Spitzenleistung": "60% of peak output at night", "Nachts ": "At night ", " % der Spitzenleistung": "% of peak output", "Panels bleiben immer sauber": "Panels always stay clean", "Staubverlust ": "Dust loss ", "Baut von selbst Panels, solange Geld da ist": "Builds panels on its own while you have money", "Ein Panel alle 0,8 s": "One panel every 0.8 s", "Ein Panel alle ": "One panel every ", "Strompreis ": "Power price ", ", die beste Technik": ", the best technology", ", Ertrag ×1,5": ", output ×1.5", "Park verkauft! +": "Park sold! +", " Patente. Dein Ertrag liegt jetzt bei +": " patents. Your output bonus is now +", "Startkapital": "Starting capital", "Jeder neue Park startet mit ": "Every new park starts with ", "Neuer Park startet mit ": "New park starts with ", "Bautrupp ab Start": "Build crew from the start", "Neuer Park startet mit Bautrupp Stufe 3": "New park starts with build crew level 3", "Bautrupp ab Start: Stufe ": "Build crew from the start: level ", "Starker Stromstoß": "Strong power surge", "Stromstoß +250 %": "Power surge +250%", "Stromstoß +": "Power surge +", "Lange Abwesenheit": "Long absence", "Verdienst bei Abwesenheit bis 12 Stunden": "Earnings while away up to 12 hours", "Verdienst bei Abwesenheit bis ": "Earnings while away up to ", " Stunden": " hours", "Dicke Ballon-Kiste": "Big balloon crate", "Ballon-Kiste ×4": "Balloon crate ×4", "Ballon-Kiste ×": "Balloon crate ×", ": Stufe ": ": level ", "Parzelle ": "Plot ", ": Station Stufe ": ": station level ", "Erste Parzelle voll": "First plot full", "Ersten Park verkaufen": "Sell your first park", "Alle zehn Parzellen voll": "All ten plots full", "Drei Parks verkaufen": "Sell three parks", "10 Panels": "10 panels", "25 Panels": "25 panels", "100 Panels": "100 panels", "150 Panels": "150 panels", "200 Panels": "200 panels", "300 Panels": "300 panels", "400 Panels": "400 panels", "10.000 € verdient": "€10,000 earned", "1 Mio. € verdient": "€1M earned", "100 Mio. € verdient": "€100M earned", "10 Mrd. € verdient": "€10B earned", "25 Patente": "25 patents", "100 Patente": "100 patents", "Sandsturm! Kurz weniger Strom.": "Sandstorm! Less power for a moment.", "Regen wäscht den Staub von den Panels.": "Rain washes the dust off the panels.", "Hitzewelle! Die Panels liefern kurz 50 % mehr.": "Heat wave! Panels deliver 50% more for a moment.", "Gewitter! Eine Parzelle fällt kurz aus.": "Thunderstorm! One plot is down for a moment.", " und 1 Patent": " and 1 patent", "Ziel geschafft: ": "Goal reached: ", "Abholen": "Collect", "Tagesbonus: Tag ": "Daily bonus: day ", " von 7": " of 7", "Heute gibt es ": "Today you get ", " und 1 Patent.": " and 1 patent.", " Komm morgen wieder, dann wird es mehr.": " Come back tomorrow for more.", "Alle zehn Parzellen voll! Ab jetzt verstärkst du die Panels. Ertrag ×2": "All ten plots are full! From now on you reinforce the panels. Output ×2", "Alle Panels verstärkt! Ertrag ×2": "All panels reinforced! Output ×2", " Weiter geht es: ": " Next up: ", " ist voll! Alle Panels ×2.": " is full! All panels ×2.", "SOLARPARK": "SOLAR PARK", "Park verkaufen": "Sell park", "Bautrupp baut wieder.": "The build crew is building again.", "Bautrupp pausiert. Du baust jetzt nur noch selbst.": "Build crew paused. Only you build now.", "Ansehen": "View", "Panel verstärken": "Reinforce panel", "Panel bauen": "Build panel", "Ziel: ": "Goal: ", "Alle Ziele erreicht": "All goals reached", "Nachts kommt nichts rein. Ein Batteriespeicher hilft.": "Nothing comes in at night. Battery storage helps.", "Tippe auf den Bauknopf oder halte ihn gedrückt": "Tap the build button or hold it down", "Halte den Bauknopf gedrückt: es geht immer schneller": "Hold the build button: it keeps getting faster", "Tippe aufs Feld: jeder Tipp gibt einen Stromstoß": "Tap the field: every tap gives a power surge", "Bautrupp ist pausiert": "Build crew is paused", "Im Ausbau wird dein Park stärker": "Upgrades make your park stronger", "Panels verstaubt: mit dem Finger drüberwischen": "Panels are dusty: wipe them with your finger", "Tippe aufs Feld für einen Stromstoß": "Tap the field for a power surge", "Neben dem Feld wischen, um dich umzusehen": "Swipe beside the field to look around", "×2 noch ": "×2 for ", "×2 Ertrag starten": "Start ×2 output", "×2 Ertrag · Video": "×2 output · video", "Zweite Kiste abholen": "Collect second crate", "Zweite Kiste · Video": "Second crate · video", " Punkte": " points", "Stufe ": "Level ", " von ": " of ", "Fertig": "Done", "Läuft · tippen zum Pausieren": "Running · tap to pause", "Pausiert · tippen zum Starten": "Paused · tap to start", "Station Stufe ": "Station level ", " von 5": " of 5", "Ertrag dieser Parzelle ×": "Output of this plot ×", " Patente, +": " patents, +", " % Ertrag": "% output", "Ein Verkauf bringt jetzt ": "Selling now gives ", " Patente. Danach fängst du neu an.": " patents. Then you start over.", "Ab zwei vollen Parzellen möglich": "Available from two full plots", "Du hast ": "You have ", " Patentpunkte zum Ausgeben. Ausgeben kostet keinen Ertrag-Bonus.": " patent points to spend. Spending does not reduce your output bonus.", "noch 0": "0 so far", "Verkaufen · neuer Park in der Wüste": "Sell · new park in the desert", "Verkaufen und neu starten": "Sell and start over", "Am Bergsee bringt jeder Park den dreifachen Ertrag und sieht ganz anders aus.": "At the mountain lake every park delivers triple output and looks completely different.", "Eine zweite Welt, der Bergsee mit dreifachem Ertrag, wird frei, sobald einmal alle zehn Parzellen voll waren.": "A second world, the mountain lake with triple output, unlocks once all ten plots have been full.", " (voll)": " (full)", " voll": " full", "Während du weg warst: +": "While you were away: +", "Frühling: Die Tage werden länger.": "Spring: the days are getting longer.", "Sommer: lange Tage, viel Strom.": "Summer: long days, lots of power.", "Herbst: Die Tage werden kürzer.": "Autumn: the days are getting shorter.", "Winter: kurze Tage, Schnee liegt auf den Bergen.": "Winter: short days, snow on the mountains.", "Die Stadt eröffnet ein Riesenrad!": "The city opens a Ferris wheel!", "Die Stadt baut ein Stadion!": "The city builds a stadium!", "Die Stadt bekommt einen Flughafen!": "The city gets an airport!", "Weiterbauen": "Keep building", "Losbauen": "Start building", "Doppelter Ertrag für 5 Minuten!": "Double output for 5 minutes!", "Zweite Kiste: +": "Second crate: +", "Blitzsauber!": "Spotless!", "Neu anfangen": "Start over", "Wirklich alles löschen? Nochmal tippen": "Really delete everything? Tap again", "Willkommen zurück": "Welcome back", "Dein Park hat ohne dich ": "Your park earned ", " verdient.": " without you.", "Doppelt abholen": "Collect double", "Verdoppeln · Video": "Double it · video", "Verdoppelt!": "Doubled!", "Ton: ": "Sound: ", "Musik: ": "Music: ", "an": "on", "aus": "off", "Sprache: Deutsch": "Language: English", "English": "Deutsch", "Jede Station verstärkt nur ihre eigene Parzelle. Neue Parzellen erscheinen hier, sobald dort das erste Panel steht.": "Each station only boosts its own plot. New plots appear here once the first panel stands there.", "Werbefrei": "Ad-free", "Alle Video-Belohnungen sofort, ohne Video.": "All video rewards instantly, without a video.", "Doppelter Ertrag für immer": "Double output forever", "Dein ganzer Park liefert dauerhaft das Doppelte.": "Your whole park permanently delivers double.", "Goldener Ballon": "Golden balloon", "Jede Ballon-Kiste bringt dauerhaft das Dreifache.": "Every balloon crate permanently gives triple.", "Patent-Mappe": "Patent folder", "10 Patente sofort: +100 % Ertrag und 10 Punkte zum Ausgeben.": "10 patents instantly: +100% output and 10 points to spend.", "Patent-Koffer": "Patent case", "40 Patente sofort: +400 % Ertrag und 40 Punkte zum Ausgeben.": "40 patents instantly: +400% output and 40 points to spend.", "Zeitsprung": "Time jump", "Sofort der Verdienst von 4 Stunden.": "Instantly the earnings of 4 hours.", "3,99 €": "€3.99", "4,99 €": "€4.99", "1,99 €": "€1.99", "0,99 €": "€0.99", "Gekauft": "Owned", "Einmalig": "One-time", "Beliebig oft": "As often as you like", "Testkauf: ": "Test purchase: ", "In der fertigen App läuft die Zahlung über Google Play oder den App Store. Hier im Prototyp wird nichts abgebucht.": "In the finished app, payment runs through Google Play or the App Store. Nothing is charged here in the prototype.", "Zum Testen freischalten": "Unlock for testing", "Abbrechen": "Cancel", "Freigeschaltet: ": "Unlocked: ", "Prototyp: Hier wird nichts abgebucht. In der fertigen App läuft die Zahlung über Google Play oder den App Store.": "Prototype: nothing is charged here. In the finished app, payment runs through Google Play or the App Store."};
+(function(n){for(var a in n)EN[a]=n[a]})({
+ "Spielstatistik: ":"Game statistics: ","Feedback senden":"Send feedback",
+ "Hilf mit, Solarfeld besser zu machen":"Help make Solarfeld better",
+ "Darf Solarfeld anonym mitzählen, wie lange und wie oft gespielt wird? So sehe ich, was gut ankommt und was ich verbessern sollte. Es werden keine Namen übertragen und keine Werbe-ID. Die Auswertung läuft über Google Analytics for Firebase. Du kannst das jederzeit bei den Zahlen ändern.":"May Solarfeld count anonymously how long and how often the game is played? That shows me what works and what I should improve. No names and no advertising ID are sent. The data is processed by Google Analytics for Firebase. You can change this at any time on the numbers page.",
+ "Ja, gern":"Yes, sure","Nein danke":"No thanks","Danke! Spielstatistik ist an.":"Thanks! Game statistics are on.","Spielstatistik bleibt aus.":"Game statistics stay off.",
+ "Spielstatistik ist an.":"Game statistics are on.","Spielstatistik ist aus.":"Game statistics are off.",
+ "Gerade kein Video verfügbar, versuch es gleich nochmal.":"No video available right now, please try again in a moment."});
+function TT(s){return SPR==='en'&&EN[s]!==undefined?EN[s]:s}
+var ruhig = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/*ECON*/
+// Nach den zehn vollen Parzellen (Verstärkungsrunden zu je 490 Panels): jedes verstärkte Panel bringt ×VGEN,
+// die fertige Runde nochmal ×2, also ×3 je Runde. Der Preis steigt je Runde um ×PGEN. Dadurch dauert jede Runde
+// etwa dreimal so lang wie die davor und die Zahlen laufen nicht mehr davon (vorher ×6 zu ×6: endloses Davonlaufen).
+// HEXP: versorgte Haushalte wachsen langsamer als die Leistung, damit die Weltanzeige ein Langzeitziel bleibt.
+var VGEN=1.5, PGEN=9, HEXP=0.53;
+var COLS=7, ROWS=7, PARZ=49, NP=10, MAXN=490, ZYKLUS=80, TAG=0.74;
+var UP=[
+  {id:'tech', name:'Bessere Panels',    max:5,  basis:200, f:40},
+  {id:'nach', name:'Nachführung',       max:5,  basis:800, f:32},
+  {id:'akku', name:'Batteriespeicher',  max:6,  basis:400, f:18},
+  {id:'putz', name:'Putzroboter',       max:5,  basis:120, f:28},
+  {id:'trupp',name:'Bautrupp',          max:5,  basis:80,  f:30},
+  {id:'netz', name:'Trafo und Leitung', max:10, basis:50,  f:6.5}
+];
+var TAKT=[0,6,4,2.5,1.5,0.8];
+var PSTEIL=70;
+function upPreis(i,L){return Math.ceil(UP[i].basis*Math.pow(UP[i].f,L))}
+function preisFuer(k){
+  var a=Math.min(k,MAXN), p=a*Math.pow(2,Math.min(9,a/PARZ)*0.95)*(2+a*0.03)*0.6*(1+Math.pow(a/MAXN,2)*PSTEIL);
+  if(k>=MAXN) p*=Math.pow(PGEN,(k-MAXN)/MAXN)*1.5;
+  return Math.min(1e305,Math.ceil(p));
+}
+function stufen(k){return Math.min(NP-1,Math.floor(Math.min(k,MAXN)/PARZ))}
+function staub(up){return 0.3*(1-up[3]/5)}
+function spitze(k,up,st){ // kW bei voller Sonne; st = Stufe je Parzelle
+  var voll=Math.floor(k/MAXN), rest=k%MAXN, summe=0;
+  for(var p=0;p<NP;p++){var lo=p*PARZ,f=st?Math.pow(1.5,st[p]||0):1,c;
+    if(k<MAXN){c=Math.max(0,Math.min(PARZ,k-lo));summe+=c*f}
+    else{c=Math.max(0,Math.min(PARZ,rest-lo));summe+=(c*Math.pow(VGEN,voll)+(PARZ-c)*Math.pow(VGEN,voll-1))*f}}
+  return summe*Math.pow(2,stufen(k))*Math.pow(2,voll)*Math.pow(1.5,up[0])*(1-staub(up));
+}
+function stPreis(p,L){return Math.ceil(preisFuer((p+1)*PARZ-1)*4*Math.pow(6,L))}
+function tarif(up){return Math.pow(1.25,up[5])}
+function sonne(phase,up,tg){
+  tg=tg||TAG;var akku=0.1*up[2];
+  if(phase<tg){var p=phase/tg,h=Math.sin(Math.PI*p);
+    return{tag:true,pos:p,hoehe:h,kraft:Math.max(akku,Math.pow(h,0.9*Math.pow(0.7,up[1]))),nacht:0}}
+  var n=(phase-tg)/(1-tg);return{tag:false,pos:n,hoehe:0,kraft:akku,nacht:Math.min(1,Math.min(n,1-n)/0.15)};
+}
+function schnitt(up){var s=0,N=240;for(var i=0;i<N;i++)s+=sonne((i+0.5)/N,up).kraft;return s/N}
+/*ENDECON*/
+var STUFEN=['Polykristallin','Monokristallin','PERC','Bifazial','Tandem','Perowskit'];
+var GEG=[['Wüste','Canyon','Oase','Salzsee','Hochebene'],['Almwiese','Tannenwald','Seeufer','Geröllfeld','Gletscher']];
+function gegend(i){return TT(GEG[z.welt||0][Math.max(0,Math.min(4,i))])}
+var JAHR=['Frühling','Sommer','Herbst','Winter'], TAGJ=[0.72,0.82,0.72,0.62];
+function saison(){return Math.floor((z.tagNr||0)/2)%4}
+function tagA(){return TAGJ[saison()]}
+
+/* ---------- Texte und Zahlen ---------- */
+var VOR=['k','M','G','T','P','E','Z','Y'];
+function de(x,st){return x.toLocaleString(SPR==='en'?'en-US':'de-DE',{minimumFractionDigits:st,maximumFractionDigits:st})}
+function einheit(n,basis,fein){
+  var i=0; while(n>=1000&&i<VOR.length-1){n/=1000;i++}
+  if(n>=1e6) return n.toExponential(2).replace('.',',')+' '+VOR[i]+basis;
+  if(i===0&&fein&&n<100) return de(Math.floor(n*10)/10,1)+' k'+basis;
+  return de(i===0?Math.floor(n):Math.floor(n*100)/100,i===0?0:2)+' '+VOR[i]+basis;
+}
+var GROSS=[[1e24,'Quad.'],[1e21,'Trd.'],[1e18,'Trio.'],[1e15,'Brd.'],[1e12,'Bio.'],[1e9,'Mrd.'],[1e6,'Mio.']];
+function gross(n,nach){
+  if(n<1e6) return de(Math.floor(n),0)+nach;
+  if(n>=1e27) return n.toExponential(2).replace('.',',')+nach;
+  for(var i=0;i<GROSS.length;i++) if(n>=GROSS[i][0]) return de(Math.floor(n/GROSS[i][0]*100)/100,2)+' '+TT(GROSS[i][1])+nach;
+}
+function euro(n){return gross(n,' €')}
+function wirkung(i,L){
+  var m=UP[i].max, voll=L>=m;
+  if(i===0) return voll?TT(STUFEN[m])+TT(', die beste Technik'):TT(STUFEN[L])+' → '+TT(STUFEN[L+1])+TT(', Ertrag ×1,5');
+  if(i===1){ if(voll) return TT('Panels folgen der Sonne perfekt');
+    var a=z.up.slice(),b=z.up.slice();b[1]=L+1;var plus=Math.round((schnitt(b)/schnitt(a)-1)*100);
+    return (L===0?TT('Panels drehen sich zur Sonne'):TT('Genauere Drehung'))+', +'+plus+TT(' % Tagesertrag'); }
+  if(i===2) return voll?TT('Nachts 60 % der Spitzenleistung'):TT('Nachts ')+(L*10)+' % → '+((L+1)*10)+TT(' % der Spitzenleistung');
+  if(i===3) return voll?TT('Panels bleiben immer sauber'):TT('Staubverlust ')+Math.round(30*(1-L/5))+' % → '+Math.round(30*(1-(L+1)/5))+' %';
+  if(i===4) return L===0?TT('Baut von selbst Panels, solange Geld da ist'):voll?TT('Ein Panel alle 0,8 s'):TT('Ein Panel alle ')+de(TAKT[L],1)+' s → '+de(TAKT[L+1],1)+' s';
+  return voll?TT('Strompreis ')+de(8*Math.pow(1.25,L),1)+' ct/kWh':TT('Strompreis ')+de(8*Math.pow(1.25,L),1)+' → '+de(8*Math.pow(1.25,L+1),1)+' ct/kWh';
+}
+
+/* ---------- Zustand ---------- */
+var KEY='solarfeld-v2';
+function frisch(){return{sprache:'',kaufX2:false,kaufBallon:false,truppAn:true,patente:0,pp:0,baum:[0,0,0,0,0],lauf:0,verkauft:0,k:1,bestK:1,geld:0,kwh:0,verdient:0,zeit:0,phase:TAG*0.22,ton:true,musik:true,zuletzt:Date.now(),
+  up:[0,0,0,0,0,0],st:[0,0,0,0,0,0,0,0,0,0],ziel:0,tagDatum:'',serie:0,lern:0,menge:0,welt:0,voll:false,boostBis:0,werbefrei:false,tagNr:0,tx:[],
+  sturmIn:200,wetter:'',wrest:0,wparz:-1,stadtSt:0,weltMax:0,ort:null,ortGefragt:false,tagZeit:0,stat:0}}
+var STARTG=[0,200,2e3,2e4,2e5], WEGH=[2,4,8,12], WELTF=[1,3];
+var z=frisch(), tief=0, ansicht='';
+function heile(){var f=frisch(),a,i;
+  for(a in f){var v=z[a],d=f[a];
+    if(typeof d==='number'){if(typeof v!=='number'||!isFinite(v)||v<0)z[a]=d}
+    else if(typeof d==='boolean'){if(typeof v!=='boolean')z[a]=d}
+    else if(typeof d==='string'){if(typeof v!=='string')z[a]=d}
+    else if(Array.isArray(d)){if(!Array.isArray(v)||(a!=='tx'&&v.length!==d.length))z[a]=d;else if(a!=='tx')for(i=0;i<v.length;i++)if(typeof v[i]!=='number'||!isFinite(v[i])||v[i]<0)v[i]=0}}
+  z.k=Math.max(1,Math.floor(z.k));z.bestK=Math.max(1,Math.min(MAXN,Math.floor(z.bestK)));z.welt=z.welt===1?1:0;z.phase=z.phase%1;z.menge=0;
+  for(i=0;i<6;i++)z.up[i]=Math.min(UP[i].max,Math.floor(z.up[i]));for(i=0;i<NP;i++)z.st[i]=Math.min(5,Math.floor(z.st[i]));for(i=0;i<5;i++)z.baum[i]=Math.min(BAUM[i].max,Math.floor(z.baum[i]));
+  z.ziel=Math.min(ZIELE.length,Math.floor(z.ziel));z.weltMax=Math.min(WSTUF.length,Math.floor(z.weltMax));z.patente=Math.floor(z.patente);z.pp=Math.floor(z.pp);
+  if(z.ort!==null&&!(Array.isArray(z.ort)&&typeof z.ort[0]==='string'&&isFinite(z.ort[1])&&isFinite(z.ort[2])&&typeof z.ort[3]==='string'))z.ort=null;
+  if(!WETTER[z.wetter]){z.wetter='';z.wrest=0}}
+function uebernimm(o){for(var a in o)if(a in z)z[a]=o[a];if(o.lauf===undefined)z.lauf=z.verdient||0;if(o.pp===undefined)z.pp=z.patente||0;if(o.bestK===undefined)z.bestK=Math.min(z.k,MAXN);if(!z.st||z.st.length!==NP)z.st=[0,0,0,0,0,0,0,0,0,0];if(!z.baum||z.baum.length!==5)z.baum=[0,0,0,0,0];if(!z.up||z.up.length!==6)z.up=[0,0,0,0,0,0]}
+function laden(){
+  try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.k>=1){uebernimm(o);return true}}
+    r=localStorage.getItem('solarfeld-v1');if(r){o=JSON.parse(r);if(o&&o.k>=1){z.k=o.k;z.geld=o.e||0;z.zeit=o.zeit||0;z.zuletzt=o.zuletzt||Date.now();return true}}
+  }catch(e){}return false}
+var GMAX=1e300;
+function leistung(){var l=spitze(z.k,z.up,z.st)*(1+0.1*z.patente)*WELTF[z.welt||0]*(z.kaufX2?2:1);return l<GMAX?l:GMAX}
+function deckel(){['geld','kwh','verdient','lauf','patente','pp'].forEach(function(a){var v=z[a];if(v!==v)z[a]=0;else if(!(v<GMAX))z[a]=GMAX})}
+function patenteNeu(){return z.k>=2*PARZ?Math.floor(3*Math.pow(z.lauf/1e5,0.25)):0}
+function verkaufen(welt){
+  var n=patenteNeu();if(n<1)return false;
+  var alt=z,neu=frisch();
+  ['sprache','kaufX2','kaufBallon','truppAn','ton','musik','kwh','verdient','zeit','phase','pp','baum','ziel','tagDatum','serie','lern','voll','werbefrei','bestK','tagNr','menge','tx','weltMax','ort','ortGefragt','tagZeit','boostBis','stat'].forEach(function(a){neu[a]=alt[a]});
+  neu.patente=alt.patente+n;neu.pp=alt.pp+n;neu.verkauft=alt.verkauft+1;neu.welt=welt||0;
+  neu.geld=STARTG[neu.baum[0]];neu.up[4]=neu.baum[1];z=neu;baueWelt(z.welt);
+  geboren.fill(0);dreckP.fill(0.3);camX=0;camV=0;folgen=true;lkw.x=ORT[1].x;lkw.z=ORT[1].z;sichern();
+  melde(TT('Park verkauft! +')+n+TT(' Patente. Dein Ertrag liegt jetzt bei +')+de(z.patente*10,0)+' %.',4200);pling(2,true);stat('park_verkauft',{nr:z.verkauft,welt:z.welt});if(window.NS_BEWERTUNG)window.NS_BEWERTUNG('verkauf');return true;
+}
+function sichern(){deckel();z.zuletzt=Date.now();var j=JSON.stringify(z);try{localStorage.setItem(KEY,j)}catch(e){}try{if(window.Native&&Native.istApp)Native.speichere(KEY,j)}catch(e){}}
+
+/* ---------- Welt: Hof | zehn Parzellen | Stadt ---------- */
+var PW=10, HOFX=-9, STADTX=NP*PW-1, CAMMIN=HOFX, CAMMAX=STADTX+6;
+var ORT=[];
+(function(){for(var q=0;q<MAXN;q++){var p=Math.floor(q/PARZ),r=q%PARZ,row=Math.floor(r/COLS),col=r%COLS;if(row%2)col=COLS-1-col;
+  ORT.push({p:p,i:col,j:ROWS-1-row,x:p*PW-COLS/2+col+0.5,z:-ROWS/2+(ROWS-1-row)+0.5})}})();
+var geboren=new Array(MAXN).fill(0), ringe=[], funken=[];
+function baustelleX(){var n=Math.min(z.k,MAXN-1);return ORT[z.k>=MAXN?z.k%MAXN:n].p*PW}
+
+var saat=11;function zuf(){saat=(saat*16807)%2147483647;return saat/2147483647}
+function h3(a,b,c){var v=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return v-Math.floor(v)}
+var STERNE=[];for(var si=0;si<70;si++)STERNE.push([zuf(),zuf(),0.6+zuf()*1.3,zuf()*6.28]);
+function tafel(lo,hi){var a=[],x=0;while(x<1){var w=0.04+zuf()*0.1,gap=zuf()*0.06;a.push([x,Math.min(1,x+w),lo+zuf()*(hi-lo)]);x+=w+gap}return a}
+var BERG1=tafel(0.35,1),BERG2=tafel(0.2,0.75);
+var WOLKEN=[];for(si=0;si<5;si++)WOLKEN.push({x:zuf()*1.4,y:0.1+zuf()*0.5,s:0.7+zuf()*0.7,v:0.004+zuf()*0.006});
+var STREIF=[];for(si=0;si<46;si++)STREIF.push([zuf(),zuf(),0.6+zuf()*0.9,30+zuf()*70]);
+var TECH=[[216,78,44],[222,48,25],[232,58,31],[196,62,35],[266,48,38],[24,58,31]];
+var ZF=[[[236,200,142],[218,154,112],[226,208,150],[236,232,224],[200,192,136]],[[158,196,116],[120,164,108],[176,200,154],[180,180,174],[228,236,242]]], STADTFARBE=[204,198,182];
+function zfarbe(i){return ZF[z.welt||0][i]}
+
+// Dinge in der Welt: art 0 Kaktus,1 Fels,2 Palme,3 Busch,4 Felsturm,5 Teich,6 Risse,7 Windpumpe,8 Mast,9 Gebäude,10 Haus,11 Akkus,12 Trafo,13 Tank,14 Windsack,15 Schild,16 Lampe,17 Baum
+var HINTEN=[], VORN=[];
+function baueWelt(w){
+  HINTEN.length=0;VORN.length=0;saat=977+w*131;
+  function wahl(zone){var r=zuf();
+    if(w===1){
+      if(zone===0)return r<0.45?3:r<0.75?17:1;
+      if(zone===1)return r<0.78?18:r<0.9?3:1;
+      if(zone===2)return r<0.4?18:r<0.78?3:1;
+      if(zone===3)return r<0.6?1:r<0.82?18:3;
+      return r<0.62?1:r<0.82?6:18}
+    if(zone===0)return r<0.6?0:1;
+    if(zone===1)return r<0.45?4:r<0.8?1:0;
+    if(zone===2)return r<0.55?2:r<0.85?3:1;
+    if(zone===3)return r<0.5?6:r<0.8?1:3;
+    return r<0.45?3:r<0.7?1:r<0.85?17:0}
+  var GR=[[1,1.7],[0.7,1.3],[1.9,2.7],[0.5,0.9],[1.6,3.2],[1.6,2],[1.4,2],[2.6,2.6]];GR[17]=[1.4,2.2];GR[18]=[1.7,3];
+  function ding(x,zz,art){var g=GR[art];return{x:x,z:zz,art:art,g:g[0]+zuf()*(g[1]-g[0]),s:zuf()}}
+  for(var p=-2;p<NP;p++){
+    var zone=Math.max(0,Math.min(4,Math.floor(p/2)));
+    for(var n=0;n<8;n++){var nx=p*PW+(zuf()-0.5)*PW,nz=5.4+zuf()*7,na=wahl(zone),frei=true;
+      for(var q=0;q<HINTEN.length;q++)if(Math.abs(HINTEN[q].x-nx)<1.5&&Math.abs(HINTEN[q].z-nz)<1.3){frei=false;break}
+      if(Math.abs(nx-(Math.round((nx+PW/2)/PW)*PW-PW/2))<0.9&&nz<6.6)frei=false; // nicht am Mast
+      if(frei)HINTEN.push(ding(nx,nz,na))}
+    if(p>=0){for(n=0;n<2;n++){var a=wahl(zone);if(a===4||a===6)a=1;var d=ding(p*PW+PW/2+(zuf()-0.5)*1.3,-2.6+zuf()*5.4,a);d.g*=0.7;VORN.push(d)}
+      VORN.push({x:p*PW+PW/2,z:-4.05,art:16,g:1.5,s:0});}
+    if(zone===2)HINTEN.push({x:p*PW+1.5,z:7.5+p%2*3,art:5,g:w===1?3.4:2.2,s:0});
+    if(zone===4&&p%2===0&&w===0)HINTEN.push({x:p*PW-2,z:8,art:7,g:2.8,s:0});
+  }
+  for(p=0;p<=NP;p++)HINTEN.push({x:p*PW-PW/2,z:4.9,art:8,g:3.5,s:0});
+  HINTEN.push({x:HOFX-2.4,z:5.6,art:13,g:1.7,s:0});
+  VORN.push({x:HOFX-1.2,z:2.6,art:10,g:1,s:0},{x:HOFX+1.4,z:2.7,art:11,g:1,s:0},{x:HOFX+2.9,z:3.7,art:12,g:1,s:0},
+            {x:HOFX-3.1,z:0.4,art:14,g:1.6,s:0},{x:HOFX+1.2,z:-3.3,art:15,g:1,s:0},{x:HOFX+3.6,z:-3.9,art:16,g:1.5,s:0});
+  for(n=0;n<18;n++)HINTEN.push({x:STADTX+1.2+(n%6)*2.1+zuf()*0.7,z:5+Math.floor(n/6)*2.6+zuf()*0.8,art:9,g:1,s:zuf(),w:1.4+zuf()*1.2,h:2+zuf()*5,nr:n,ton:zuf()});
+  for(n=0;n<4;n++)VORN.push({x:STADTX+1+zuf()*11,z:-3.4+zuf()*1.6,art:17,g:1.3+zuf()*0.8,s:zuf()});
+  VORN.push({x:STADTX+3.8,z:1.8,art:19,g:3.6,s:0},{x:STADTX+8.8,z:-0.6,art:20,g:3.4,s:0},{x:STADTX+11.6,z:3.2,art:21,g:2.8,s:0});
+  HINTEN.sort(function(a,b){return b.z-a.z});VORN.sort(function(a,b){return b.z-a.z});
+}
+baueWelt(0);
+function zoneFarbe(x){
+  if(x>STADTX-3){var t=Math.min(1,(x-(STADTX-3))/4);return mix(zfarbe(4),STADTFARBE,t)}
+  var f=(x+PW/2)/(2*PW);if(f<0)return zfarbe(0);var i=Math.floor(f),w=Math.max(0,(f-i-0.55)/0.45);w=w*w*(3-2*w);
+  if(i>=4)return zfarbe(4);return mix(zfarbe(i),zfarbe(i+1),w);
+}
+function boden(x){var c=zoneFarbe(x),j=saison();return j===3?mix(c,[240,244,250],0.42):j===2?mix(c,[214,150,84],0.14):j===0?mix(c,[150,204,124],0.12):c}
+function stadtStand(){return Math.max(0,Math.min(1,Math.log(1+leistung())/Math.LN10/8.5))}
+function haushalte(){var x=leistung()*schnitt(z.up)/0.5;return x>1?Math.pow(x,HEXP):x}
+var WSTUF=[['🏠','Ein Haus','One house',1,'Haus','House'],['🏘️','Eine Straße','A street',20,'Straße','Street'],['🌾','Ein Dorf','A village',300,'Dorf','Village'],
+ ['⛪','Eine Kleinstadt','A small town',5e3,'Kleinstadt','Town'],['🏙️','Eine Stadt','A city',5e4,'Stadt','City'],['🌆','Eine Großstadt','A big city',5e5,'Großstadt','Big city'],
+ ['🗺️','Eine ganze Region','A whole region',2e6,'Region','Region'],['🏞️','Ein Bundesland','A federal state',6.5e6,'Bundesland','State'],['🇩🇪','Ganz Deutschland','All of Germany',4.1e7,'Deutschland','Germany'],
+ ['🇪🇺','Ganz Europa','All of Europe',2e8,'Europa','Europe'],['🌍','Die ganze Welt','The whole world',2.3e9,'Welt','World']];
+function weltStand(){var h=haushalte(),n=WSTUF.length,i=0;while(i<n&&h>=WSTUF[i][3])i++;
+  var rec=Math.max(i,z.weltMax||0),zi=Math.min(rec,n-1),p=rec>=n?1:h/WSTUF[zi][3];
+  return{h:h,roh:i,fertig:rec,ziel:zi,p:Math.max(0,Math.min(1,p))}}
+function weltPruefen(){var ws=weltStand(),alt=z.weltMax||0;if(ws.ziel>=5&&!WK)wLaden();
+  if(ws.roh>alt){z.weltMax=ws.roh;if(ws.roh-alt===1&&ansicht!==''){
+    melde(wEm(ws.roh-1)+' '+wName(ws.roh-1)+(SPR==='en'?' now runs on your power!':' hat jetzt deinen Strom!'),3400);pling(4,true);stat('welt_stufe',{stufe:ws.roh});if(ws.roh>=4&&window.NS_BEWERTUNG)window.NS_BEWERTUNG('welt')}weltAlt=''}}
+var weltAlt='';
+function wZahl(n){var en=SPR==='en';function f(x){return de(x,x%1?1:0)}if(n>=1e9)return f(Math.round(n/1e8)/10)+(en?' B':' Mrd.');if(n>=1e6)return f(Math.round(n/1e5)/10)+(en?' M':' Mio.');return n<10&&n%1?de(Math.floor(n*10)/10,1):de(Math.floor(n),0)}
+function weltZeigen(){var ws=weltStand(),k=ws.ziel+'|'+Math.floor(ws.p*100)+'|'+(z.weltMax||0)+SPR+'|'+wSicht+'|'+wOrtKey()+'|'+!!WK;if(k===weltAlt)return;weltAlt=k;
+  var fertigAlle=ws.fertig>=WSTUF.length;
+  $('welttext').textContent=wEm(ws.ziel)+' '+wName(ws.ziel,true)+(fertigAlle?' ✓':'');
+  $('weltfuell').style.width=(ws.p*100).toFixed(1)+'%';
+  if(ansicht!=='welt')return;
+  var rek=ws.fertig,en=SPR==='en',hh=en?' households':' Haushalte',hd=en?' households':' Haushalten',html='';
+  $('wkEm').textContent=wEm(ws.ziel);$('ortKnopf').textContent='📍 '+wStadtName(wOrt().n)+(en?' · Change location':' · Standort ändern');
+  $('wkZahl').textContent=gross(ws.h,'')+hh;
+  $('wJetzt').textContent=(en?'Your park powers ':'Dein Park versorgt gerade ')+wZahl(ws.h)+hh+(en?' right now.':'.');
+  $('wkText').textContent=fertigAlle?(en?'You power the whole world!':'Du versorgst die ganze Welt!'):(en?'powered by your park right now':'versorgt dein Park gerade mit Strom');
+  for(var i=0;i<WSTUF.length;i++){var w=WSTUF[i],ok=i<rek,dran=i===ws.ziel&&!fertigAlle&&!ok,sub,bal='';
+    if(ok)sub=en?'Done':'Geschafft';
+    else if(dran){sub=wZahl(ws.h)+(en?' of ':' von ')+wZahl(w[3])+(w[3]===1?(en?' household':' Haushalt'):hd)+' · '+Math.floor(ws.p*100)+' %';bal='<div class="bal"><i style="width:'+(ws.p*100).toFixed(1)+'%"></i></div>'}
+    else sub=(en?'from ':'ab ')+wZahl(w[3])+(w[3]===1?(en?' household':' Haushalt'):hd);
+    html+='<div data-i="'+i+'" class="stufe'+(ok?' ok':dran?' dran':' zu')+(i===wAktiv()?' sicht':'')+'"><span class="em">'+wEm(i)+'</span><div class="tx"><b>'+wName(i)+'</b><span>'+sub+'</span>'+bal+'</div>'+(ok?'<span class="hk">✓</span>':'')+'</div>'}
+  $('wListe').innerHTML=html;wBildText()}
+/* ---------- Weltbild v2: vom Haus bis zur ganzen Welt ---------- */
+var wSicht=-1,wLauf=false,wAlt=-1,wWechselT=-9,wRicht=1,wSnap=null,wOff=null,wFunken=[],wAnAlt={},wBauC={};
+function wAktiv(){return wSicht>=0?wSicht:weltStand().ziel}
+var wDemoA=null;
+function wAnteil(i){if(wDemoA!=null&&i===wAktiv())return wDemoA;var ws=weltStand();return i<ws.fertig?1:i===ws.ziel?ws.p:0}
+function wBildText(){var i=wAktiv(),a=wAnteil(i),en=SPR==='en',ws=weltStand(),hh=WSTUF[i][3]===1?(en?' household':' Haushalt'):(en?' households':' Haushalten');
+  $('wTitel').textContent=wEm(i)+' '+wName(i);
+  var sub;if(a>=1)sub=en?'Fully powered':'Komplett versorgt';
+  else if(a<=0)sub=(en?'No power yet · from ':'Noch ohne Strom · ab ')+wZahl(WSTUF[i][3])+hh;
+  else sub=(wDemoA!=null?wZahl(a*WSTUF[i][3]):wZahl(ws.h))+(en?' of ':' von ')+wZahl(WSTUF[i][3])+hh+' · '+Math.floor(a*100)+' %';
+  $('wSub').textContent=sub;$('wLeisteF').style.width=(a*100).toFixed(1)+'%'}
+function wRng(n){var x=(n*9301+49297)%233280;return function(){x=(x*9301+49297)%233280;return x/233280}}
+var wGlowC={};
+function wGlow(col){if(wGlowC[col])return wGlowC[col];var g=document.createElement('canvas');g.width=g.height=64;var x=g.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,col);r.addColorStop(0.25,col.replace(/[\d.]+\)$/,'0.45)'));r.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));x.fillStyle=r;x.fillRect(0,0,64,64);return wGlowC[col]=g}
+function wLeucht(c,x,y,s,col,al){c.globalAlpha=al==null?1:al;c.drawImage(wGlow(col),x-s/2,y-s/2,s,s);c.globalAlpha=1}
+function wEase(k){return k<0?0:k>1?1:1-Math.pow(1-k,3)}
+
+/* ---- Siedlungen ---- */
+var WFL=[15,12,9.5,7.5,5.6,4.2],WHW=[78,40,27,21,17,13];
+function wBauten(st,W,H){var key=st+'|'+W+'|'+H;if(wBauC[key])return wBauC[key];
+  var r=wRng(st*7+3),u=H/300,gy=H*0.8,x0=Math.max(W*0.25,100*u),x1=W*1.02,fl=WFL[st]*u,hw=WHW[st]*u,bs=[],i,x;
+  function haus(x,reihe){var w=hw*(0.85+r()*0.35),h=w*(0.62+r()*0.15);bs.push({t:'haus',x:x,w:w,h:h,y:gy-(reihe?2*u:0),reihe:reihe,f:Math.floor(r()*4),dach:0.42+r()*0.18,sch:r()<0.6})}
+  function block(x,stock,reihe,breit){stock=Math.min(stock,Math.floor((gy-H*0.24)/fl));var w=(breit||hw*(1.1+r()*0.9)),h=fl*stock;bs.push({t:'block',x:x,w:w,h:h,y:gy-(reihe?10*u:0),reihe:reihe,stock:stock,f:Math.floor(r()*4),ant:r()<0.4})}
+  if(st===0){haus(x0+(x1-x0)*0.42,0);bs[0].w=hw;bs[0].h=hw*0.66}
+  else{
+    if(st>=3){x=x0+6*u;while(x<x1){var sk=st===3?2+Math.floor(r()*3):st===4?4+Math.floor(r()*9):8+Math.floor(r()*24);var b=hw*(1.2+r()*1.2);block(x,sk,1,b);x+=b+(1+r()*4)*u}}
+    x=x0+4*u;var kirche=st>=2?Math.floor(((x1-x0)/(hw*1.25))*0.55):-1,n=0;
+    while(x<x1-hw*0.3){if(n===kirche){bs.push({t:'kirche',x:x,w:hw*1.1,h:hw*1.15,y:gy,reihe:0,f:0});x+=hw*1.3}
+      else if(st>=5||(st===4&&r()<0.55)){var stk=st>=5?3+Math.floor(r()*6):2+Math.floor(r()*3),bw=hw*(1.1+r()*0.5);block(x,stk,0,bw);x+=bw+2*u}
+      else{haus(x,0);x+=bs[bs.length-1].w+(st===1?8:3)*u+r()*4*u}
+      if(st<=2&&r()<0.35){bs.push({t:'baum',x:x,w:hw*0.5,h:hw*(0.7+r()*0.4),y:gy,reihe:0});x+=hw*0.55}
+      n++}}
+  // Fenster
+  var fen=[];bs.forEach(function(b,bi){
+    if(b.t==='haus'){var sp=st===0?3:2,rh=st===0?2:1,ww=b.w/(sp*2+1),wh=b.h/(rh*2.4+0.6);
+      for(var rr=0;rr<rh;rr++)for(var ss=0;ss<sp;ss++){if(st===0&&rr===1&&ss===1)continue;fen.push({b:bi,x:b.x+ww*(1+ss*2),y:b.y-b.h+wh*(0.5+rr*2.2),w:ww,h:wh*1.25,kreuz:st<=2})}}
+    else if(b.t==='block'){var cols=Math.max(1,Math.floor(b.w/(fl*0.95))),cw=b.w/cols;
+      for(var s2=0;s2<b.stock;s2++)for(var c2=0;c2<cols;c2++)fen.push({b:bi,x:b.x+cw*(c2+0.22),y:b.y-b.h+fl*(s2+0.25),w:cw*0.56,h:fl*0.5,kreuz:false})}
+    else if(b.t==='kirche'){fen.push({b:bi,x:b.x+b.w*0.38,y:b.y-b.h*0.55,w:b.w*0.24,h:b.h*0.32,kreuz:true,rund:1})}});
+  var r2=wRng(st+50);fen.forEach(function(f){f.o=f.x+(r2()-0.5)*hw*1.5;f.farbe=r2()<0.08?'tv':['#ffd66b','#ffe7a3','#ffc45c','#fff0c8'][Math.floor(r2()*4)];f.ph=r2()*6});
+  var ord=fen.slice().sort(function(a,b){return a.o-b.o});ord.forEach(function(f,k){f.k=k});
+  bs.sort(function(a,b){return (b.reihe-a.reihe)||(a.x-b.x)});
+  return wBauC[key]={bs:bs,fen:fen,ord:ord,gy:gy,x0:x0,u:u,hw:hw}}
+function wHuegel(c,W,yb,amp,fr,seed,farbe,ver){c.fillStyle=farbe;c.beginPath();c.moveTo(0,yb+40);
+  for(var x=0;x<=W+8;x+=8){var y=yb-amp*(0.55+0.3*Math.sin((x+ver)*fr+seed)+0.15*Math.sin((x+ver)*fr*2.7+seed*3));c.lineTo(x,y)}c.lineTo(W,yb+40);c.closePath();c.fill()}
+function wMast(c,x,yb,h,u){c.strokeStyle='#2a2f5e';c.lineWidth=1.3*u;c.beginPath();c.moveTo(x-6*u,yb);c.lineTo(x-1.5*u,yb-h);c.lineTo(x+1.5*u,yb-h);c.lineTo(x+6*u,yb);
+  c.moveTo(x-4.5*u,yb-h*0.33);c.lineTo(x+3*u,yb-h*0.66);c.moveTo(x+4.5*u,yb-h*0.33);c.lineTo(x-3*u,yb-h*0.66);c.moveTo(x-8*u,yb-h*0.82);c.lineTo(x+8*u,yb-h*0.82);c.stroke()}
+function wKabel(c,a,b,dur,zt,an){var mx=(a[0]+b[0])/2,my=Math.max(a[1],b[1])+Math.abs(b[0]-a[0])*0.12;c.strokeStyle='rgba(30,34,70,.95)';c.lineWidth=1;c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(mx,my,b[0],b[1]);c.stroke();
+  if(!an)return;c.globalCompositeOperation='lighter';for(var q=0;q<3;q++){var t=(zt/dur+q/3)%1,x=(1-t)*(1-t)*a[0]+2*(1-t)*t*mx+t*t*b[0],y=(1-t)*(1-t)*a[1]+2*(1-t)*t*my+t*t*b[1];wLeucht(c,x,y,14,'rgba(255,214,107,1)',0.9)}c.globalCompositeOperation='source-over'}
+function wSiedlung(c,W,H,st,a,zt){var B=wBauten(st,W,H),u=B.u,gy=B.gy,pan=Math.sin(zt*0.12)*W*0.02;
+  // Himmel in der Abenddämmerung
+  var g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#060924');g.addColorStop(0.42,'#18205c');g.addColorStop(0.7,'#4a3478');g.addColorStop(0.88,'#b04f78');g.addColorStop(1,'#ff9257');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var r=wRng(11);for(var i=0;i<90;i++){var sx=r()*W,sy=r()*gy*0.62,sg=r()*1.3+0.4;c.globalAlpha=(1-sy/(gy*0.62))*(0.45+0.45*Math.sin(zt*(1+r()*2)+i));c.fillStyle='#fff6e2';c.fillRect(sx,sy,sg,sg)}c.globalAlpha=1;
+  var ss=zt%9;if(ss<0.7){var p=ss/0.7,sxx=W*(0.2+0.5*((Math.floor(zt/9)*0.37)%1)),syy=H*0.08;c.strokeStyle='rgba(255,246,226,'+(1-p)+')';c.lineWidth=1.5;c.beginPath();c.moveTo(sxx+p*90*u,syy+p*35*u);c.lineTo(sxx+p*90*u-30*u,syy+p*35*u-12*u);c.stroke()}
+  wLeucht(c,W*0.82,H*0.16,70*u,'rgba(255,246,226,1)',0.25);c.fillStyle='#fbf3dc';c.beginPath();c.arc(W*0.82,H*0.16,11*u,0,6.283);c.fill();c.fillStyle='#22296a';c.beginPath();c.arc(W*0.82+5*u,H*0.16-3*u,10*u,0,6.283);c.fill();
+  c.globalCompositeOperation='lighter';wLeucht(c,W*0.62,gy,W*0.9,'rgba(255,120,60,1)',0.55);c.globalCompositeOperation='source-over';
+  // Wolken
+  for(var w=0;w<4;w++){var wx=((w*0.31+zt*0.006)%1.3-0.15)*W,wy=H*(0.2+w*0.1),wl=W*(0.16+w*0.04),rw=wRng(w+40);
+    var puff=[];for(var bb=0;bb<6;bb++){puff.push([wx+(bb/5-0.5)*wl,(7+rw()*9)*u*(1-Math.abs(bb/5-0.5)*0.8)])}
+    c.fillStyle='rgba(255,130,120,.35)';puff.forEach(function(q){c.beginPath();c.arc(q[0],wy-q[1]*0.3+2.2*u,q[1],0,6.283);c.fill()});
+    c.fillStyle='#2c2058';puff.forEach(function(q){c.beginPath();c.arc(q[0],wy-q[1]*0.3,q[1],0,6.283);c.fill()})}
+  wHuegel(c,W,gy-18*u,26*u,0.011,1.3,'#2a2460',pan*0.3);
+  wHuegel(c,W,gy-6*u,16*u,0.018,4.1,'#1b1c4a',pan*0.6);
+  // Stadtschein über den Dächern
+  if(a>0){c.globalCompositeOperation='lighter';wLeucht(c,B.x0+(W-B.x0)*Math.min(1,a)*0.5,gy-10*u,(W-B.x0)*(0.5+a)*Math.min(1,0.4+st*0.15),'rgba(255,190,90,1)',0.25+0.2*a);c.globalCompositeOperation='source-over'}
+  // Boden und Straße
+  c.fillStyle='#14163a';c.fillRect(0,gy,W,H-gy);c.fillStyle='#1e2148';c.fillRect(0,gy+4*u,W,16*u);
+  c.strokeStyle='rgba(255,246,226,.35)';c.lineWidth=1.2*u;c.setLineDash([8*u,9*u]);c.lineDashOffset=-zt*0;c.beginPath();c.moveTo(0,gy+12*u);c.lineTo(W,gy+12*u);c.stroke();c.setLineDash([]);
+  // Solarpark links
+  for(var pr=0;pr<3;pr++)for(var pc=0;pc<3;pc++){var px=6*u+pc*14*u+pr*6*u,py=gy-3*u-pr*7*u,pw=12*u,ph=5.5*u;c.fillStyle='#22488e';c.beginPath();c.moveTo(px,py);c.lineTo(px+pw,py);c.lineTo(px+pw+4*u,py-ph);c.lineTo(px+4*u,py-ph);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,170,120,.55)';c.lineWidth=0.7;c.stroke();c.fillStyle='rgba(255,160,110,.25)';c.beginPath();c.moveTo(px+3*u,py-1*u);c.lineTo(px+7*u,py-1*u);c.lineTo(px+9*u,py-ph+1*u);c.lineTo(px+5*u,py-ph+1*u);c.fill()}
+  // Speicher mit Lämpchen neben dem Park
+  c.fillStyle='#3a4080';c.fillRect(64*u,gy-13*u,12*u,13*u);c.fillStyle='#2a2f5e';c.fillRect(64*u,gy-15*u,12*u,2*u);wLeucht(c,70*u,gy-9*u,8*u,a>0?'rgba(120,255,170,1)':'rgba(255,80,80,1)',0.9);
+  // Mast und Kabel: Speicher -> Mast -> erstes Haus
+  var m1=[(76*u+B.x0)/2,gy-38*u];wMast(c,m1[0],gy,38*u,u);
+  wKabel(c,[76*u,gy-12*u],[m1[0]-7*u,m1[1]+5*u],1.4,zt,a>0);
+  var ziel=B.bs.filter(function(b){return b.t!=='baum'&&b.reihe===0})[0];if(ziel)wKabel(c,[m1[0]+7*u,m1[1]+5*u],[ziel.x+ziel.w*0.25,ziel.y-ziel.h*0.9],1.4,zt+0.5,a>0);
+  // Gebäude
+  var an=Math.round(a*B.fen.length),hell={};for(var k=0;k<B.ord.length;k++)if(k<an)hell[B.ord[k].b]=1;
+  var alt=wAnAlt[st];if(alt!=null&&an>alt){for(var k2=alt;k2<an&&k2<alt+40;k2++){var f2=B.ord[k2];wFunken.push({x:f2.x+f2.w/2,y:f2.y+f2.h/2,t:zt})}}wAnAlt[st]=an;
+  B.bs.forEach(function(b,bi){if(b.t==='baum'){c.fillStyle='#10213a';c.fillRect(b.x+b.w*0.45,b.y-b.h*0.35,b.w*0.1,b.h*0.35);c.fillStyle='#163052';c.beginPath();c.ellipse(b.x+b.w/2,b.y-b.h*0.62,b.w*0.5,b.h*0.42,0,0,6.283);c.fill();return}
+    var dunkel=b.reihe?['#1b2156','#20265e','#181e4e','#232a66'][b.f]:['#34407a','#3b3a74','#2f3d72','#41457e'][b.f];
+    if(b.t==='haus'){c.fillStyle=dunkel;c.fillRect(b.x,b.y-b.h,b.w,b.h);
+      c.fillStyle=['#5b2b3c','#4e2e48','#633545','#45304f'][b.f];c.beginPath();c.moveTo(b.x-3*u,b.y-b.h);c.lineTo(b.x+b.w/2,b.y-b.h-b.w*b.dach);c.lineTo(b.x+b.w+3*u,b.y-b.h);c.closePath();c.fill();
+      c.strokeStyle='rgba(255,150,110,.5)';c.lineWidth=1;c.beginPath();c.moveTo(b.x-3*u,b.y-b.h);c.lineTo(b.x+b.w/2,b.y-b.h-b.w*b.dach);c.stroke();
+      if(b.sch){var sx2=b.x+b.w*0.72,sy2=b.y-b.h-b.w*b.dach*0.45;c.fillStyle='#2a2b52';c.fillRect(sx2,sy2-b.w*0.16,b.w*0.1,b.w*0.2);
+        for(var rq=0;rq<3;rq++){var rt=(zt*0.25+rq/3)%1;c.fillStyle='rgba(200,190,230,'+(0.18*(1-rt))+')';c.beginPath();c.arc(sx2+b.w*0.05+rt*8*u,sy2-b.w*0.18-rt*20*u,(2+rt*5)*u,0,6.283);c.fill()}}
+      var tl=hell[bi];c.fillStyle=tl?'#ffcf6a':'#151a3c';c.fillRect(b.x+b.w*0.42,b.y-b.h*0.42,b.w*0.16,b.h*0.42);if(tl){c.globalCompositeOperation='lighter';wLeucht(c,b.x+b.w*0.5,b.y-b.h*0.2,b.w*0.5,'rgba(255,190,90,1)',0.6);c.globalCompositeOperation='source-over'}}
+    else if(b.t==='block'){c.fillStyle=dunkel;c.fillRect(b.x,b.y-b.h,b.w,b.h);c.fillStyle='rgba(255,150,110,.22)';c.fillRect(b.x,b.y-b.h,b.w,1.2*u);
+      if(b.ant){c.strokeStyle='#2a2f5e';c.lineWidth=1;c.beginPath();c.moveTo(b.x+b.w*0.6,b.y-b.h);c.lineTo(b.x+b.w*0.6,b.y-b.h-10*u);c.stroke()}
+      if(b.stock>14&&Math.sin(zt*3+bi)>0.2){wLeucht(c,b.x+b.w*0.6,b.y-b.h-(b.ant?10*u:1*u),10*u,'rgba(255,60,60,1)',1)}}
+    else if(b.t==='kirche'){c.fillStyle='#3a4580';c.fillRect(b.x,b.y-b.h*0.6,b.w,b.h*0.6);c.fillRect(b.x+b.w*0.3,b.y-b.h,b.w*0.4,b.h*0.4);c.fillStyle='#55366a';c.beginPath();c.moveTo(b.x+b.w*0.27,b.y-b.h);c.lineTo(b.x+b.w*0.5,b.y-b.h-b.w*1.1);c.lineTo(b.x+b.w*0.73,b.y-b.h);c.fill();
+      var kl=hell[bi];c.fillStyle=kl?'#fff2c4':'#1a2046';c.beginPath();c.arc(b.x+b.w*0.5,b.y-b.h*0.82,b.w*0.11,0,6.283);c.fill();if(kl){c.globalCompositeOperation='lighter';wLeucht(c,b.x+b.w*0.5,b.y-b.h*0.82,b.w*0.7,'rgba(255,220,150,1)',0.7);c.globalCompositeOperation='source-over'}}});
+  // Fenster
+  for(var j=0;j<B.ord.length;j++){var f=B.ord[j],lit=j<an,col=f.farbe;
+    if(lit){if(col==='tv'){var fl2=0.65+0.35*Math.sin(zt*9+f.ph)*Math.sin(zt*3.7+f.ph);c.fillStyle='rgba(140,200,255,'+fl2+')'}else c.fillStyle=col}else c.fillStyle='#10153a';
+    if(f.rund){c.beginPath();c.moveTo(f.x,f.y+f.h);c.lineTo(f.x,f.y+f.w/2);c.arc(f.x+f.w/2,f.y+f.w/2,f.w/2,3.1416,0);c.lineTo(f.x+f.w,f.y+f.h);c.fill()}else c.fillRect(f.x,f.y,f.w,f.h);
+    if(f.kreuz&&f.w>4){c.fillStyle='rgba(30,30,60,.7)';c.fillRect(f.x+f.w/2-0.5,f.y,1,f.h);c.fillRect(f.x,f.y+f.h/2-0.5,f.w,1)}}
+  c.globalCompositeOperation='lighter';
+  for(j=0;j<an;j++){var f3=B.ord[j];if(f3.w>2.5||j%2===0)wLeucht(c,f3.x+f3.w/2,f3.y+f3.h/2,Math.max(10*u,f3.w*3.2),f3.farbe==='tv'?'rgba(120,180,255,1)':'rgba(255,190,90,1)',0.32)}
+  // Licht auf dem Boden vor beleuchteten Häusern
+  B.bs.forEach(function(b,bi){if(hell[bi]&&b.reihe===0&&b.t!=='baum'){c.save();c.translate(b.x+b.w/2,gy+5*u);c.scale(1,0.22);wLeucht(c,0,0,b.w*2.2,'rgba(255,180,90,1)',0.5);c.restore()}});
+  // Laternen
+  var m=[1,0.85,0.72,0.62,0.52,0.45][st]*u;
+  var litX=an>0?B.ord[an-1].x:-1;for(var lx=B.x0+18*u;lx<W;lx+=46*m){var ly=gy+3*u;c.strokeStyle='#2c3064';c.lineWidth=1.2*m;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx,ly-24*m);c.lineTo(lx+5*m,ly-24*m);c.stroke();
+    if(lx<=litX+20*u){wLeucht(c,lx+5*m,ly-23*m,18*m,'rgba(255,220,140,1)',1);var cg=c.createLinearGradient(0,ly-22*m,0,ly+14*m);cg.addColorStop(0,'rgba(255,210,130,'+(0.3*m/u)+')');cg.addColorStop(1,'rgba(255,210,130,0)');c.fillStyle=cg;c.beginPath();c.moveTo(lx+3*m,ly-22*m);c.lineTo(lx+7*m,ly-22*m);c.lineTo(lx+18*m,ly+14*m);c.lineTo(lx-8*m,ly+14*m);c.closePath();c.fill()}}
+  // Autos
+  if(st>=1){var na=Math.min(7,1+st);for(var ca=0;ca<na;ca++){var dir=ca%2?-1:1,sp=(28+ca*9)*m,cx=((zt*sp+ca*W*0.37)%(W+60*m))-30*m;if(dir<0)cx=W-cx;var cy=gy+(dir>0?15*u:8*u);
+    c.fillStyle='#0d1030';c.fillRect(cx-8*m,cy-4*m,16*m,4.5*m);c.fillRect(cx-4.5*m,cy-7*m,9*m,3.5*m);
+    wLeucht(c,cx+dir*9*m,cy-2*m,12*m,'rgba(255,250,220,1)',0.9);var lg=c.createLinearGradient(cx,0,cx+dir*40*m,0);lg.addColorStop(0,'rgba(255,245,210,.35)');lg.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=lg;c.beginPath();c.moveTo(cx+dir*8*m,cy-3*m);c.lineTo(cx+dir*42*m,cy-7*m);c.lineTo(cx+dir*42*m,cy+3*m);c.closePath();c.fill();
+    wLeucht(c,cx-dir*8*m,cy-2*m,7*m,'rgba(255,60,60,1)',0.9)}}
+  // Vordergrund: Wiese mit Zaun und Glühwürmchen
+  c.globalCompositeOperation='source-over';var vy=gy+22*u;var vg2=c.createLinearGradient(0,vy,0,H);vg2.addColorStop(0,'#101531');vg2.addColorStop(1,'#070a1e');c.fillStyle=vg2;c.fillRect(0,vy,W,H-vy);
+  var rg=wRng(st+70);c.strokeStyle='rgba(28,36,72,.9)';c.lineWidth=1;for(var gx=0;gx<W;gx+=4){var gh=(3+rg()*7)*u;c.beginPath();c.moveTo(gx,vy+2*u);c.lineTo(gx+(rg()-0.5)*3*u+Math.sin(zt*1.5+gx*0.05)*1*u,vy+2*u-gh);c.stroke()}
+  c.fillStyle='#0d1129';for(var fx=8*u;fx<W;fx+=26*u){c.fillRect(fx,vy+6*u,2.5*u,14*u)}c.fillRect(0,vy+9*u,W,1.6*u);c.fillRect(0,vy+15*u,W,1.6*u);
+  c.globalCompositeOperation='lighter';
+  if(a>0){for(var gw=0;gw<14;gw++){var gwx=(rg()*W+Math.sin(zt*0.7+gw)*14*u),gwy=vy+(8+rg()*(H-vy)/u*0.7)*u+Math.cos(zt*0.9+gw*2)*5*u,ga=0.5+0.5*Math.sin(zt*2.5+gw*1.3);wLeucht(c,gwx,gwy,10*u,'rgba(190,255,140,1)',ga*0.8)}}
+  // Funken bei neuen Fenstern
+  wFunken=wFunken.filter(function(s){return zt-s.t<0.8});wFunken.forEach(function(s){var p=(zt-s.t)/0.8;wLeucht(c,s.x,s.y,(8+p*26)*u,'rgba(255,240,190,1)',1-p)});
+  c.globalCompositeOperation='source-over';
+  var vg=c.createRadialGradient(W/2,H*0.55,H*0.3,W/2,H*0.55,W*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,4,20,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H)}
+
+/* ---- Standort und Kartendaten (weltweit) ---- */
+var WK=null,WA=null,WO=null,wLaedt=false,wOrtC={};
+var WSTANDARD=['Berlin',1340,5252,'DE'];
+var WDE={Munich:'München',Vienna:'Wien',Prague:'Prag',Rome:'Rom',Warsaw:'Warschau',Moscow:'Moskau',Lisbon:'Lissabon',Brussels:'Brüssel',Copenhagen:'Kopenhagen',Athens:'Athen',Milan:'Mailand',Venice:'Venedig',Naples:'Neapel',Florence:'Florenz',Zurich:'Zürich',Geneva:'Genf',Belgrade:'Belgrad',Bucharest:'Bukarest',Beijing:'Peking',Tokyo:'Tokio',Cairo:'Kairo','Mexico City':'Mexiko-Stadt','Cape Town':'Kapstadt',Hanover:'Hannover',Kyiv:'Kiew',Saint:'Sankt','Saint Petersburg':'Sankt Petersburg',Belgrad:'Belgrad',Nicosia:'Nikosia',Luxembourg:'Luxemburg',Antwerp:'Antwerpen',Gothenburg:'Göteborg',Krakow:'Krakau',Gdansk:'Danzig',Wroclaw:'Breslau',Poznan:'Posen',Turin:'Turin',Seville:'Sevilla',Brno:'Brünn',Bratislava:'Pressburg',Ljubljana:'Laibach',Lyon:'Lyon',Strasbourg:'Straßburg',Moskva:'Moskau',Constantinople:'Istanbul',Damascus:'Damaskus',Tehran:'Teheran',Baghdad:'Bagdad',Jerusalem:'Jerusalem',Singapore:'Singapur',Seoul:'Seoul',Havana:'Havanna',Algiers:'Algier',Tunis:'Tunis',Bern:'Bern'};
+var WEN_STADT={'München':'Munich','Nürnberg':'Nuremberg','Köln':'Cologne','Kairo':'Cairo','Moskau':'Moscow','Peking':'Beijing','Tokio':'Tokyo','Mexiko-Stadt':'Mexico City','Kapstadt':'Cape Town'};
+var WKONT={EU:['Europa','Europe','🌍'],AS:['Asien','Asia','🌏'],AF:['Afrika','Africa','🌍'],NA:['Nordamerika','North America','🌎'],SA:['Südamerika','South America','🌎'],OC:['Ozeanien','Oceania','🌏'],AN:['Antarktis','Antarctica','🌍']};
+var WGANZ={'Vereinigte Staaten':'Die ganzen USA','Schweiz':'Die ganze Schweiz','Niederlande':'Die ganzen Niederlande','Türkei':'Die ganze Türkei','Vereinigtes Königreich':'Ganz Großbritannien','Ukraine':'Die ganze Ukraine','Slowakei':'Die ganze Slowakei','Mongolei':'Die ganze Mongolei','Philippinen':'Die ganzen Philippinen','Vereinigte Arabische Emirate':'Die ganzen Emirate','Dominikanische Republik':'Die ganze Dominikanische Republik','Zentralafrikanische Republik':'Die ganze Zentralafrikanische Republik','Demokratische Republik Kongo':'Der ganze Kongo','Republik Kongo':'Der ganze Kongo','Elfenbeinküste':'Die ganze Elfenbeinküste','Malediven':'Die ganzen Malediven','Bahamas':'Die ganzen Bahamas','Seychellen':'Die ganzen Seychellen','Salomonen':'Die ganzen Salomonen','Tschechien':'Ganz Tschechien','Antarktis':'Die ganze Antarktis'};
+function wStadtName(n){if(SPR==='en')return WEN_STADT[n]||n;return WDE[n]||n}
+function wNorm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss')}
+function wLaden(){if(WK||wLaedt)return;wLaedt=true;
+  Promise.all([fetch('welt/karten.json').then(function(r){return r.json()}),fetch('welt/orte.json').then(function(r){return r.json()})]).then(function(d){
+    WK=d[0].l.map(function(l){return{cc:l[0],de:l[1],en:l[2],k:l[3],r:l[4]}});WA=d[0].a.map(function(a){return{cc:a[0],de:a[1],en:a[2],r:a[3]}});WO=d[1];
+    WK.concat(WA).forEach(function(o){o.bb=o.r.map(wRingBB)});wOrtC={};wCache={};weltAlt='';if(ansicht==='welt')weltZeigen();if(ansicht==='ort')ortSuche()}).catch(function(){wLaedt=false})}
+function wRingBB(f){var a=1e9,b=-1e9,c=1e9,d=-1e9;for(var i=0;i<f.length;i+=2){var x=f[i]/100,y=f[i+1]/100;if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y}return[a,b,c,d]}
+function wInR(x,y,f){var c=false;for(var i=0,j=f.length-2;i<f.length;j=i,i+=2){var yi=f[i+1]/100,yj=f[j+1]/100;if((yi>y)!==(yj>y)){var xi=f[i]/100,xj=f[j]/100;if(x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}}return c}
+function wInO(x,y,o){for(var k=0;k<o.r.length;k++){var b=o.bb[k];if(x>=b[0]&&x<=b[1]&&y>=b[2]&&y<=b[3]&&wInR(x,y,o.r[k]))return true}return false}
+function wOrt(){var o=z.ort||WSTANDARD;return{n:o[0],x:o[1]/100,y:o[2]/100,cc:o[3],a1:o[4]==null?-1:o[4]}}
+function wOrtKey(){var o=wOrt();return o.n+'|'+o.x+'|'+o.y}
+function wNaeh(o,x,y){var best=1e9;for(var k=0;k<o.r.length;k++){var b=o.bb[k];if(x<b[0]-8||x>b[1]+8||y<b[2]-8||y>b[3]+8)continue;var f=o.r[k];for(var i=0;i<f.length;i+=2){var d=Math.hypot((f[i]/100-x)*Math.cos(y*0.01745),f[i+1]/100-y);if(d<best)best=d}}return best}
+function wGebiet(){var k=wOrtKey();if(wOrtC.k===k)return wOrtC;var o=wOrt(),r={k:k,land:null,bl:null};
+  if(WK){var kand=WK.filter(function(l){return l.cc===o.cc});r.land=kand.filter(function(l){return wInO(o.x,o.y,l)})[0]||kand[0]||null;
+    if(!r.land){var best=1e9;WK.forEach(function(l){var d=wNaeh(l,o.x,o.y);if(d<best){best=d;r.land=l}})}
+    var ka=WA.filter(function(a){return a.cc===o.cc});r.bl=(o.a1>=0&&WA[o.a1]&&WA[o.a1].cc===o.cc)?WA[o.a1]:ka.filter(function(a){return wInO(o.x,o.y,a)})[0]||null;
+    if(!r.bl){var bd=1e9;ka.forEach(function(a){var d=wNaeh(a,o.x,o.y);if(d<bd){bd=d;r.bl=a}})}}
+  wOrtC=r;return r}
+function wKont(l){if(!l)return'EU';if(l.cc==='RU')return wOrt().x>60?'AS':'EU';return l.k}
+function wFlagge(cc){if(!cc||cc.length!==2)return'🏳️';return String.fromCodePoint(0x1F1E6+cc.charCodeAt(0)-65,0x1F1E6+cc.charCodeAt(1)-65)}
+function wEm(i){if(i===8)return wFlagge(wOrt().cc);if(i===9){var g=wGebiet();return WKONT[wKont(g.land)][2]}return WSTUF[i][0]}
+function wName(i,kurz){var en=SPR==='en',o=wOrt(),g=wGebiet(),n;
+  if(i===6){n=wStadtName(o.n);return kurz?(en?'Region':'Region'):(en?'The area around ':'Die Region um ')+n}
+  if(i===7){if(!g.bl)return kurz?(en?'State':'Bundesland'):(en?'Your whole state':'Dein ganzes Bundesland');n=en?g.bl.en:g.bl.de;return kurz?n:(en?'All of ':'Ganz ')+n}
+  if(i===8){if(!g.land)return kurz?(en?'Country':'Land'):(en?'Your whole country':'Dein ganzes Land');n=en?g.land.en:g.land.de;return kurz?n:(en?'All of '+n:(WGANZ[n]||'Ganz '+n))}
+  if(i===9){if(!g.land)return kurz?(en?'Continent':'Kontinent'):(en?'Your whole continent':'Dein ganzer Kontinent');var kk=WKONT[wKont(g.land)];n=en?kk[1]:kk[0];return kurz?n:(en?'All of ':'Ganz ')+n}
+  var w=WSTUF[i];return en?w[kurz?5:2]:w[kurz?4:1]}
+// Orte nach Größe, die in einem Gebiet liegen
+function wOrteIn(test,max,abst){var out=[];if(!WO)return out;for(var i=0;i<WO.length&&out.length<max;i++){var c=WO[i],x=c[1]/100,y=c[2]/100;if(!test(x,y,c))continue;
+  var nah=false;for(var j=0;j<out.length;j++)if(Math.hypot((out[j].x-x)*Math.cos(y*0.01745),out[j].y-y)<abst){nah=true;break}if(!nah)out.push({x:x,y:y,n:c[0],pop:c[3],cc:c[4]})}return out}
+
+/* ---- Karten ---- */
+function wIn(pt,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];
+  if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
+function wKreis(c,r){var a=[];for(var i=0;i<36;i++){var w=i/36*6.283,q=1+0.16*Math.sin(w*3)+0.1*Math.cos(w*5);a.push([c[0]+Math.cos(w)*r*q/Math.cos(c[1]*0.01745),c[1]+Math.sin(w)*r*q])}return a}
+var wCache={};
+// Ringe als Punktlisten, Längengrade rund um den Standort ausgerichtet
+function wPunkte(f,hx){var a=[];for(var i=0;i<f.length;i+=2){var x=f[i]/100;x=((x-hx+540)%360)-180+hx;a.push([x,f[i+1]/100])}return a}
+function wTeile(o,hx,hy,fenX,fenY){var out=[];o.r.forEach(function(f){var p=wPunkte(f,hx),cx=0,cy=0,sprung=false;for(var i=1;i<p.length;i++)if(Math.abs(p[i][0]-p[i-1][0])>90){sprung=true;break}if(sprung)return;p.forEach(function(q){cx+=q[0];cy+=q[1]});cx/=p.length;cy/=p.length;if(Math.abs(cx-hx)<fenX&&Math.abs(cy-hy)<fenY)out.push(p)});return out}
+function wKarte(st){var key=st+'|'+wOrtKey();if(wCache[key])return wCache[key];if(!WK)return null;
+  var o=wOrt(),g=wGebiet(),H=[o.x,o.y],polys=[],ctx=[],orte=[],fx,fy;
+  if(st===6){polys=[wKreis(H,0.55)];if(g.land)ctx=wTeile(g.land,o.x,o.y,8,8);if(g.bl)ctx=ctx.concat(wTeile(g.bl,o.x,o.y,8,8))}
+  else if(st===7){polys=g.bl?wTeile(g.bl,o.x,o.y,12,10):[wKreis(H,2)];WA.forEach(function(a){if(a.cc===o.cc&&a!==g.bl)ctx=ctx.concat(wTeile(a,o.x,o.y,14,11))})}
+  else if(st===8){polys=g.land?wTeile(g.land,o.x,o.y,30,22):[wKreis(H,5)];WK.forEach(function(l){if(l!==g.land)ctx=ctx.concat(wTeile(l,o.x,o.y,45,30))})}
+  else{var kk=wKont(g.land);WK.forEach(function(l){var t=wTeile(l,o.x,o.y,70,45);if(wKont(l)===kk)polys=polys.concat(t);else ctx=ctx.concat(t)})}
+  // Ausschnitt: bei Kontinenten nur ein Fenster um den Standort
+  fx=st===9?32:999;fy=st===9?21:999;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  polys.forEach(function(p){p.forEach(function(q){if(Math.abs(q[0]-o.x)>fx||Math.abs(q[1]-o.y)>fy)return;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])})});
+  if(x1<x0){x0=o.x-1;x1=o.x+1;y0=o.y-1;y1=o.y+1}
+  var pbb=polys.map(function(p){var a=1e9,b=-1e9,c=1e9,d=-1e9;p.forEach(function(q){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])});return[a,b,c,d]});
+  function drin(x,y){if(x<x0||x>x1||y<y0||y>y1)return false;for(var k=0;k<polys.length;k++){var b=pbb[k];if(x>=b[0]&&x<=b[1]&&y>=b[2]&&y<=b[3]&&wIn([x,y],polys[k]))return true}return false}
+  var r=wRng(st+11),pk=[],sx=Math.max(x1-x0,(y1-y0)*1.3)/80;
+  for(var y=y0;y<=y1;y+=sx*0.8)for(var x=x0;x<=x1;x+=sx/Math.max(0.2,Math.cos(y*0.01745))*0.8){var px=x+(r()-0.5)*sx*0.8,py=y+(r()-0.5)*sx*0.7;
+    if(drin(px,py)&&r()<0.6){var dx=(px-o.x)*Math.cos(py*0.01745),dy=py-o.y;pk.push({x:px,y:py,d:Math.sqrt(dx*dx+dy*dy)*(0.9+r()*0.2),g:0.5+r()*1.2})}}
+  // Städte im Gebiet, größte zuerst, mit Abstand
+  var abst=Math.max(x1-x0,y1-y0)/9,ohneHeim=function(x,y){return Math.hypot((x-o.x)*Math.cos(y*0.01745),y-o.y)>abst*0.5};
+  orte=wOrteIn(function(x,y){x=((x-o.x+540)%360)-180+o.x;return ohneHeim(x,y)&&drin(x,y)},st===6?9:st===9?14:12,abst).map(function(c){var cx=((c.x-o.x+540)%360)-180+o.x,dx=(cx-o.x)*Math.cos(c.y*0.01745),dy=c.y-o.y;
+    return{x:cx,y:c.y,n:c.n,g:Math.max(0.8,Math.min(3.2,Math.log(c.pop+1)/Math.LN10*0.9)),d:Math.sqrt(dx*dx+dy*dy)}});
+  orte.forEach(function(s){for(var q=0;q<Math.round(s.g*7);q++){var an=r()*6.283,rr=sx*(0.3+r()*s.g*1.1),px=s.x+Math.cos(an)*rr/Math.cos(s.y*0.01745),py=s.y+Math.sin(an)*rr;if(!drin(px,py))continue;var dx=(px-o.x)*Math.cos(py*0.01745),dy=py-o.y;pk.push({x:px,y:py,d:Math.sqrt(dx*dx+dy*dy),g:0.8+r()*1.3})}});
+  pk.sort(function(a,b){return a.d-b.d});
+  return wCache[key]={polys:polys,ctx:ctx,pk:pk,st:orte,b:[x0,x1,y0,y1],h:H}}
+function wPfad(c,p,P){c.beginPath();p.forEach(function(q,i){var v=P(q[0],q[1]);if(i)c.lineTo(v[0],v[1]);else c.moveTo(v[0],v[1])});c.closePath()}
+function wLaedtMal(c,W,H){c.fillStyle='#050a24';c.fillRect(0,0,W,H);c.fillStyle='rgba(255,246,226,.7)';c.font='600 14px Figtree, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(SPR==='en'?'Loading map …':'Karte lädt …',W/2,H/2)}
+function wKarteMal(c,W,H,st,a,zt){var K=wKarte(st);if(!K){wLaden();wLaedtMal(c,W,H);return}
+  var u=H/300,b=K.b,mc=Math.cos((b[2]+b[3])/2*0.01745),bw=Math.max(0.01,(b[1]-b[0])*mc),bh=Math.max(0.01,b[3]-b[2]),zoom=1+0.03*Math.sin(zt*0.2),
+  sc=Math.min((W-40*u)/bw,(H-80*u)/bh)*zoom,ox=W/2-(b[0]+b[1])/2*mc*sc,oy=H/2+10*u+((b[2]+b[3])/2)*sc;
+  function P(lo,la){return[ox+lo*mc*sc,oy-la*sc]}
+  var g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.8);g.addColorStop(0,'#0b1640');g.addColorStop(1,'#03061a');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var schritt=[0.25,0.5,2,5][st-6]||5;c.strokeStyle='rgba(90,120,220,.08)';c.lineWidth=1;
+  var lo0=b[0]-(W/sc),lo1=b[1]+(W/sc);for(var lo=Math.floor(lo0/schritt)*schritt;lo<lo1;lo+=schritt){var v=P(lo,0);c.beginPath();c.moveTo(v[0],0);c.lineTo(v[0],H);c.stroke()}
+  for(var la=Math.floor((b[2]-H/sc)/schritt)*schritt;la<b[3]+H/sc;la+=schritt){var v2=P(0,la);c.beginPath();c.moveTo(0,v2[1]);c.lineTo(W,v2[1]);c.stroke()}
+  K.ctx.forEach(function(p){wPfad(c,p,P);c.fillStyle='#0a1131';c.fill();c.strokeStyle='rgba(70,95,190,.35)';c.lineWidth=1;c.stroke()});
+  var lg=c.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#1a2760');lg.addColorStop(1,'#0f1844');
+  K.polys.forEach(function(p){wPfad(c,p,P);c.fillStyle=lg;c.fill()});
+  K.polys.forEach(function(p){wPfad(c,p,P);c.strokeStyle='rgba(80,120,255,.28)';c.lineWidth=6*u;c.stroke();c.strokeStyle='rgba(140,170,255,.85)';c.lineWidth=1.1*u;c.stroke()});
+  var an=Math.round(a*K.pk.length),litD=an>0?K.pk[an-1].d:-1,ds=Math.max(1.4,Math.min(3.2,W/170))*u;
+  for(var i=an;i<K.pk.length;i++){var d=K.pk[i],p2=P(d.x,d.y);c.fillStyle='rgba(70,95,180,.55)';c.fillRect(p2[0]-ds*d.g*0.35,p2[1]-ds*d.g*0.35,ds*d.g*0.7,ds*d.g*0.7)}
+  c.globalCompositeOperation='lighter';
+  for(i=0;i<an;i++){var e=K.pk[i],p3=P(e.x,e.y),fl=0.75+0.25*Math.sin(zt*2.2+i*1.7);wLeucht(c,p3[0],p3[1],ds*e.g*4.2,'rgba(255,190,80,1)',0.55*fl);c.fillStyle='rgba(255,236,170,'+(0.8*fl)+')';c.fillRect(p3[0]-ds*e.g*0.3,p3[1]-ds*e.g*0.3,ds*e.g*0.6,ds*e.g*0.6)}
+  var h=P(K.h[0],K.h[1]);
+  if(an>0){var maxR=0;for(i=0;i<an;i+=Math.max(1,Math.floor(an/40))){var p4=P(K.pk[i].x,K.pk[i].y);maxR=Math.max(maxR,Math.hypot(p4[0]-h[0],p4[1]-h[1]))}
+    var wv=(zt%3)/3;c.strokeStyle='rgba(255,214,107,'+(0.5*(1-wv))+')';c.lineWidth=2*u;c.beginPath();c.arc(h[0],h[1],Math.max(6*u,maxR*wv),0,6.283);c.stroke()}
+  K.st.forEach(function(s,si){var p5=P(s.x,s.y),lit=s.d<=litD;
+    if(lit){var mx=(h[0]+p5[0])/2,my=(h[1]+p5[1])/2-Math.hypot(p5[0]-h[0],p5[1]-h[1])*0.25;c.strokeStyle='rgba(255,200,100,.35)';c.lineWidth=1.3*u;c.beginPath();c.moveTo(h[0],h[1]);c.quadraticCurveTo(mx,my,p5[0],p5[1]);c.stroke();
+      var t=(zt*0.5+si*0.37)%1,bx=(1-t)*(1-t)*h[0]+2*(1-t)*t*mx+t*t*p5[0],by=(1-t)*(1-t)*h[1]+2*(1-t)*t*my+t*t*p5[1];wLeucht(c,bx,by,12*u,'rgba(255,230,160,1)',1);
+      wLeucht(c,p5[0],p5[1],s.g*20*u,'rgba(255,180,70,1)',0.9);wLeucht(c,p5[0],p5[1],s.g*6*u,'rgba(255,250,230,1)',1)}});
+  c.globalCompositeOperation='source-over';
+  c.font='700 '+Math.round(10.5*u)+'px Figtree, sans-serif';c.textBaseline='middle';
+  var belegt=[[h[0]-8*u,h[1]-18*u,h[0]+70*u,h[1]+8*u],[0,0,W,56*u]];function frei(q){for(var z2=0;z2<belegt.length;z2++){var o2=belegt[z2];if(q[0]<o2[2]&&q[2]>o2[0]&&q[1]<o2[3]&&q[3]>o2[1])return false}return q[0]>2&&q[2]<W-2&&q[3]<H-24*u}
+  K.st.forEach(function(s){var p6=P(s.x,s.y),lit=s.d<=litD,n=wStadtName(s.n);if(!lit){c.strokeStyle='rgba(150,170,240,.6)';c.lineWidth=1;c.beginPath();c.arc(p6[0],p6[1],2.5*u,0,6.283);c.stroke()}
+    var tw=c.measureText(n).width,gap=(5+s.g*2)*u,opts=[[p6[0]+gap,p6[1]-7*u],[p6[0]-gap-tw-4*u,p6[1]-7*u],[p6[0]-tw/2-2*u,p6[1]-21*u],[p6[0]-tw/2-2*u,p6[1]+7*u]];
+    for(var oi=0;oi<opts.length;oi++){var q=[opts[oi][0],opts[oi][1],opts[oi][0]+tw+4*u,opts[oi][1]+14*u];if(frei(q)){belegt.push(q);c.fillStyle='rgba(3,6,26,.75)';c.fillRect(q[0],q[1],tw+4*u,14*u);c.textAlign='left';c.fillStyle=lit?'#ffe7a8':'rgba(160,175,230,.6)';c.fillText(n,q[0]+2*u,q[1]+7*u);break}}});
+  var pu=0.5+0.5*Math.sin(zt*3);c.globalCompositeOperation='lighter';wLeucht(c,h[0],h[1],26*u,'rgba(120,255,170,1)',0.6+0.3*pu);c.globalCompositeOperation='source-over';
+  c.strokeStyle='#9ff0b4';c.lineWidth=2*u;c.beginPath();c.arc(h[0],h[1],(5+2*pu)*u,0,6.283);c.stroke();c.fillStyle='#d9ffe6';c.beginPath();c.arc(h[0],h[1],2.2*u,0,6.283);c.fill();
+  c.textAlign='left';c.fillStyle='#bff7d0';c.font='700 '+Math.round(11*u)+'px Figtree, sans-serif';c.fillText(SPR==='en'?'Your park':'Dein Park',h[0]+9*u,h[1]-10*u)}
+
+/* ---- Erdkugel ---- */
+var WWELT=[[-74,40.7,'New York',3],[-118.2,34,'Los Angeles',2.5],[-46.6,-23.5,'São Paulo',2.8],[3.4,6.5,'Lagos',2.4],[31.2,30,'Kairo',2.5],[37.6,55.75,'Moskau',2.4],[77.2,28.6,'Delhi',2.8],[116.4,39.9,'Peking',2.8],[139.7,35.7,'Tokio',3],[151.2,-33.9,'Sydney',2],[-99.1,19.4,'Mexiko-Stadt',2.6],[106.8,-6.2,'Jakarta',2.4],[72.9,19.1,'Mumbai',2.6],[121.5,31.2,'Shanghai',2.8],[18.4,-33.9,'Kapstadt',1.8],[2.35,48.86,'Paris',2.2],[-0.13,51.5,'London',2.2]];
+function wGlobus(){var o=wOrt(),key='g|'+wOrtKey();if(wCache[key])return wCache[key];if(!WK)return null;var r=wRng(99),pk=[];
+  function d3(lo,la){var a1=la*0.01745,a2=o.y*0.01745,dl=(lo-o.x)*0.01745;return Math.acos(Math.max(-1,Math.min(1,Math.sin(a1)*Math.sin(a2)+Math.cos(a1)*Math.cos(a2)*Math.cos(dl))))}
+  var land=WK.filter(function(l){return l.k!=='AN'});
+  for(var la=-56;la<=76;la+=2.1)for(var lo=-180;lo<180;lo+=2.1/Math.max(0.25,Math.cos(la*0.01745))){var px=lo+(r()-0.5)*1.5,py=la+(r()-0.5)*1.5;
+    for(var k=0;k<land.length;k++)if(wInO(px,py,land[k])){if(r()<0.7)pk.push({lo:px,la:py,d:d3(px,py)*(0.92+r()*0.16),g:0.6+r()});break}}
+  var st=WWELT.filter(function(s){return d3(s[0],s[1])>0.08}).map(function(s){return{lo:s[0],la:s[1],n:s[2],g:s[3],d:d3(s[0],s[1])}});
+  pk.sort(function(a,b){return a.d-b.d});return wCache[key]={pk:pk,st:st}}
+function wGlobusMal(c,W,H,a,zt){var G=wGlobus();if(!G){wLaden();wLaedtMal(c,W,H);return}
+  var u=H/300,o=wOrt();c.fillStyle='#02040f';c.fillRect(0,0,W,H);
+  var ng=c.createRadialGradient(W*0.2,H*0.3,0,W*0.2,H*0.3,W*0.6);ng.addColorStop(0,'rgba(90,50,140,.25)');ng.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=ng;c.fillRect(0,0,W,H);
+  var r0=wRng(5);for(var s=0;s<110;s++){var sx=r0()*W,sy=r0()*H;c.fillStyle='rgba(255,246,226,'+(0.15+r0()*0.6*(0.6+0.4*Math.sin(zt*2+s)))+')';c.fillRect(sx,sy,1.3,1.3)}
+  var R=H*0.4,cx=W/2,cy=H/2+10*u,l0=a>=0.999?o.x-35+zt*9:o.x-10+Math.sin(zt*0.12)*(20+a*50),p0=Math.max(-50,Math.min(50,o.y*0.6))*0.01745,sp=Math.sin(p0),cp=Math.cos(p0);
+  function V(lo,la,alt){var lr=la*0.01745,dl=(lo-l0)*0.01745,k=1+(alt||0);return[cx+R*k*Math.cos(lr)*Math.sin(dl),cy-R*k*(cp*Math.sin(lr)-sp*Math.cos(lr)*Math.cos(dl)),sp*Math.sin(lr)+cp*Math.cos(lr)*Math.cos(dl)]}
+  wMond(c,cx,cy,R,u,zt,0);c.globalCompositeOperation='lighter';wLeucht(c,cx,cy,R*2.6,'rgba(70,130,255,1)',0.45);c.globalCompositeOperation='source-over';
+  var og=c.createRadialGradient(cx-R*0.35,cy-R*0.35,R*0.1,cx,cy,R);og.addColorStop(0,'#1a2f78');og.addColorStop(0.75,'#0b1747');og.addColorStop(1,'#050b2c');c.fillStyle=og;c.beginPath();c.arc(cx,cy,R,0,6.283);c.fill();
+  var an=Math.round(a*G.pk.length),litD=an>0?G.pk[an-1].d:-1;
+  for(var i=an;i<G.pk.length;i++){var d=G.pk[i],v=V(d.lo,d.la);if(v[2]<0)continue;var sz=1.7*d.g*(0.35+0.65*v[2])*u;c.fillStyle='rgba(70,100,200,'+(0.35+0.4*v[2])+')';c.fillRect(v[0]-sz/2,v[1]-sz/2,sz,sz)}
+  c.globalCompositeOperation='lighter';
+  for(i=0;i<an;i++){var e=G.pk[i],v2=V(e.lo,e.la);if(v2[2]<0)continue;var sz2=1.8*e.g*(0.35+0.65*v2[2])*u;wLeucht(c,v2[0],v2[1],sz2*4,'rgba(255,190,80,1)',0.5*v2[2]+0.15);c.fillStyle='rgba(255,236,170,.9)';c.fillRect(v2[0]-sz2/3,v2[1]-sz2/3,sz2*0.66,sz2*0.66)}
+  var hv=[Math.cos(o.y*0.01745)*Math.cos(o.x*0.01745),Math.cos(o.y*0.01745)*Math.sin(o.x*0.01745),Math.sin(o.y*0.01745)];
+  G.st.forEach(function(s,si){if(s.d>litD)return;var tv=[Math.cos(s.la*0.01745)*Math.cos(s.lo*0.01745),Math.cos(s.la*0.01745)*Math.sin(s.lo*0.01745),Math.sin(s.la*0.01745)],om=Math.acos(Math.max(-1,Math.min(1,hv[0]*tv[0]+hv[1]*tv[1]+hv[2]*tv[2])));if(om<0.02)return;
+    var pts=[];for(var q=0;q<=24;q++){var t=q/24,f1=Math.sin((1-t)*om)/Math.sin(om),f2=Math.sin(t*om)/Math.sin(om),x=f1*hv[0]+f2*tv[0],y=f1*hv[1]+f2*tv[1],zz=f1*hv[2]+f2*tv[2],la=Math.asin(zz)/0.01745,lo=Math.atan2(y,x)/0.01745;pts.push(V(lo,la,0.18*Math.sin(Math.PI*t)*Math.min(1,om)))}
+    c.strokeStyle='rgba(255,200,110,.45)';c.lineWidth=1.2*u;c.beginPath();var on=false;pts.forEach(function(p){var vis=p[2]>-0.15;if(vis&&on)c.lineTo(p[0],p[1]);else if(vis){c.moveTo(p[0],p[1]);on=true}else on=false});c.stroke();
+    var tt=(zt*0.35+si*0.29)%1,pp=pts[Math.floor(tt*24)];if(pp[2]>-0.15)wLeucht(c,pp[0],pp[1],12*u,'rgba(255,230,160,1)',1)});
+  G.st.forEach(function(s){var v3=V(s.lo,s.la);if(v3[2]<0.1||s.d>litD)return;wLeucht(c,v3[0],v3[1],s.g*14*u,'rgba(255,180,70,1)',0.9);wLeucht(c,v3[0],v3[1],s.g*5*u,'rgba(255,250,230,1)',1)});
+  c.globalCompositeOperation='source-over';
+  var rl=c.createRadialGradient(cx+R*0.6,cy-R*0.2,R*0.2,cx,cy,R*1.02);rl.addColorStop(0,'rgba(0,0,0,0)');rl.addColorStop(0.85,'rgba(0,0,0,0)');rl.addColorStop(1,'rgba(140,190,255,.55)');c.fillStyle=rl;c.beginPath();c.arc(cx,cy,R*1.01,0,6.283);c.fill();
+  c.font='700 '+Math.round(10*u)+'px Figtree, sans-serif';c.textBaseline='middle';c.textAlign='left';
+  G.st.forEach(function(s){var v4=V(s.lo,s.la);if(v4[2]<0.25)return;var lit=s.d<=litD,n=wStadtName(s.n);c.globalAlpha=Math.min(1,(v4[2]-0.25)*3);var tw=c.measureText(n).width;c.fillStyle='rgba(3,6,26,.7)';c.fillRect(v4[0]+5*u,v4[1]-6.5*u,tw+4*u,13*u);c.fillStyle=lit?'#ffe7a8':'rgba(160,175,230,.7)';c.fillText(n,v4[0]+7*u,v4[1]);if(!lit){c.strokeStyle='rgba(160,175,230,.7)';c.lineWidth=1;c.beginPath();c.arc(v4[0],v4[1],2.2*u,0,6.283);c.stroke()}});c.globalAlpha=1;
+  var hm=V(o.x,o.y);if(hm[2]>0){c.strokeStyle='#9ff0b4';c.lineWidth=2*u;c.beginPath();c.arc(hm[0],hm[1],(4+1.5*Math.sin(zt*3))*u,0,6.283);c.stroke()}
+  wMond(c,cx,cy,R,u,zt,1)}
+function wMond(c,cx,cy,R,u,zt,vorne){var mw=zt*0.25,mx=cx+Math.cos(mw)*R*1.22,my=cy+Math.sin(mw)*R*0.22;if((Math.sin(mw)>0)!==!!vorne)return;var ms=(4+1.5*Math.sin(mw))*u;c.fillStyle='#d9d2c0';c.beginPath();c.arc(mx,my,ms,0,6.283);c.fill();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(mx+ms*0.4,my,ms*0.8,0,6.283);c.fill()}
+
+/* ---- Standort wählen ---- */
+function ortSuche(){var q=wNorm(($('ortQ').value||'').trim()),en=SPR==='en',L=$('ortL');
+  if(!WO){L.innerHTML='<p class="klein">'+(en?'Loading places …':'Orte laden …')+'</p>';wLaden();return}
+  var tr=[],an=[];if(q.length>=2){for(var i=0;i<WO.length&&tr.length<40;i++){var c=WO[i],n=wNorm(c[0]),d=WDE[c[0]]?wNorm(WDE[c[0]]):'';if(n.indexOf(q)===0||d.indexOf(q)===0)tr.push(c);else if(an.length<40&&(n.indexOf(q)>0||d.indexOf(q)>0))an.push(c)}}
+  else{var cc=wOrt().cc;for(var j=0;j<WO.length&&tr.length<12;j++)if(WO[j][4]===cc)tr.push(WO[j])}
+  var res=tr.concat(an).slice(0,40),laender={};WK.forEach(function(l){laender[l.cc]=en?l.en:l.de});
+  L.innerHTML=res.length?res.map(function(c,k){return '<button class="ortz" data-k="'+k+'"><span class="fl">'+wFlagge(c[4])+'</span><span class="tx"><b></b><span></span></span></button>'}).join(''):'<p class="klein">'+(en?'No place found. Try a larger town nearby.':'Kein Ort gefunden. Versuch es mit einer größeren Stadt in der Nähe.')+'</p>';
+  var bt=L.querySelectorAll('.ortz');for(var b=0;b<bt.length;b++){var c2=res[b];bt[b].querySelector('b').textContent=wStadtName(c2[0]);bt[b].querySelector('.tx span').textContent=(WA[c2[5]]&&WA[c2[5]].cc===c2[4]?(en?WA[c2[5]].en:WA[c2[5]].de)+', ':'')+(laenderName(laender,c2[4]))+' · '+de(c2[3]*1000,0)+(en?' inhabitants':' Einwohner');bt[b]._o=c2}
+  function laenderName(m,cc){return m[cc]||cc}}
+function ortWaehlen(c){z.ort=[c[0],c[1],c[2],c[4],c[5]];z.ortGefragt=true;wOrtC={};wCache={};wBauC={};weltAlt='';sichern();melde('📍 '+wStadtName(c[0])+(SPR==='en'?': your park now stands here.':': Hier steht jetzt dein Park.'),2600);if(ansicht==='ort')zurueck('welt');else weltZeigen()}
+
+/* ---- Bühne mit Zoom-Übergang ---- */
+function wStart(){if(wLauf)return;wLauf=true;requestAnimationFrame(wMal)}
+function wSzene(c,W,H,st,a,zt){if(st<=5)wSiedlung(c,W,H,st,a,zt);else if(st<=9)wKarteMal(c,W,H,st,a,zt);else wGlobusMal(c,W,H,a,zt)}
+function wMal(t){if(ansicht!=='welt'){wLauf=false;return}
+  var cv=$('wBild'),dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
+  if(!W){requestAnimationFrame(wMal);return}
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  if(!wOff)wOff=document.createElement('canvas');if(wOff.width!==cv.width||wOff.height!==cv.height){wOff.width=cv.width;wOff.height=cv.height}
+  var st=wAktiv(),a=wAnteil(st),zt=t/1000,c=cv.getContext('2d'),o=wOff.getContext('2d');
+  if(st!==wAlt){wAnAlt={};wFunken=[];if(wAlt>=0){wSnap=document.createElement('canvas');wSnap.width=cv.width;wSnap.height=cv.height;wSnap.getContext('2d').drawImage(cv,0,0);wRicht=st>wAlt?1:-1;wWechselT=zt}wAlt=st}
+  o.setTransform(dpr,0,0,dpr,0,0);wSzene(o,W,H,st,a,zt);
+  c.setTransform(1,0,0,1,0,0);var k=(zt-wWechselT)/1.1;
+  if(wSnap&&k<1){var e=wEase(k),Wd=cv.width,Hd=cv.height;c.fillStyle='#02040f';c.fillRect(0,0,Wd,Hd);
+    var s0=wRicht>0?1-0.55*e:1+0.8*e,s1=wRicht>0?1.6-0.6*e:0.6+0.4*e;
+    c.globalAlpha=1-e;c.drawImage(wSnap,Wd/2-Wd*s0/2,Hd*0.6-Hd*s0*0.6,Wd*s0,Hd*s0);
+    c.globalAlpha=e;c.drawImage(wOff,Wd/2-Wd*s1/2,Hd*0.6-Hd*s1*0.6,Wd*s1,Hd*s1);c.globalAlpha=1}
+  else{wSnap=null;c.drawImage(wOff,0,0)}
+  requestAnimationFrame(wMal)}
+
+
+
+/* ---------- Sprache ---------- */
+var STAT=[['#start p','One button. More and more panels. From the yard to the city.'],['#zuZahlen1','View stats'],['#ausbauknopf span:not(#punkt)','Upgrades'],['#ausbau h2','Upgrades'],
+ ['.rt[data-t="0"]','Tech'],['.rt[data-t="1"]','Plots'],['.rt[data-t="2"]','Patents'],['.rt[data-t="3"]','Shop'],['#ganz','To build site'],['#verkauf h2','Sell park'],
+ ['#vText1','An investor buys your solar park. In return you get patents. Each patent permanently gives +10% output.'],
+ ['#vText2','You start over with one panel in the desert. Money, panels and upgrades are gone. Patents, stats and settings stay. The more you earned in this park, the more patents you get.'],
+ ['#vKnopf2','Sell · new park at the mountain lake (output ×3)'],['#vNein','Keep building'],['#zahlen h2','Stats'],['#zahlen h3','Goals'],
+ ['#zHilfe','Every full plot doubles the output of all panels. Once all ten plots are full, you reinforce panel by panel. While you wait: tapping the field gives a power surge, wiping dusty panels gives more output, and the balloon drops a crate when you tap it. To look around, swipe beside the field or tap the overview at the top.'],
+ ['#weltH','Power for the world'],['#ortH','Where is your park?'],['#ortText','Search for your place. From there your power spreads across your region and your country, all the way around the world.'],['#ortQuelle','Place data: GeoNames (CC BY 4.0) · Maps: Natural Earth'],['#wHilfe','The more output your park has, the more households you power. Ticked stages stay done, even after you sell a park.'],['#video h3','Video ad'],['#video p','There is no real video in the browser. In the app a voluntary video ad plays here.']];
+var DTZ=['Panels','Plots','Households supplied','Peak output at noon','Power price','Power generated','Money earned','Patents','Play time'], DTV=['Your patents','Output bonus now','Patents for this sale','Patent points to spend','Output bonus after'];
+function sprachTexte(){
+  var i,el,en=SPR==='en';
+  for(i=0;i<STAT.length;i++){el=document.querySelector(STAT[i][0]);if(!el)continue;if(el.dataset.de===undefined)el.dataset.de=el.textContent;el.textContent=en?STAT[i][1]:el.dataset.de}
+  [['#zahlen dt',DTZ],['#verkauf dt',DTV]].forEach(function(p){var l=document.querySelectorAll(p[0]);for(i=0;i<l.length&&i<p[1].length;i++){if(l[i].dataset.de===undefined)l[i].dataset.de=l[i].textContent;l[i].textContent=en?p[1][i]:l[i].dataset.de}});
+  document.documentElement.lang=en?'en':'de';
+}
+function schalterTexte(){
+  $('ton').textContent=TT('Ton: ')+TT(z.ton?'an':'aus');$('musik').textContent=TT('Musik: ')+TT(z.musik?'an':'aus');
+  $('spr1').textContent=TT('Sprache: Deutsch');$('wieder').textContent=TT('Käufe wiederherstellen');$('statKnopf').textContent=TT('Spielstatistik: ')+TT(z.stat===1?'an':'aus');$('feedback').textContent=TT('Feedback senden');$('dsLink').textContent=TT('Datenschutzerklärung');$('spr0').textContent=TT('English');
+}
+function sprachWahl(){if(z.sprache!=='de'&&z.sprache!=='en')z.sprache=/^de/i.test(navigator.language||'de')?'de':'en';SPR=z.sprache}
+function setzeSprache(s){SPR=z.sprache=s;sprachTexte();baueListe();schalterTexte();setze(ansicht);zielAlt='';karteAlt='';listeAlt='';sichern()}
+
+/* ---------- Ton ---------- */
+var ac=null, mus=null;
+function holeAc(){if(!ac){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ac=new AC()}if(ac.state==='suspended')ac.resume();return ac}
+function wumms(){ // sattes Geräusch beim Bauen
+  if(!z.ton)return;try{var a=holeAc();if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
+    o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(55,t+0.12);
+    g.gain.setValueAtTime(0.16,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.18)}catch(e){}
+}
+function musikStart(){
+  if(!z.musik||mus)return;
+  try{var a=holeAc();if(!a)return;var i;
+    var out=a.createGain();out.gain.setValueAtTime(0.0001,a.currentTime);out.gain.exponentialRampToValueAtTime(0.06,a.currentTime+3);out.connect(a.destination);
+    var lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(out);
+    mus={out:out,takt:0,iv:null};
+    var AKK=[[110,277.2,329.6],[98,246.9,293.7],[87.3,220,261.6],[98,246.9,329.6]];
+    var schlag=function(){if(!mus||document.hidden)return;var ak=AKK[mus.takt%4],t=a.currentTime;
+      ak.forEach(function(f,j){var o=a.createOscillator(),g=a.createGain();o.type=j?'sine':'triangle';o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(j?0.32:0.45,t+2.2);g.gain.exponentialRampToValueAtTime(0.0001,t+7.4);o.connect(g);g.connect(lp);o.start(t);o.stop(t+7.5)});
+      mus.takt++};
+    schlag();mus.iv=setInterval(schlag,6000);
+  }catch(e){mus=null}
+}
+function musikStop(){if(!mus)return;try{clearInterval(mus.iv);mus.out.disconnect()}catch(e){}mus=null}
+function pling(k,gr){
+  if(!z.ton)return;
+  try{
+    if(!ac){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC()}
+    if(ac.state==='suspended')ac.resume();
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    var ton=[0,2,4,7,9][k%5]+12*(Math.floor(k/5)%2);
+    o.type='triangle';o.frequency.value=(gr?262:392)*Math.pow(2,ton/12);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gr?0.12:0.06,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+(gr?0.6:0.14));
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+(gr?0.65:0.16));
+  }catch(e){}
+}
+
+/* ---------- Patente ausgeben ---------- */
+var BAUM=[
+ {name:'Startkapital',max:4,text:function(L){return L>=4?TT('Jeder neue Park startet mit ')+euro(STARTG[4]):TT('Neuer Park startet mit ')+euro(STARTG[L])+' → '+euro(STARTG[L+1])}},
+ {name:'Bautrupp ab Start',max:3,text:function(L){return L>=3?TT('Neuer Park startet mit Bautrupp Stufe 3'):TT('Bautrupp ab Start: Stufe ')+L+' → '+(L+1)}},
+ {name:'Starker Stromstoß',max:5,text:function(L){return L>=5?TT('Stromstoß +250 %'):TT('Stromstoß +')+L*50+' % → +'+(L+1)*50+' %'}},
+ {name:'Lange Abwesenheit',max:3,text:function(L){return L>=3?TT('Verdienst bei Abwesenheit bis 12 Stunden'):TT('Verdienst bei Abwesenheit bis ')+WEGH[L]+' → '+WEGH[L+1]+TT(' Stunden')}},
+ {name:'Dicke Ballon-Kiste',max:3,text:function(L){return L>=3?TT('Ballon-Kiste ×4'):TT('Ballon-Kiste ×')+(L+1)+' → ×'+(L+2)}}];
+function baumPreis(i,L){return (L+1)*2}
+function kaufeBaum(i){var L=z.baum[i];if(L>=BAUM[i].max)return;var p=baumPreis(i,L);if(z.pp<p)return;
+  z.pp-=p;z.baum[i]=L+1;if(i===1&&z.up[4]<z.baum[1])z.up[4]=z.baum[1];pling(i+L,true);sichern();melde(TT(BAUM[i].name)+TT(': Stufe ')+(L+1),1800)}
+function kaufeSt(p){var L=z.st[p];if(L>=5||!bebaut(p))return;var c=stPreis(p,L);if(z.geld<c)return;
+  z.geld-=c;z.st[p]=L+1;pling(p+L,true);sichern();melde(TT('Parzelle ')+(p+1)+TT(': Station Stufe ')+(L+1)+TT(', Ertrag ×1,5'),2000)}
+
+/* ---------- Wetter ---------- */
+var WETTER={sand:{f:0.55,d:12,t:'Sandsturm! Kurz weniger Strom.'},regen:{f:0.7,d:12,t:'Regen wäscht den Staub von den Panels.'},
+  hitze:{f:1.5,d:16,t:'Hitzewelle! Die Panels liefern kurz 50 % mehr.'},gewitter:{f:1,d:9,t:'Gewitter! Eine Parzelle fällt kurz aus.'}};
+function wetterAn(){return z.wrest>0&&WETTER[z.wetter]}
+function wetterF(){if(!wetterAn())return 1;if(z.wetter==='gewitter'){var b=0;for(var p=0;p<NP;p++)if(bebaut(p))b++;return b>1?1-1/b:0.5}return WETTER[z.wetter].f}
+function wetterLauf(dt,s){
+  if(z.wrest>0){z.wrest=Math.max(0,z.wrest-dt);if(z.wetter==='regen')for(var p=0;p<NP;p++)dreckP[p]=Math.max(0,dreckP[p]-dt/4);if(z.wrest===0)z.wetter='';return}
+  z.sturmIn-=dt;if(z.sturmIn>0)return;z.sturmIn=150+Math.random()*130;
+  if(ansicht===''||!s.tag||s.pos<0.12||s.pos>0.75)return;
+  var r=Math.random(),a=r<0.3?(z.welt?'regen':'sand'):r<0.58?'regen':r<0.85?'hitze':'gewitter';
+  z.wetter=a;z.wrest=WETTER[a].d;
+  if(a==='gewitter'){var da=[];for(p=0;p<NP;p++)if(bebaut(p))da.push(p);z.wparz=da[(Math.random()*da.length)|0]}
+  melde(TT(WETTER[a].t),3000);
+}
+
+/* ---------- Werbevideo (Platzhalter) und Doppel-Ertrag ---------- */
+var kiste2=null;
+var videoLaeuft=false;
+// Gibt es gerade eine Video-Belohnung? Werbefrei: immer. App: nur wenn ein Video fertig geladen ist. Browser: Platzhalter.
+function videoDa(){return !!z.werbefrei||!(window.Native&&Native.istApp)||Native.videoVerfuegbar()}
+function stat(name,werte){try{if(z.stat===1&&window.Native&&Native.ereignis)Native.ereignis(name,werte||{})}catch(e){}}
+function video(fn,keins,wofuer){
+  if(z.werbefrei){fn();return}
+  if(videoLaeuft)return;
+  if(window.Native&&Native.istApp){
+    var ok=Native.zeigeVideo(function(belohnt){videoLaeuft=false;if(belohnt){fn();sichern();stat('video_fertig',{wofuer:wofuer||''})}else{melde(TT('Video abgebrochen, keine Belohnung.'),2400);if(keins)keins();stat('video_abbruch',{wofuer:wofuer||''})}});
+    if(ok){videoLaeuft=true;stat('video_start',{wofuer:wofuer||''})}else{melde(TT('Gerade kein Video verfügbar, versuch es gleich nochmal.'),2800);if(keins)keins();stat('video_keins',{wofuer:wofuer||''})}
+    return;
+  }
+  var v=$('video'),n=3;videoLaeuft=true;v.classList.add('an');$('vZeit').textContent=n;
+  var iv=setInterval(function(){n--;$('vZeit').textContent=Math.max(0,n);if(n<=0){clearInterval(iv);videoLaeuft=false;v.classList.remove('an');fn();sichern()}},1000);
+}
+function boostAn(){var j=Date.now();if(z.boostBis-j>300000)z.boostBis=j+300000;return j<z.boostBis}
+
+/* ---------- Shop (Echtgeld über Google Play / App Store) ---------- */
+var SHOP=[
+ {id:'solarfeld_werbefrei',name:'Werbefrei',preis:'3,99 €',text:'Alle Video-Belohnungen sofort, ohne Video.',hat:function(){return z.werbefrei},tun:function(){z.werbefrei=true}},
+ {id:'solarfeld_doppelter_ertrag',name:'Doppelter Ertrag für immer',preis:'4,99 €',text:'Dein ganzer Park liefert dauerhaft das Doppelte.',hat:function(){return z.kaufX2},tun:function(){z.kaufX2=true}},
+ {id:'solarfeld_goldener_ballon',name:'Goldener Ballon',preis:'1,99 €',text:'Jede Ballon-Kiste bringt dauerhaft das Dreifache.',hat:function(){return z.kaufBallon},tun:function(){z.kaufBallon=true}},
+ {id:'solarfeld_patent_mappe',name:'Patent-Mappe',preis:'1,99 €',text:'10 Patente sofort: +100 % Ertrag und 10 Punkte zum Ausgeben.',tun:function(){z.patente+=10;z.pp+=10}},
+ {id:'solarfeld_patent_koffer',name:'Patent-Koffer',preis:'4,99 €',text:'40 Patente sofort: +400 % Ertrag und 40 Punkte zum Ausgeben.',tun:function(){z.patente+=40;z.pp+=40}},
+ {id:'solarfeld_zeitsprung',name:'Zeitsprung',preis:'0,99 €',text:'Sofort der Verdienst von 4 Stunden.',tun:function(){gutschrift(4*3600)}}];
+function shopNach(id){for(var i=0;i<SHOP.length;i++)if(SHOP[i].id===id)return SHOP[i];return null}
+function shopPreis(S){var p=(window.Native&&Native.istApp)?Native.preis(S.id):'';return p||TT(S.preis)}
+var kaufLaeuft=false;
+function kaufeShop(i){
+  var S=SHOP[i];if(S.hat&&S.hat())return;
+  if(!(window.Native&&Native.istApp)){melde(TT('Käufe gibt es nur in der App.'),2400);return}
+  if(kaufLaeuft)return;kaufLaeuft=true;
+  Native.kaufe(S.id).then(function(r){kaufLaeuft=false;
+    if(!r.ok&&r.grund!=='abgebrochen')window.NS_FEHLER=true;
+    if(!r.ok&&r.grund!=='abgebrochen')melde(TT('Der Kauf hat gerade nicht geklappt. Bitte später nochmal versuchen.'),3000)},
+    function(){kaufLaeuft=false});
+}
+// Vom Store bestätigt: Einmalkauf freischalten
+function besitzt(id){var S=shopNach(id);if(!S||!S.hat||S.hat())return;S.tun();listeAlt='';sichern();pling(6,true);melde(TT('Freigeschaltet: ')+TT(S.name),2600)}
+// Vom Store bestätigt: Verbrauchsartikel gutschreiben (jede Transaktion nur einmal)
+function verbraucht(id,tid){var S=shopNach(id);if(!S)return;z.tx=z.tx||[];if(tid&&z.tx.indexOf(tid)>=0)return;if(tid){z.tx.push(tid);if(z.tx.length>60)z.tx.shift()}
+  S.tun();listeAlt='';sichern();pling(6,true);melde(TT('Gekauft: ')+TT(S.name),2600)}
+
+/* ---------- Ziele ---------- */
+var ZIELE=[['10 Panels','p',10],['25 Panels','p',25],['Erste Parzelle voll','p',49],['10.000 € verdient','v',1e4],['100 Panels','p',100],['150 Panels','p',150],
+ ['1 Mio. € verdient','v',1e6],['200 Panels','p',200],['Ersten Park verkaufen','s',1],['300 Panels','p',300],['100 Mio. € verdient','v',1e8],['400 Panels','p',400],
+ ['Alle zehn Parzellen voll','p',490],['10 Mrd. € verdient','v',1e10],['Drei Parks verkaufen','s',3],['25 Patente','t',25],['100 Patente','t',100]];
+function zielIst(a){return a==='p'?z.bestK:a==='v'?z.verdient:a==='s'?z.verkauft:z.patente}
+function pruefeZiele(){
+  while(z.ziel<ZIELE.length){var Z=ZIELE[z.ziel];if(zielIst(Z[1])<Z[2])break;
+    var w=Math.max(50,leistung()*tarif(z.up)*schnitt(z.up)*90);z.geld+=w;z.verdient+=w;z.lauf+=w;z.ziel++;
+    var extra='';if(z.ziel%3===0){z.patente++;z.pp++;extra=TT(' und 1 Patent')}
+    melde(TT('Ziel geschafft: ')+TT(Z[0])+'! +'+euro(w)+extra,3600);pling(5,true);zielAlt='';stat('ziel',{nr:z.ziel});if(window.NS_BEWERTUNG)window.NS_BEWERTUNG('ziel')}
+}
+
+/* ---------- Fenster: Tagesbonus, Rückkehr ---------- */
+var fenster=[], fOffen=null;
+function zeigeFenster(){
+  if(fOffen||!fenster.length)return;
+  if(ansicht!=='feld'&&!(ansicht==='ausbau'&&fenster[0].ueberall))return;
+  fOffen=fenster.shift();$('fTitel').textContent=fOffen.titel;$('fText').textContent=fOffen.text;
+  var ph='';if(fOffen.pips){for(var i=1;i<=7;i++)ph+='<i'+(i<=fOffen.pips?' class="an"':'')+'></i>'}$('fPips').innerHTML=ph;
+  $('fJa').textContent=fOffen.jaT||TT('Abholen');$('fAuch').textContent=fOffen.auchT||'';fAuchZeigen();
+  $('fenster').classList.add('an');
+}
+function fAuchZeigen(){if(fOffen)$('fAuch').style.display=fOffen.auchT&&(!fOffen.video||videoDa())?'':'none'}
+function schliesseFenster(welche){var f=fOffen;if(!f)return;fOffen=null;$('fenster').classList.remove('an');if(welche==='ja'&&f.ja)f.ja();if(welche==='auch'&&f.auch)f.auch();sichern()}
+function heute(){return new Date().toDateString()}
+var bonusWartet=false;
+function tagesbonus(){
+  if(bonusWartet||z.tagDatum===heute())return;
+  if(z.tagZeit&&Date.now()<z.tagZeit)return; // Uhr wurde zurückgestellt
+  bonusWartet=true;
+  var gestern=new Date(Date.now()-864e5).toDateString(), n=z.tagDatum===gestern?z.serie%7+1:1;
+  var w=Math.max(100*n,leistung()*tarif(z.up)*schnitt(z.up)*120*n);
+  fenster.push({titel:TT('Tagesbonus: Tag ')+n+TT(' von 7'),pips:n,text:TT('Heute gibt es ')+euro(w)+(n===7?TT(' und 1 Patent.'):'.')+TT(' Komm morgen wieder, dann wird es mehr.'),
+    ja:function(){bonusWartet=false;if(z.tagDatum===heute())return;z.geld+=w;z.verdient+=w;z.lauf+=w;z.tagDatum=heute();z.tagZeit=Date.now();z.serie=n;if(n===7){z.patente++;z.pp++}pling(6,true)}});
+}
+
+/* ---------- Bauen und Kaufen ---------- */
+var meldZeit=0;
+function melde(txt,dauer){var m=$('meldung');m.textContent=txt;m.classList.add('an');meldZeit=performance.now()+(dauer||2600)}
+function mengeZahl(){return z.menge===1?10:z.menge===2?400:1}
+function mengePreis(){var n=mengeZahl(),g=z.geld,sum=0,c=0;for(var i=0;i<n;i++){var p=preisFuer(z.k+i);if(z.menge===2&&sum+p>g&&c>0)break;sum+=p;c++;if(z.menge===2&&sum>g)break}return[sum,c]}
+function bauMenge(){var n=mengeZahl(),ok=false;for(var i=0;i<n;i++){if(!bauen(i>0))break;ok=true}return ok}
+function bauen(selbst){
+  var p=preisFuer(z.k); if(z.geld<p) return false;
+  var vorher=Math.floor(Math.min(z.k,MAXN)/PARZ), vorGen=Math.floor(z.k/MAXN);
+  z.geld-=p; var idx=z.k%MAXN; z.k++;
+  geboren[idx]=performance.now(); ringe.push({idx:idx,t:performance.now()});
+  var st=Math.floor(Math.min(z.k,MAXN)/PARZ), gen=Math.floor(z.k/MAXN);
+  if(gen>vorGen){melde(gen===1?TT('Alle zehn Parzellen voll! Ab jetzt verstärkst du die Panels. Ertrag ×2'):TT('Alle Panels verstärkt! Ertrag ×2'),3800);pling(z.k,true)}
+  else if(st>vorher){var neu=st%2===0&&st<NP?TT(' Weiter geht es: ')+gegend(st/2)+'.':'';
+    melde(TT('Parzelle ')+st+TT(' ist voll! Alle Panels ×2.')+neu,3600);pling(z.k,true)}
+  else if(!selbst){pling(z.k,false);wumms()}
+  if(!selbst){try{if(window.Native)Native.vibriere(false);else if(navigator.vibrate)navigator.vibrate(8)}catch(e){}}
+  return true;
+}
+function kaufe(i){
+  var L=z.up[i]; if(L>=UP[i].max) return;
+  var p=upPreis(i,L); if(z.geld<p) return;
+  z.geld-=p; z.up[i]=L+1; pling(i*2+L,true); sichern();
+  melde(TT(UP[i].name)+TT(': Stufe ')+(L+1),1800);
+}
+
+/* ---------- Kamera ---------- */
+var cv=$('bild'),cx=cv.getContext('2d'),W=0,H=0,DPR=1;
+function groesse(){
+  var b=$('buehne').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
+  W=Math.max(200,b.width);H=Math.max(300,b.height);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+}
+function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function rgb(c,a){return a===undefined?'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')':'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a+')'}
+var K={sn:0.866,cs:0.5,h:11.2,d:6.45}, camX=0, camV=0, folgen=true, licht=1;
+function kamera(){
+  var ZN=-4.15, ZF=4.15, BREIT=9.5;
+  function rz(zz){var pz=zz+K.d;return[(-K.h*K.cs+pz*K.sn)/(K.h*K.sn+pz*K.cs),K.h*K.sn+pz*K.cs]}
+  // Horizont liegt immer unter der Kopfleiste; dahinter folgt ein festes Band bis zum Zaun
+  var n=rz(ZN), f=rz(ZF), hor=Math.round(Math.max(H*0.27,Math.min(226,H*0.36))), band=Math.max(72,H*0.14), nah=H-158;
+  if(nah-(hor+band)<140) nah=hor+band+140;
+  var F=Math.min(W*0.98/(BREIT/n[1]), (nah-hor-band)/(f[0]-n[0]));
+  K.F=F;K.mx=W/2;K.y0=nah+F*n[0];K.hor=hor;K.nah=nah;K.fern=K.y0-F*f[0];K.m0=F/(K.h*K.sn+K.d*K.cs);
+  K.zf=ZF;K.mF=F/f[1];K.halb=W/2/(K.mF*0.42)+2; // sichtbare halbe Breite ganz hinten
+}
+function P(x,y,zz){
+  if(zz>K.zf){ // hinter dem Feld: Tiefe wird in das Band zwischen Zaun und Horizont gelegt, in jeder Bildgröße
+    var t=Math.min(1,(zz-K.zf)/9.2), mh=K.mF*(1-0.58*t), e=1-Math.pow(1-t,1.3);
+    return[K.mx+(x-camX)*mh,K.fern-(K.fern-K.hor-6)*e-y*mh*0.62,mh];
+  }
+  var py=y-K.h,pz=zz+K.d,yc=py*K.cs+pz*K.sn,zc=-py*K.sn+pz*K.cs,m=K.F/zc;
+  return[K.mx+(x-camX)*m,K.y0-yc*m,m];
+}
+function viereck(a,b,c,d){cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(c[0],c[1]);cx.lineTo(d[0],d[1]);cx.closePath()}
+function strich(a,b){cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
+var dunstF=0, dunstC=[200,220,240];
+function ton2(c){var r=mix([c[0]*0.2+12,c[1]*0.2+13,c[2]*0.26+34],c,licht);return dunstF>0?mix(r,dunstC,dunstF):r}
+function schatten(x,y,rx,ry){cx.fillStyle='rgba(27,23,48,'+((0.2*licht+0.05)*(1-dunstF))+')';cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,6.283);cx.fill()}
+
+/* ---------- Dinge zeichnen (x,y = Fußpunkt, g = Größe in Pixeln) ---------- */
+function kaktus(x,y,g){
+  schatten(x+g*0.04,y,g*0.42,g*0.09);
+  cx.strokeStyle=rgb(ton2([72,122,82]));cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=g*0.2;
+  cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-g);
+  cx.moveTo(x-g*0.33,y-g*0.66);cx.lineTo(x-g*0.33,y-g*0.4);cx.lineTo(x,y-g*0.4);
+  cx.moveTo(x+g*0.3,y-g*0.82);cx.lineTo(x+g*0.3,y-g*0.56);cx.lineTo(x,y-g*0.56);cx.stroke();cx.lineCap='butt';
+}
+function fels(x,y,g,rot){
+  schatten(x+g*0.02,y,g*0.56,g*0.1);
+  var c=rot===2?[214,228,238]:rot?[176,96,70]:[150,112,96];
+  cx.fillStyle=rgb(ton2(c));cx.beginPath();cx.moveTo(x-g*0.5,y);cx.lineTo(x-g*0.34,y-g*0.34);cx.lineTo(x+g*0.05,y-g*0.5);cx.lineTo(x+g*0.42,y-g*0.26);cx.lineTo(x+g*0.52,y);cx.fill();
+  cx.fillStyle=rgb(ton2(mix(c,[255,230,200],0.25)));cx.beginPath();cx.moveTo(x-g*0.34,y-g*0.34);cx.lineTo(x+g*0.05,y-g*0.5);cx.lineTo(x-g*0.02,y-g*0.12);cx.fill();
+}
+function palme(x,y,g,s,jetzt){
+  schatten(x+g*0.04,y,g*0.34,g*0.07);
+  var wy=Math.sin(jetzt/900+s*9)*g*0.02, tx=x+g*0.12, ty=y-g*0.9;
+  cx.strokeStyle=rgb(ton2([150,112,78]));cx.lineWidth=Math.max(1.5,g*0.07);cx.lineCap='round';
+  cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x-g*0.08,y-g*0.5,tx,ty);cx.stroke();
+  cx.strokeStyle=rgb(ton2([58,140,84]));cx.lineWidth=Math.max(1.5,g*0.075);
+  for(var i=0;i<7;i++){var a=-2.9+i*0.47,ex=tx+Math.cos(a)*g*0.48,ey=ty+Math.sin(a)*g*0.2+g*0.16+wy*(i%2?1:-1);
+    cx.beginPath();cx.moveTo(tx,ty);cx.quadraticCurveTo(tx+Math.cos(a)*g*0.3,ty-g*0.16,ex,ey);cx.stroke()}
+  cx.lineCap='butt';
+}
+function busch(x,y,g,gruen){
+  schatten(x+g*0.04,y,g*0.5,g*0.1);
+  var c=gruen?[92,150,88]:[140,150,96];
+  cx.fillStyle=rgb(ton2(c));cx.beginPath();cx.arc(x-g*0.26,y-g*0.2,g*0.26,0,6.283);cx.arc(x+g*0.24,y-g*0.22,g*0.28,0,6.283);cx.arc(x,y-g*0.38,g*0.32,0,6.283);cx.fill();
+  cx.fillStyle=rgb(ton2(mix(c,[255,255,210],0.22)));cx.beginPath();cx.arc(x-g*0.08,y-g*0.46,g*0.16,0,6.283);cx.fill();
+}
+function baum(x,y,g){
+  schatten(x+g*0.04,y,g*0.4,g*0.08);
+  cx.fillStyle=rgb(ton2([112,84,64]));cx.fillRect(x-g*0.05,y-g*0.45,g*0.1,g*0.45);
+  cx.fillStyle=rgb(ton2([74,138,92]));cx.beginPath();cx.arc(x,y-g*0.66,g*0.34,0,6.283);cx.arc(x-g*0.2,y-g*0.5,g*0.24,0,6.283);cx.arc(x+g*0.22,y-g*0.52,g*0.24,0,6.283);cx.fill();
+  cx.fillStyle=rgb(ton2([112,172,112]));cx.beginPath();cx.arc(x-g*0.08,y-g*0.76,g*0.16,0,6.283);cx.fill();
+}
+function felsturm(x,y,g,s){
+  schatten(x+g*0.04,y,g*0.32,g*0.06);
+  var w=g*(0.2+s*0.12);
+  cx.fillStyle=rgb(ton2([186,98,66]));cx.beginPath();cx.moveTo(x-w,y);cx.lineTo(x-w*0.7,y-g*0.55);cx.lineTo(x-w*0.85,y-g*0.6);cx.lineTo(x-w*0.6,y-g);cx.lineTo(x+w*0.7,y-g);cx.lineTo(x+w*0.9,y-g*0.62);cx.lineTo(x+w*0.72,y-g*0.56);cx.lineTo(x+w,y);cx.fill();
+  cx.fillStyle=rgb(ton2([222,138,92]));cx.fillRect(x-w*0.8,y-g*0.64,w*1.66,g*0.05);cx.fillRect(x-w*0.62,y-g,w*1.32,g*0.07);
+  cx.fillStyle=rgb(ton2([150,74,56]),0.6);cx.beginPath();cx.moveTo(x+w*0.25,y);cx.lineTo(x+w*0.3,y-g);cx.lineTo(x+w*0.7,y-g);cx.lineTo(x+w,y);cx.fill();
+}
+function teich(x,y,g,s){
+  cx.fillStyle=rgb(ton2([112,160,96]));cx.beginPath();cx.ellipse(x,y,g*1.12,g*0.3,0,0,6.283);cx.fill();
+  cx.fillStyle=s.tag?rgb(ton2([92,170,214])):'rgb(40,52,104)';cx.beginPath();cx.ellipse(x,y,g*0.94,g*0.22,0,0,6.283);cx.fill();
+  cx.fillStyle='rgba(255,255,255,'+(0.2+0.25*licht)+')';cx.beginPath();cx.ellipse(x-g*0.3,y-g*0.05,g*0.3,g*0.04,0,0,6.283);cx.fill();
+}
+function risse(x,y,g,s){
+  cx.strokeStyle=rgb(ton2([176,168,160]),0.8);cx.lineWidth=1;cx.beginPath();
+  for(var i=0;i<5;i++){var a=s*6+i*1.3;cx.moveTo(x,y);cx.lineTo(x+Math.cos(a)*g*0.5,y+Math.sin(a)*g*0.13);cx.lineTo(x+Math.cos(a+0.4)*g,y+Math.sin(a+0.4)*g*0.24)}
+  cx.stroke();
+}
+function tanne(x,y,g){
+  schatten(x+g*0.04,y,g*0.3,g*0.06);
+  cx.fillStyle=rgb(ton2([104,78,60]));cx.fillRect(x-g*0.04,y-g*0.2,g*0.08,g*0.2);
+  for(var i=0;i<3;i++){var b=y-g*(0.14+i*0.26),w=g*(0.3-i*0.07);
+    cx.fillStyle=rgb(ton2(i%2?[52,112,84]:[44,98,76]));cx.beginPath();cx.moveTo(x-w,b);cx.lineTo(x,b-g*0.38);cx.lineTo(x+w,b);cx.fill();
+    if(saison()===3){cx.fillStyle=rgb(ton2([240,246,252]));cx.beginPath();cx.moveTo(x-w*0.45,b-g*0.2);cx.lineTo(x,b-g*0.38);cx.lineTo(x+w*0.45,b-g*0.2);cx.fill()}}
+}
+function riesenrad(x,y,g,jetzt,s){
+  schatten(x,y,g*0.4,g*0.06);
+  var hy=y-g*0.56,r=g*0.42,w=jetzt/2600;
+  cx.strokeStyle=rgb(ton2([92,96,116]));cx.lineWidth=Math.max(1.5,g*0.03);strich([x-g*0.24,y],[x,hy]);strich([x+g*0.24,y],[x,hy]);
+  cx.strokeStyle=rgb(ton2([226,78,60]));cx.lineWidth=Math.max(1.5,g*0.028);cx.beginPath();cx.arc(x,hy,r,0,6.283);cx.stroke();
+  cx.lineWidth=1;cx.beginPath();for(var i=0;i<8;i++){var a=w+i*0.785;cx.moveTo(x,hy);cx.lineTo(x+Math.cos(a)*r,hy+Math.sin(a)*r)}cx.stroke();
+  for(i=0;i<8;i++){a=w+i*0.785;var gx=x+Math.cos(a)*r,gy=hy+Math.sin(a)*r;
+    cx.fillStyle=s.tag?rgb(ton2(i%2?[255,196,60]:[70,150,220])):'rgba(255,224,140,'+(0.6+0.4*s.nacht)+')';cx.fillRect(gx-g*0.035,gy,g*0.07,g*0.07)}
+}
+function stadion(x,y,g,s){
+  schatten(x,y-g*0.1,g*0.66,g*0.27);
+  cx.fillStyle=rgb(ton2([170,176,190]));cx.beginPath();cx.ellipse(x,y-g*0.12,g*0.6,g*0.24,0,0,6.283);cx.fill();
+  cx.fillStyle=rgb(ton2([206,212,224]));cx.beginPath();cx.ellipse(x,y-g*0.16,g*0.6,g*0.22,0,0,6.283);cx.fill();
+  cx.fillStyle=rgb(ton2([78,160,96]));cx.beginPath();cx.ellipse(x,y-g*0.16,g*0.4,g*0.13,0,0,6.283);cx.fill();
+  cx.strokeStyle=rgb(ton2([240,244,236]),0.8);cx.lineWidth=1;strich([x,y-g*0.29],[x,y-g*0.03]);
+  for(var i=0;i<4;i++){var mx=x+(i<2?-1:1)*g*0.56,my=y-g*(i%2?0.26:0.04);
+    schatten(mx,my,g*0.05,g*0.015);cx.strokeStyle=rgb(ton2([64,68,88]));cx.lineWidth=Math.max(2,g*0.022);strich([mx,my],[mx,my-g*0.36]);
+    cx.fillStyle=s.tag?rgb(ton2([230,234,240])):'rgba(255,244,200,'+(0.7+0.3*s.nacht)+')';cx.fillRect(mx-g*0.05,my-g*0.42,g*0.1,g*0.07);
+    if(!s.tag){cx.fillStyle='rgba(255,244,200,'+(0.13*s.nacht)+')';cx.beginPath();cx.arc(mx,my-g*0.38,g*0.2,0,6.283);cx.fill()}}
+}
+function tower(x,y,g,jetzt,s){
+  schatten(x+g*0.03,y,g*0.24,g*0.05);
+  cx.fillStyle=rgb(ton2([150,152,160]));cx.fillRect(x-g*0.14,y-g*0.1,g*0.28,g*0.1);
+  cx.fillStyle=rgb(ton2([222,224,230]));cx.fillRect(x-g*0.06,y-g*0.78,g*0.12,g*0.78);
+  cx.fillStyle=rgb(ton2([92,140,180]));cx.fillRect(x-g*0.16,y-g*0.94,g*0.32,g*0.16);
+  cx.fillStyle=rgb(ton2([70,74,92]));cx.fillRect(x-g*0.18,y-g*0.98,g*0.36,g*0.05);
+  if(Math.sin(jetzt/350)>0){cx.fillStyle='rgba(255,70,50,'+(s.tag?0.7:1)+')';cx.beginPath();cx.arc(x,y-g*1.02,Math.max(1.5,g*0.04),0,6.283);cx.fill()}
+}
+function gitter(x,y,g,br){ // Gittermast-Körper
+  cx.beginPath();cx.moveTo(x-g*br,y);cx.lineTo(x-g*0.035,y-g);cx.moveTo(x+g*br,y);cx.lineTo(x+g*0.035,y-g);
+  for(var i=0;i<4;i++){var a=i/4,b=(i+1)/4,wa=br-(br-0.035)*a,wb=br-(br-0.035)*b;
+    cx.moveTo(x-g*wa,y-g*a);cx.lineTo(x+g*wb,y-g*b);cx.moveTo(x+g*wa,y-g*a);cx.lineTo(x-g*wb,y-g*b)}
+}
+function mast(x,y,g,jetzt,nacht){
+  schatten(x+g*0.04,y,g*0.2,g*0.035);
+  cx.strokeStyle=rgb(ton2([84,86,104]));cx.lineWidth=Math.max(1,g*0.03);
+  gitter(x,y,g,0.15);cx.moveTo(x-g*0.3,y-g*0.76);cx.lineTo(x+g*0.3,y-g*0.76);cx.moveTo(x-g*0.2,y-g*0.93);cx.lineTo(x+g*0.2,y-g*0.93);cx.stroke();
+  if(nacht>0.3&&Math.sin(jetzt/420+x)>0){cx.fillStyle='rgba(255,70,50,'+nacht+')';cx.beginPath();cx.arc(x,y-g-2,Math.max(1.5,g*0.04),0,6.283);cx.fill()}
+}
+function pumpe(x,y,g,jetzt){
+  schatten(x+g*0.04,y,g*0.22,g*0.04);
+  cx.strokeStyle=rgb(ton2([120,96,80]));cx.lineWidth=Math.max(1,g*0.03);gitter(x,y,g*0.8,0.16);cx.stroke();
+  var nx=x,ny=y-g*0.82,r=g*0.24,w=jetzt/500;
+  cx.strokeStyle=rgb(ton2([200,204,212]));cx.lineWidth=Math.max(1,g*0.035);cx.beginPath();
+  for(var i=0;i<8;i++){var a=w+i*0.785;cx.moveTo(nx+Math.cos(a)*r*0.2,ny+Math.sin(a)*r*0.2);cx.lineTo(nx+Math.cos(a)*r,ny+Math.sin(a)*r)}
+  cx.stroke();cx.fillStyle=rgb(ton2([196,84,64]));cx.beginPath();cx.moveTo(nx,ny);cx.lineTo(nx+g*0.34,ny-g*0.07);cx.lineTo(nx+g*0.34,ny+g*0.07);cx.fill();
+}
+function gebaeude(o,x,y,m,s){
+  var w=o.w*m,h=o.h*m,c=mix([170,180,200],[214,190,170],o.ton);
+  schatten(x+w*0.05,y,w*0.62,Math.max(2,m*0.11));
+  cx.fillStyle=rgb(ton2(c));cx.fillRect(x-w/2,y-h,w,h);
+  cx.fillStyle=rgb(ton2(mix(c,[60,60,90],0.3)));cx.fillRect(x+w*0.3,y-h,w*0.2,h);
+  cx.fillStyle=rgb(ton2(mix(c,[60,60,90],0.45)));cx.fillRect(x-w/2-1,y-h-2,w+2,3);
+  var sp=Math.max(2,Math.floor(o.w/0.42)),ze=Math.max(2,Math.floor(o.h/0.55)),fw=w/(sp*1.6),fh=h/(ze*1.9),an=0.2+0.75*stadtStand();
+  for(var r=0;r<ze;r++)for(var q=0;q<sp;q++){
+    var hell=h3(o.nr,q,r)<an, fx=x-w/2+w*(q+0.3)/sp, fy=y-h+h*(r+0.3)/ze;
+    if(!s.tag&&hell)cx.fillStyle='rgba(255,214,120,'+(0.35+0.6*s.nacht)+')';
+    else cx.fillStyle=rgb(ton2(hell?[110,150,190]:[84,100,130]),0.85);
+    cx.fillRect(fx,fy,fw,fh);}
+}
+function haus(x,y,m,s){
+  var w=2.7*m,h=1.5*m;
+  schatten(x+w*0.04,y,w*0.6,m*0.14);
+  cx.fillStyle=rgb(ton2([232,220,200]));cx.fillRect(x-w/2,y-h,w,h);
+  cx.fillStyle=rgb(ton2([196,180,158]));cx.fillRect(x+w*0.22,y-h,w*0.28,h);
+  cx.fillStyle=rgb(ton2([120,84,70]));cx.fillRect(x-w/2-m*0.12,y-h-m*0.22,w+m*0.24,m*0.26);
+  cx.fillStyle=rgb(ton2([92,70,62]));cx.fillRect(x-w*0.4,y-h*0.66,w*0.2,h*0.66);
+  cx.fillStyle=s.tag?rgb(ton2([128,170,204])):'rgba(255,208,110,'+(0.5+0.5*s.nacht)+')';cx.fillRect(x-w*0.1,y-h*0.7,w*0.24,h*0.3);
+  // kleines Dach-Panel und Antenne
+  cx.fillStyle=rgb(ton2([40,70,150]));cx.beginPath();cx.moveTo(x-w*0.4,y-h-m*0.22);cx.lineTo(x-w*0.05,y-h-m*0.22);cx.lineTo(x-w*0.1,y-h-m*0.5);cx.lineTo(x-w*0.45,y-h-m*0.5);cx.fill();
+  cx.strokeStyle=rgb(ton2([78,80,96]));cx.lineWidth=1.2;strich([x+w*0.36,y-h-m*0.22],[x+w*0.36,y-h-m*0.9]);
+}
+function akkus(x,y,m,s){
+  var lad=s.tag?s.pos:1-s.pos, n=z.up[2];
+  if(n===0){cx.strokeStyle=rgb(ton2([150,140,130]),0.7);cx.setLineDash([4,4]);cx.lineWidth=1;cx.strokeRect(x-m*0.4,y-m*0.5,m*2.6,m*0.5);cx.setLineDash([]);return}
+  for(var i=0;i<n;i++){var bx=x-m*0.4+i*m*0.62,bw=m*0.5,bh=m*0.8;
+    schatten(bx+bw*0.55,y,bw*0.7,m*0.07);
+    cx.fillStyle=rgb(ton2([238,240,242]));cx.fillRect(bx,y-bh,bw,bh);
+    cx.fillStyle=rgb(ton2([60,66,84]));cx.fillRect(bx+bw*0.2,y-bh*0.84,bw*0.6,bh*0.62);
+    cx.fillStyle='rgb(94,224,128)';var lh=bh*0.62*lad;cx.fillRect(bx+bw*0.2,y-bh*0.22-lh,bw*0.6,lh);}
+}
+function trafo(x,y,m){
+  var w=(1.1+z.up[5]*0.06)*m,h=(0.8+z.up[5]*0.04)*m;
+  schatten(x+w*0.04,y,w*0.62,m*0.1);
+  cx.fillStyle=rgb(ton2([150,158,170]));cx.fillRect(x-w/2,y-h,w,h);
+  cx.fillStyle=rgb(ton2([112,120,134]));for(var i=0;i<4;i++)cx.fillRect(x-w/2+w*(0.12+i*0.22),y-h*0.8,w*0.08,h*0.6);
+  cx.strokeStyle=rgb(ton2([78,80,96]));cx.lineWidth=1.4;for(i=0;i<3;i++)strich([x-w/2+w*(0.25+i*0.25),y-h],[x-w/2+w*(0.25+i*0.25),y-h-m*0.4]);
+}
+function tank(x,y,g){
+  schatten(x+g*0.04,y,g*0.4,g*0.07);
+  cx.strokeStyle=rgb(ton2([110,104,110]));cx.lineWidth=Math.max(1,g*0.04);
+  cx.beginPath();cx.moveTo(x-g*0.24,y);cx.lineTo(x-g*0.18,y-g*0.6);cx.moveTo(x+g*0.24,y);cx.lineTo(x+g*0.18,y-g*0.6);cx.moveTo(x-g*0.22,y-g*0.2);cx.lineTo(x+g*0.2,y-g*0.5);cx.stroke();
+  cx.fillStyle=rgb(ton2([206,212,220]));cx.fillRect(x-g*0.3,y-g,g*0.6,g*0.42);
+  cx.fillStyle=rgb(ton2([170,178,190]));cx.fillRect(x+g*0.1,y-g,g*0.2,g*0.42);
+  cx.fillStyle=rgb(ton2([150,90,70]));cx.beginPath();cx.moveTo(x-g*0.34,y-g);cx.lineTo(x,y-g*1.16);cx.lineTo(x+g*0.34,y-g);cx.fill();
+}
+function windsack(x,y,g,jetzt){
+  cx.strokeStyle=rgb(ton2([90,90,104]));cx.lineWidth=Math.max(1,g*0.03);strich([x,y],[x,y-g]);
+  var w=Math.sin(jetzt/300)*g*0.04;
+  cx.fillStyle=rgb(ton2([236,96,56]));cx.beginPath();cx.moveTo(x,y-g);cx.lineTo(x+g*0.42,y-g*0.94+w);cx.lineTo(x+g*0.42,y-g*0.82+w);cx.lineTo(x,y-g*0.78);cx.fill();
+  cx.fillStyle=rgb(ton2([250,244,232]));cx.beginPath();cx.moveTo(x+g*0.14,y-g*0.98+w*0.3);cx.lineTo(x+g*0.28,y-g*0.96+w*0.6);cx.lineTo(x+g*0.28,y-g*0.8+w*0.6);cx.lineTo(x+g*0.14,y-g*0.79+w*0.3);cx.fill();
+}
+function schild(x,y,m,txt,klein){
+  var w=(klein?1.9:2.9)*m,h=(klein?0.5:0.62)*m,hy=y-(klein?0.95:1.25)*m;
+  cx.strokeStyle=rgb(ton2([112,84,64]));cx.lineWidth=Math.max(1.5,m*0.07);strich([x-w*0.32,y],[x-w*0.32,hy]);strich([x+w*0.32,y],[x+w*0.32,hy]);
+  cx.fillStyle=rgb(ton2(klein?[244,236,214]:[27,23,48]));cx.fillRect(x-w/2,hy,w,h);
+  cx.fillStyle=rgb(ton2(klein?[60,46,40]:[255,182,39]));cx.font='700 '+Math.max(7,h*0.62)+'px "Chakra Petch",Verdana,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillText(txt,x,hy+h*0.54);
+}
+function lampe(x,y,g,s){
+  cx.strokeStyle=rgb(ton2([80,82,98]));cx.lineWidth=Math.max(1,g*0.05);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-g);cx.lineTo(x+g*0.2,y-g);cx.stroke();
+  if(!s.tag){var gl=cx.createRadialGradient(x+g*0.2,y-g,1,x+g*0.2,y-g*0.6,g*1.1);gl.addColorStop(0,'rgba(255,220,140,'+(0.55*s.nacht)+')');gl.addColorStop(1,'rgba(255,220,140,0)');
+    cx.fillStyle=gl;cx.fillRect(x-g,y-g*1.8,g*2.4,g*2.2);cx.fillStyle='rgba(255,236,180,'+s.nacht+')';cx.beginPath();cx.arc(x+g*0.2,y-g*0.97,Math.max(1.5,g*0.07),0,6.283);cx.fill()}
+}
+function auto(x,y,ls,farbe,blink,jetzt){
+  cx.fillStyle='rgba(27,23,48,'+(0.14+0.16*licht)+')';cx.beginPath();cx.ellipse(x,y+ls*0.03,ls*0.42,ls*0.1,0,0,6.283);cx.fill();
+  cx.fillStyle=rgb(ton2(farbe));cx.fillRect(x-ls*0.36,y-ls*0.34,ls*0.46,ls*0.26);
+  cx.fillStyle=rgb(ton2(mix(farbe,[255,255,220],0.4)));cx.fillRect(x+ls*0.12,y-ls*0.44,ls*0.24,ls*0.36);
+  cx.fillStyle=rgb(ton2([150,200,226]));cx.fillRect(x+ls*0.19,y-ls*0.39,ls*0.14,ls*0.13);
+  cx.fillStyle=rgb(ton2([40,36,48]));cx.beginPath();cx.arc(x-ls*0.2,y-ls*0.05,ls*0.085,0,6.283);cx.arc(x+ls*0.22,y-ls*0.05,ls*0.085,0,6.283);cx.fill();
+  if(blink&&Math.sin(jetzt/160)>0){cx.fillStyle='#ffd23c';cx.beginPath();cx.arc(x+ls*0.24,y-ls*0.48,ls*0.05,0,6.283);cx.fill()}
+}
+function ding(o,s,jetzt){
+  if(Math.abs(o.x-camX)>K.halb+3)return;
+  var p=P(o.x,0,o.z);
+  if(o.z>4.6&&o.art!==8){dunstF=0.34*Math.min(1,(o.z-4.6)/8)}
+  var g=o.g*p[2];
+  switch(o.art){
+    case 0:kaktus(p[0],p[1],g);break;case 1:fels(p[0],p[1],g,z.welt?(o.x>75?2:0):(o.x>15&&o.x<35?1:0));break;case 2:palme(p[0],p[1],g,o.s,jetzt);break;
+    case 3:busch(p[0],p[1],g,z.welt===1||(o.x>35&&o.x<55));break;case 4:felsturm(p[0],p[1],g,o.s);break;case 5:teich(p[0],p[1],g,s);break;
+    case 6:risse(p[0],p[1],g,o.s);break;case 7:pumpe(p[0],p[1],g,jetzt);break;case 8:mast(p[0],p[1],g,jetzt,s.nacht);break;
+    case 9:if(o.nr<4+Math.floor(14*stadtStand()))gebaeude(o,p[0],p[1],p[2],s);break;
+    case 10:haus(p[0],p[1],p[2],s);break;case 11:akkus(p[0],p[1],p[2],s);break;case 12:trafo(p[0],p[1],p[2]);break;
+    case 13:tank(p[0],p[1],g);break;case 14:windsack(p[0],p[1],g,jetzt);break;case 15:schild(p[0],p[1],p[2],TT('SOLARPARK'),false);break;
+    case 16:lampe(p[0],p[1],g,s);break;case 17:baum(p[0],p[1],g);break;case 18:tanne(p[0],p[1],g);break;
+    case 19:if(z.stadtSt>=1)riesenrad(p[0],p[1],g,jetzt,s);break;case 20:if(z.stadtSt>=2)stadion(p[0],p[1],g,s);break;case 21:if(z.stadtSt>=3)tower(p[0],p[1],g,jetzt,s);break;
+  }
+  dunstF=0;
+}
+
+/* ---------- Eine Parzelle ---------- */
+function parzelle(p,s,jetzt,e6,sandF){
+  var mxp=p*PW; if(Math.abs(mxp-camX)>K.halb+1)return;
+  var n=Math.min(z.k,MAXN), stand=n>=(p+1)*PARZ?2:(n>=p*PARZ?1:0), ex=COLS/2+0.5, ez=ROWS/2+0.5;
+  var A=P(mxp-ex,0,ez),B=P(mxp+ex,0,ez),C=P(mxp+ex,0,-ez),D=P(mxp-ex,0,-ez);
+  if(stand===0){ // noch nicht erschlossen: Pflöcke, Schnur, Schild
+    cx.strokeStyle=rgb(ton2([120,96,80]),0.75);cx.setLineDash([6,6]);cx.lineWidth=1.2;viereck(A,B,C,D);cx.stroke();cx.setLineDash([]);
+    cx.lineWidth=2;cx.strokeStyle=rgb(ton2([150,104,70]));
+    [[-ex,ez],[ex,ez],[ex,-ez],[-ex,-ez]].forEach(function(c){strich(P(mxp+c[0],0,c[1]),P(mxp+c[0],0.5,c[1]))});
+    var sp=P(mxp,0,-1);schild(sp[0],sp[1],sp[2],TT('Parzelle ')+(p+1),true);return;
+  }
+  cx.fillStyle=rgb(mix(sandF,ton2([150,112,84]),0.3));viereck(A,B,C,D);cx.fill();
+  cx.strokeStyle=rgb(ton2([120,92,70]),0.4);cx.lineWidth=1;
+  for(var r=0;r<ROWS;r++)strich(P(mxp-ex+0.2,0,-ROWS/2+r+0.02),P(mxp+ex-0.2,0,-ROWS/2+r+0.02));
+  var zf=rgb(ton2([92,74,68]),0.85);
+  function zaun(x0,z0,x1,z1){cx.strokeStyle=zf;cx.lineWidth=1;strich(P(x0,0.2,z0),P(x1,0.2,z1));strich(P(x0,0.4,z0),P(x1,0.4,z1));
+    cx.lineWidth=1.4;for(var q=0;q<=8;q++){var t=q/8,px=x0+(x1-x0)*t,pz=z0+(z1-z0)*t;strich(P(px,0,pz),P(px,0.46,pz))}}
+  var sl=z.st[p]||0, so=P(mxp+ex+0.75,0,ez-0.6), sm=so[2], sw=(0.62+0.07*sl)*sm, sh=(0.55+0.3*sl)*sm;
+  cx.fillStyle=rgb(ton2([168,164,160]));viereck(P(mxp+ex+0.2,0,ez-0.2),P(mxp+ex+1.3,0,ez-0.2),P(mxp+ex+1.3,0,ez-0.95),P(mxp+ex+0.2,0,ez-0.95));cx.fill();
+  schatten(so[0]+sw*0.04,so[1],sw*0.7,sm*0.1);
+  cx.fillStyle=rgb(ton2([226,230,236]));cx.fillRect(so[0]-sw/2,so[1]-sh,sw,sh);
+  cx.fillStyle=rgb(ton2([170,178,192]));cx.fillRect(so[0]+sw*0.2,so[1]-sh,sw*0.3,sh);
+  cx.fillStyle=rgb(ton2(sl>=4?[240,180,40]:sl>=2?[58,140,200]:[120,128,144]));cx.fillRect(so[0]-sw/2-1,so[1]-sh-sm*0.1,sw+2,sm*0.12);
+  for(var sq=0;sq<sl;sq++){cx.fillStyle='#ffb627';cx.fillRect(so[0]-sw*0.38,so[1]-sm*0.22-sq*sm*0.28,sw*0.42,sm*0.12)}
+  if(sl>=3){cx.strokeStyle=rgb(ton2([84,86,104]));cx.lineWidth=1.2;strich([so[0]-sw*0.2,so[1]-sh],[so[0]-sw*0.2,so[1]-sh-sm*0.7]);
+    if(!s.tag||Math.sin(jetzt/400+p)>0.6){cx.fillStyle='rgba(120,230,150,.9)';cx.beginPath();cx.arc(so[0]-sw*0.2,so[1]-sh-sm*0.7,Math.max(1.5,sm*0.06),0,6.283);cx.fill()}}
+  zaun(mxp-ex,ez,mxp+ex,ez);zaun(mxp-ex,ez,mxp-ex,-ez);zaun(mxp+ex,ez,mxp+ex,-ez);
+  var T=z.up[0], tc=TECH[T], spur=z.up[1]>0, gen=Math.floor(z.k/MAXN), rest=z.k%MAXN;
+  var zelle=K.m0, roll=spur&&s.tag?(0.5-s.pos)*0.75:0, schx=s.tag?(0.5-s.pos)*1.5:(0.5-s.pos)*0.8;
+  var schA=s.tag?0.1+0.2*licht:0.1*s.nacht, dreck=putzbar()?dreckP[p]*0.5*(1-z.up[3]/5):0;
+  var ziel=z.k<MAXN?ORT[z.k]:null, lz=lkw.da&&Math.round((lkw.x-mxp)/PW)===0&&Math.abs(lkw.x-mxp)<COLS/2+1?Math.round(lkw.z-0.5+ROWS/2):-99;
+  for(var j=ROWS-1;j>=0;j--){
+    var mz=-ROWS/2+j+0.5, row=ROWS-1-j;
+    for(var i=0;i<COLS;i++){
+      var col=row%2?COLS-1-i:i, q=p*PARZ+row*COLS+col, mx=mxp-COLS/2+i+0.5;
+      if(q>=n){
+        cx.fillStyle=rgb(ton2([160,150,140]),0.85);viereck(P(mx-0.07,0,mz+0.07),P(mx+0.07,0,mz+0.07),P(mx+0.07,0,mz-0.07),P(mx-0.07,0,mz-0.07));cx.fill();
+        if(ziel&&ziel.p===p&&ziel.i===i&&ziel.j===j&&ansicht!==''){
+          cx.strokeStyle='rgba(255,182,39,'+(0.55+0.4*Math.sin(jetzt/260))+')';cx.lineWidth=2;
+          viereck(P(mx-0.42,0,mz+0.36),P(mx+0.42,0,mz+0.36),P(mx+0.42,0,mz-0.36),P(mx-0.42,0,mz-0.36));cx.stroke();}
+        continue;
+      }
+      var sk=1, alt=jetzt-geboren[q];
+      if(!ruhig&&alt<280){var t=alt/280;sk=t<0.7?t/0.7*1.14:1.14-0.14*(t-0.7)/0.3}
+      var hw=0.43*sk, hd=0.37*sk, yv=0.14*sk, yh=0.14+0.44*sk, rl=roll*hw;
+      cx.fillStyle='rgba(27,23,48,'+(0.2*licht+0.1)+')';
+      viereck(P(mx-hw-0.04,0,mz-hd-0.13),P(mx+hw+0.04,0,mz-hd-0.13),P(mx+hw+0.04,0,mz+hd),P(mx-hw-0.04,0,mz+hd));cx.fill();
+      cx.fillStyle=rgb(ton2([74,78,98]));
+      viereck(P(mx-hw,yv-rl,mz-hd),P(mx+hw,yv+rl,mz-hd),P(mx+hw,0,mz-hd),P(mx-hw,0,mz-hd));cx.fill();
+      var p1=P(mx-hw,yv-rl,mz-hd),p2=P(mx+hw,yv+rl,mz-hd),p3=P(mx+hw,yh+rl,mz+hd),p4=P(mx-hw,yh-rl,mz+hd);
+      var tier=z.k>=MAXN?(q<rest?gen:gen-1):0;
+      var glanz=s.tag?Math.max(0,1-Math.abs(0.5+(mx-camX)/14-s.pos)*3)*s.hoehe:0;
+      var L=(s.tag?tc[2]*(0.62+0.38*e6)+glanz*14:tc[2]*(0.3+0.1*(1-s.nacht)))+stoss*9;
+      cx.fillStyle='hsl('+tc[0]+','+tc[1]+'%,'+L+'%)';viereck(p1,p2,p3,p4);cx.fill();
+      cx.fillStyle='rgba(255,255,255,'+(0.05+glanz*0.22+(s.tag?0:0.03))+')';cx.beginPath();cx.moveTo(p4[0],p4[1]);cx.lineTo(p3[0],p3[1]);cx.lineTo(p1[0],p1[1]);cx.fill();
+      if(dreck>0.02){cx.fillStyle=rgb(sandF,dreck);viereck(p1,p2,p3,p4);cx.fill()}
+      cx.strokeStyle='rgba(255,255,255,'+(0.13+0.15*licht)+')';cx.lineWidth=Math.max(0.6,zelle*0.014);cx.beginPath();
+      for(var c=1;c<4;c++){var a=c/4;cx.moveTo(p1[0]+(p2[0]-p1[0])*a,p1[1]+(p2[1]-p1[1])*a);cx.lineTo(p4[0]+(p3[0]-p4[0])*a,p4[1]+(p3[1]-p4[1])*a)}
+      cx.moveTo((p1[0]+p4[0])/2,(p1[1]+p4[1])/2);cx.lineTo((p2[0]+p3[0])/2,(p2[1]+p3[1])/2);cx.stroke();
+      cx.strokeStyle=tier>0?'hsl('+(44-tier*4)+',86%,'+(40+22*licht)+'%)':(T>=3?rgb(ton2([224,230,238])):rgb(ton2([190,198,212]),0.9));
+      cx.lineWidth=tier>0?Math.max(1.6,zelle*0.055):Math.max(0.8,zelle*0.028);viereck(p1,p2,p3,p4);cx.stroke();
+    }
+    for(var rb=0;rb<robs.length;rb++){var ro=robs[rb];if(ro.p===p&&ro.j===j){
+      var rp=P(mxp+ro.x,0.36,mz),rs=rp[2];
+      cx.fillStyle=rgb(ton2([246,246,240]));cx.fillRect(rp[0]-rs*0.2,rp[1]-rs*0.42,rs*0.4,rs*0.5);
+      cx.fillStyle='#ff7a2f';cx.fillRect(rp[0]-rs*0.2,rp[1]-rs*0.24,rs*0.4,rs*0.09);}}
+    if(lz===j){var lp=P(lkw.x,0,lkw.z);auto(lp[0],lp[1],lp[2],[240,132,40],true,jetzt)}
+  }
+  if(z.wetter==='gewitter'&&z.wrest>0&&z.wparz===p){
+    cx.fillStyle='rgba(10,10,34,.42)';viereck(A,B,C,D);cx.fill();
+    if(Math.sin(jetzt/140)>0.2){var b0=P(mxp+0.6,5.4,0),b1=P(mxp-0.3,3.4,0),b2=P(mxp+0.5,3.2,0),b3=P(mxp-0.2,0.5,0);
+      cx.strokeStyle='#ffe66b';cx.lineWidth=3;cx.lineJoin='miter';cx.beginPath();cx.moveTo(b0[0],b0[1]);cx.lineTo(b1[0],b1[1]);cx.lineTo(b2[0],b2[1]);cx.lineTo(b3[0],b3[1]);cx.stroke()}
+  }
+  zaun(mxp-ex,-ez,mxp+ex,-ez);
+}
+
+/* ---------- Szene ---------- */
+var lkw={x:0,z:0,da:false}, robs=[];
+var dreckP=new Array(NP).fill(0.5), stoss=0, texte=[], ballon={nr:-1,weg:false,x:-999,y:0,kiste:null};
+function putzbar(){return z.up[3]<5}
+function bebaut(p){return Math.min(z.k,MAXN)>p*PARZ}
+function dreckSchnitt(){var s=0,n=0;for(var p=0;p<NP;p++)if(bebaut(p)){s+=dreckP[p];n++}return n?s/n:0}
+function ertragF(){var m=staub(z.up);return (m<=0?1:(1-m*dreckSchnitt())/(1-m))*(boostAn()?2:1)*wetterF()} // sauber gewischt bringt mehr
+function schreib(x,y,txt,farbe){texte.push({x:x,y:y,t:performance.now(),txt:txt,f:farbe||'#fff6e2'});if(texte.length>14)texte.shift()}
+function parzelleBei(x,y){
+  var ex=COLS/2+0.5,ez=ROWS/2+0.5;
+  for(var p=0;p<NP;p++){if(!bebaut(p)||Math.abs(p*PW-camX)>K.halb+1)continue;
+    var A=P(p*PW-ex,0,ez),B=P(p*PW+ex,0,ez),C=P(p*PW+ex,0,-ez),D=P(p*PW-ex,0,-ez);
+    if(y<A[1]||y>D[1])continue;var t=(y-A[1])/(D[1]-A[1]),xl=A[0]+(D[0]-A[0])*t,xr=B[0]+(C[0]-B[0])*t;
+    if(x>=xl&&x<=xr)return p}
+  return -1;
+}
+function stromstoss(x,y){
+  var w=Math.max(1,leistung()*tarif(z.up)*0.2)*(1+0.5*z.baum[2]);if(z.lern===1)z.lern=2;z.geld+=w;z.verdient+=w;z.lauf+=w;stoss=1;
+  schreib(x,y-14,'+'+euro(w),'#ffe08a');ringe.push({sx:x,sy:y,t:performance.now()});
+  pling(7+Math.floor(Math.random()*3),false);try{if(window.Native)Native.vibriere(false);else if(navigator.vibrate)navigator.vibrate(5)}catch(e){}
+}
+function ballonTreffer(x,y){
+  if(ballon.weg||Math.hypot(x-ballon.x,y-ballon.y)>38)return false;
+  var w=Math.max(20,leistung()*tarif(z.up)*schnitt(z.up)*45)*(1+z.baum[4])*(z.kaufBallon?3:1);z.geld+=w;z.verdient+=w;z.lauf+=w;ballon.weg=true;
+  ballon.kiste={x:ballon.x,y:ballon.y+24,t:performance.now(),w:w};kiste2=videoDa()?{w:w,bis:Date.now()+9000}:null;pling(4,true);return true;
+}
+function berge(B,amp,c,schub,periode,spitz,schnee){
+  for(var k=-1;k<=Math.ceil(W/periode);k++){var ox=k*periode-((schub%periode)+periode)%periode;
+    if(ox>W||ox+periode<0)continue;cx.fillStyle=rgb(c);cx.beginPath();cx.moveTo(ox,K.hor+2);var q,t,hh,sl;
+    for(q=0;q<B.length;q++){t=B[q];hh=amp*t[2]*(spitz?1.7:1);sl=hh*0.5;
+      if(spitz){var m=(t[0]+t[1])/2*periode,bw=(t[1]-t[0])*periode*0.9+hh*0.5;cx.lineTo(ox+m-bw,K.hor+2);cx.lineTo(ox+m,K.hor-hh);cx.lineTo(ox+m+bw,K.hor+2)}
+      else{cx.lineTo(ox+t[0]*periode-sl,K.hor+2);cx.lineTo(ox+t[0]*periode,K.hor-hh);cx.lineTo(ox+t[1]*periode,K.hor-hh);cx.lineTo(ox+t[1]*periode+sl,K.hor+2)}}
+    cx.lineTo(ox+periode,K.hor+2);cx.fill();
+    if(schnee){cx.fillStyle=rgb(mix(c,[250,252,255],0.82));
+      for(q=0;q<B.length;q++){t=B[q];hh=amp*t[2]*(spitz?1.7:1);
+        if(spitz){m=(t[0]+t[1])/2*periode;bw=((t[1]-t[0])*periode*0.9+hh*0.5)*0.34;cx.beginPath();cx.moveTo(ox+m-bw,K.hor-hh*0.66);cx.lineTo(ox+m,K.hor-hh);cx.lineTo(ox+m+bw,K.hor-hh*0.66);cx.lineTo(ox+m+bw*0.4,K.hor-hh*0.74);cx.lineTo(ox+m,K.hor-hh*0.62);cx.lineTo(ox+m-bw*0.5,K.hor-hh*0.74);cx.fill()}
+        else cx.fillRect(ox+t[0]*periode,K.hor-hh,(t[1]-t[0])*periode,Math.max(2,hh*0.14))}}
+  }
+}
+function zeichne(jetzt){
+  var s=sonne(z.phase,z.up,tagA()), e6=Math.pow(s.hoehe,0.6), i;
+  kamera();
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.globalAlpha=1;
+  licht=s.tag?0.34+0.66*e6:0.34*(1-s.nacht);
+  // Himmel
+  var hOben=mix(mix([70,74,150],[38,118,214],e6),[10,12,38],s.nacht);
+  var hMitte=mix(mix([226,126,132],[112,180,240],e6),[26,24,70],s.nacht);
+  var hUnten=mix(mix([255,176,98],[206,232,246],e6),[56,42,96],s.nacht);
+  var gr=cx.createLinearGradient(0,0,0,K.hor);gr.addColorStop(0,rgb(hOben));gr.addColorStop(0.62,rgb(hMitte));gr.addColorStop(1,rgb(hUnten));
+  cx.fillStyle=gr;cx.fillRect(0,0,W,K.hor+2);
+  if(s.nacht>0){
+    for(i=0;i<STERNE.length;i++){var st=STERNE[i];
+      cx.globalAlpha=s.nacht*(0.5+0.5*Math.sin(jetzt/700+st[3]));cx.fillStyle='#fff6e2';cx.fillRect(st[0]*W,st[1]*K.hor*0.92,st[2],st[2]);}
+    cx.globalAlpha=s.nacht;var mxp=W*(0.12+0.76*s.pos),myp=K.hor-Math.sin(Math.PI*s.pos)*K.hor*0.6-14;
+    cx.fillStyle='rgba(243,236,214,.14)';cx.beginPath();cx.arc(mxp,myp,30,0,6.283);cx.fill();
+    cx.fillStyle='#f3ecd6';cx.beginPath();cx.arc(mxp,myp,13,0,6.283);cx.fill();
+    cx.fillStyle=rgb(hMitte);cx.beginPath();cx.arc(mxp+6,myp-3,11,0,6.283);cx.fill();cx.globalAlpha=1;
+  }
+  if(s.tag){
+    var sx=W*(0.08+0.84*s.pos), sy=K.hor-s.hoehe*K.hor*0.74+8, rad=Math.min(27,W*0.065);
+    var sf=mix([255,150,70],[255,214,96],e6);
+    var hl=cx.createRadialGradient(sx,sy,rad*0.5,sx,sy,rad*5);hl.addColorStop(0,rgb(sf,0.6));hl.addColorStop(1,rgb(sf,0));
+    cx.fillStyle=hl;cx.fillRect(sx-rad*5,sy-rad*5,rad*10,rad*10);
+    cx.fillStyle=rgb(sf);cx.beginPath();cx.arc(sx,sy,rad,0,6.283);cx.fill();
+    cx.fillStyle=rgb(mix(sf,[255,250,226],0.7));cx.beginPath();cx.arc(sx,sy,rad*0.7,0,6.283);cx.fill();
+  }
+  // Wolken
+  var wf=mix(mix(hUnten,[255,255,255],0.55+0.4*e6),[60,62,104],s.nacht);
+  for(i=0;i<WOLKEN.length;i++){var w=WOLKEN[i],wx=((((w.x+jetzt/1000*w.v-camX*0.006)%1.5)+1.5)%1.5-0.25)*W,wy=K.hor*w.y,ws=34*w.s*Math.min(1.4,W/390);
+    w.sx=wx;cx.fillStyle=rgb(wf,0.86-0.4*s.nacht);cx.beginPath();
+    cx.ellipse(wx,wy,ws*1.2,ws*0.3,0,0,6.283);cx.ellipse(wx-ws*0.45,wy-ws*0.16,ws*0.5,ws*0.3,0,0,6.283);
+    cx.ellipse(wx+ws*0.2,wy-ws*0.26,ws*0.6,ws*0.38,0,0,6.283);cx.ellipse(wx+ws*0.7,wy-ws*0.1,ws*0.42,ws*0.24,0,0,6.283);cx.fill();}
+  // Ballon und Vögel am Tag
+  if(!s.tag)ballon.x=-999;
+  if(s.tag){
+    var bx=((jetzt/1000*5-camX*3)%(W+260)+W+260)%(W+260)-130, by=K.hor*(0.76+0.04*Math.sin(jetzt/2600)), bn=Math.floor(jetzt/1000*5/(W+260));
+    if(bn!==ballon.nr){ballon.nr=bn;ballon.weg=false}
+    ballon.x=bx;ballon.y=by;
+    cx.fillStyle=rgb(mix([226,78,60],hUnten,0.12));cx.beginPath();cx.ellipse(bx,by,15,18,0,0,6.283);cx.fill();
+    cx.fillStyle=rgb(mix([255,214,96],hUnten,0.12));cx.beginPath();cx.ellipse(bx,by,6,18,0,0,6.283);cx.fill();
+    cx.strokeStyle='rgba(60,50,60,.6)';cx.lineWidth=0.9;strich([bx-10,by+13],[bx-4,by+22]);strich([bx+10,by+13],[bx+4,by+22]);
+    cx.fillStyle='rgb(92,64,50)';cx.fillRect(bx-4.5,by+22,9,6);
+    if(!ballon.weg&&ansicht==='feld'){ // Kiste hängt dran, Ring zeigt: antippen
+      cx.fillStyle='#ffb627';cx.fillRect(bx-5,by+31,10,8);cx.strokeStyle='#8c5a12';cx.lineWidth=1;cx.strokeRect(bx-5,by+31,10,8);strich([bx,by+28],[bx,by+31]);
+      cx.strokeStyle='rgba(255,246,226,'+(0.35+0.35*Math.sin(jetzt/240))+')';cx.lineWidth=2;cx.beginPath();cx.arc(bx,by+10,30+2*Math.sin(jetzt/240),0,6.283);cx.stroke();}
+    cx.strokeStyle='rgba(40,36,60,.65)';cx.lineWidth=1.3;
+    var vx=W-((jetzt/1000*22)%(W+500))+120, vy=K.hor*0.3;
+    for(i=0;i<5;i++){var ax=vx+i*17+(i%2)*6, ay=vy+(i%3)*9+Math.sin(jetzt/300+i)*2, fl=3+Math.sin(jetzt/130+i*2)*2;
+      cx.beginPath();cx.moveTo(ax-5,ay-fl);cx.lineTo(ax,ay);cx.lineTo(ax+5,ay-fl);cx.stroke()}
+  }
+  // Tafelberge mit Parallaxe
+  var w1=z.welt===1, wi=saison()===3;
+  berge(BERG1,K.hor*0.2,mix(hUnten,ton2(w1?[104,124,160]:[150,96,104]),0.5),camX*K.m0*0.06,1300,w1,w1||wi);
+  berge(BERG2,K.hor*0.11,mix(hUnten,ton2(w1?[96,132,116]:[182,112,86]),0.78),camX*K.m0*0.13,900,w1,wi);
+  if(z.stadtSt>=3&&s.tag&&!ruhig){ // Flugzeug vom neuen Flughafen
+    var fx=W+60-((jetzt/1000*46)%(W+900)), fy=K.hor*(0.5-0.25*Math.min(1,(W+60-fx)/W));
+    cx.fillStyle='rgba(250,250,252,.95)';cx.beginPath();cx.ellipse(fx,fy,13,2.6,-0.12,0,6.283);cx.fill();
+    cx.beginPath();cx.moveTo(fx-2,fy);cx.lineTo(fx+7,fy-8);cx.lineTo(fx+10,fy-7);cx.lineTo(fx+5,fy+1);cx.fill();cx.beginPath();cx.moveTo(fx+10,fy+1);cx.lineTo(fx+14,fy-5);cx.lineTo(fx+15,fy+1);cx.fill();}
+  // Boden: Farbe wechselt mit der Gegend
+  gr=cx.createLinearGradient(0,0,W,0);
+  for(i=0;i<=8;i++)gr.addColorStop(i/8,rgb(ton2(boden(camX+(i/8-0.5)*W/K.m0))));
+  cx.fillStyle=gr;cx.fillRect(0,K.hor,W,H-K.hor);
+  gr=cx.createLinearGradient(0,K.hor,0,H);gr.addColorStop(0,rgb(hUnten,0.5));gr.addColorStop(0.3,rgb(hUnten,0));gr.addColorStop(0.75,'rgba(120,84,56,0)');gr.addColorStop(1,'rgba(120,84,56,0.2)');
+  cx.fillStyle=gr;cx.fillRect(0,K.hor,W,H-K.hor);
+  var hg=cx.createLinearGradient(0,0,W,0);for(i=0;i<=8;i++)hg.addColorStop(i/8,rgb(mix(ton2(boden(camX+(i/8-0.5)*W/K.m0)),hUnten,0.42)));
+  cx.fillStyle=hg;cx.beginPath();cx.moveTo(0,K.hor+2);var hs=camX*K.m0*0.22;
+  for(var hx=0;hx<=W+12;hx+=12)cx.lineTo(hx,K.hor-4-4*Math.sin((hx+hs)/53)-3*Math.sin((hx+hs)/21+1.3));
+  cx.lineTo(W,K.hor+2);cx.fill();
+  hg=cx.createLinearGradient(0,K.hor-16,0,K.hor+46);hg.addColorStop(0,rgb(hUnten,0));hg.addColorStop(0.3,rgb(hUnten,0.5));hg.addColorStop(1,rgb(hUnten,0));
+  cx.fillStyle=hg;cx.fillRect(0,K.hor-16,W,62);
+  dunstC=hUnten;
+  var sandF=ton2(boden(camX));
+
+  cx.save();
+  // Stadt-Vorplatz und Hof-Platte
+  cx.fillStyle=rgb(ton2([188,184,176]),0.9);
+  if(Math.abs(STADTX+7-camX)<K.halb+8){
+    viereck(P(STADTX+0.5,0,13.2),P(STADTX+14,0,13.2),P(STADTX+14,0,-4.1),P(STADTX+0.5,0,-4.1));cx.fill();
+    cx.fillStyle=rgb(ton2([140,136,134]));
+    viereck(P(STADTX+0.5,0,4.5),P(STADTX+14,0,4.5),P(STADTX+14,0,3.9),P(STADTX+0.5,0,3.9));cx.fill();
+    viereck(P(STADTX+6.2,0,13.2),P(STADTX+6.9,0,13.2),P(STADTX+6.9,0,-4.1),P(STADTX+6.2,0,-4.1));cx.fill();
+    if(z.stadtSt>=3){cx.fillStyle=rgb(ton2([112,110,112]));viereck(P(STADTX+7.4,0,3.5),P(STADTX+13.8,0,3.5),P(STADTX+13.8,0,2.5),P(STADTX+7.4,0,2.5));cx.fill();
+      cx.strokeStyle=rgb(ton2([236,232,220]),0.85);cx.lineWidth=1.5;for(var rb2=0;rb2<6;rb2++)strich(P(STADTX+7.8+rb2,0,3),P(STADTX+8.3+rb2,0,3))}
+  }
+  if(Math.abs(HOFX-camX)<K.halb+5){cx.fillStyle=rgb(ton2([206,198,186]),0.95);viereck(P(HOFX-4,0,4.2),P(HOFX+4.3,0,4.2),P(HOFX+4.3,0,-4.1),P(HOFX-4,0,-4.1));cx.fill()}
+  // Bodenmarken geben dem Boden Tiefe: Grasbüschel oder Steinchen
+  for(var gx=Math.floor(camX-K.halb-1);gx<camX+K.halb+1;gx++)for(var gz=0;gz<5;gz++){
+    if(h3(gx,gz,z.welt||0)<0.4)continue;
+    var wx=gx+h3(gx,gz,7), wz=5+gz*1.5+h3(gx,gz,3)*1.3;
+    if(wx>STADTX||(wx>HOFX-4.2&&wx<HOFX+4.5&&wz<4.4))continue;
+    var gp=P(wx,0,wz), gs=gp[2], gc=mix(ton2(boden(wx)),ton2(z.welt===1?[60,110,70]:[120,90,70]),0.38);
+    if(z.welt===1||(wx>35&&wx<55)){cx.strokeStyle=rgb(gc);cx.lineWidth=Math.max(1,gs*0.04);cx.beginPath();
+      cx.moveTo(gp[0]-gs*0.1,gp[1]);cx.lineTo(gp[0]-gs*0.16,gp[1]-gs*0.16);cx.moveTo(gp[0],gp[1]);cx.lineTo(gp[0],gp[1]-gs*0.22);cx.moveTo(gp[0]+gs*0.1,gp[1]);cx.lineTo(gp[0]+gs*0.17,gp[1]-gs*0.15);cx.stroke()}
+    else{cx.fillStyle=rgb(gc);cx.beginPath();cx.ellipse(gp[0],gp[1],gs*0.12,gs*0.05,0,0,6.283);cx.ellipse(gp[0]+gs*0.2,gp[1]+gs*0.04,gs*0.07,gs*0.03,0,0,6.283);cx.fill()}
+  }
+  for(i=0;i<HINTEN.length;i++)ding(HINTEN[i],s,jetzt);
+  // Leitungen
+  cx.strokeStyle=rgb(ton2([58,58,74]),0.85);cx.lineWidth=1;
+  var seile=2+Math.min(1,Math.floor(z.up[5]/4)), MH=3.5;
+  for(var p=0;p<NP;p++){var xa=p*PW-PW/2,xb=xa+PW;if(Math.abs((xa+xb)/2-camX)>K.halb+6)continue;
+    for(i=0;i<seile;i++){var of=i===0?-1.05:i===1?1.05:0,hh=i===2?MH*0.93:MH*0.76;
+      var a=P(xa+of,hh,4.9),b=P(xb+of,hh,4.9),c=P((xa+xb)/2+of,hh-0.9,4.9);cx.beginPath();cx.moveTo(a[0],a[1]);cx.quadraticCurveTo(c[0],c[1],b[0],b[1]);cx.stroke();
+      if(s.kraft>0.03&&!ruhig&&i<2){ // Strom wandert sichtbar Richtung Stadt
+        for(var u=0;u<2;u++){var t=((jetzt/1000*0.55+u*0.5+i*0.25)%1),v=1-t;
+          var qx=v*v*a[0]+2*v*t*c[0]+t*t*b[0],qy=v*v*a[1]+2*v*t*c[1]+t*t*b[1];
+          cx.fillStyle='rgba(255,224,138,'+(0.35+0.6*Math.min(1,s.kraft))+')';cx.beginPath();cx.arc(qx,qy,1.6,0,6.283);cx.fill()}}
+    }}
+  if(Math.abs(HOFX-camX)<K.halb+8){var t1=P(HOFX+2.9,1.3,3.7),t2=P(-PW/2-1.05,MH*0.76,4.9),t3=P(HOFX+4,1.4,4.4);cx.beginPath();cx.moveTo(t1[0],t1[1]);cx.quadraticCurveTo(t3[0],t3[1],t2[0],t2[1]);cx.stroke()}
+  // Straße vorn
+  var rl=camX-K.halb-2, rr=camX+K.halb+2;
+  cx.fillStyle=rgb(ton2([124,112,108]));viereck(P(rl,0,-4.45),P(rr,0,-4.45),P(rr,0,-5.35),P(rl,0,-5.35));cx.fill();
+  cx.strokeStyle=rgb(ton2([236,226,200]),0.8);cx.lineWidth=1.5;
+  for(var dx=Math.floor(rl);dx<rr;dx+=1.4)strich(P(dx,0,-4.9),P(dx+0.6,0,-4.9));
+  for(i=0;i<VORN.length;i++)ding(VORN[i],s,jetzt);
+  for(p=0;p<NP;p++)parzelle(p,s,jetzt,e6,ton2(boden(p*PW)));
+  // Auto auf der Straße
+  if(!ruhig){var axw=-16+((jetzt/1000*2.2)%(STADTX+32));if(Math.abs(axw-camX)<K.halb+2){var ap=P(axw,0,-4.9);auto(ap[0],ap[1],ap[2],[70,130,190],false,jetzt)}}
+  // Bau-Ringe
+  for(var r=ringe.length-1;r>=0;r--){
+    var ri=ringe[r],al=(jetzt-ri.t)/400; if(al>=1||ruhig){ringe.splice(r,1);continue}
+    if(ri.sx!==undefined){cx.strokeStyle='rgba(255,224,138,'+(0.9*(1-al))+')';cx.lineWidth=2.5;cx.beginPath();cx.arc(ri.sx,ri.sy,8+al*30,0,6.283);cx.stroke();continue}
+    var oo=ORT[ri.idx],pm=P(oo.x,0,oo.z),rr2=pm[2]*(0.3+al*0.7);
+    cx.strokeStyle='rgba(255,246,226,'+(0.85*(1-al))+')';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(pm[0],pm[1],rr2,rr2*0.5,0,0,6.283);cx.stroke();
+  }
+  // Stromfunken
+  var n=Math.min(z.k,MAXN);
+  for(r=funken.length-1;r>=0;r--){
+    var fu=funken[r],fa=(jetzt-fu.t)/900;if(fa>=1){funken.splice(r,1);continue}
+    var fq=fu.sx!==undefined?[fu.sx,fu.sy-fa*26]:P(fu.x,0.4+fa*1.3,fu.z);cx.globalAlpha=(1-fa)*0.9;cx.fillStyle=fu.sx!==undefined?'#ffffff':'#ffe08a';cx.beginPath();cx.arc(fq[0],fq[1],2.4*(1-fa*0.5),0,6.283);cx.fill();
+  }
+  cx.globalAlpha=1;cx.restore();
+  if(ballon.kiste){var ki=ballon.kiste,kt=(jetzt-ki.t)/750,ky=ki.y+(K.hor+70-ki.y)*Math.min(1,kt*kt);
+    cx.fillStyle='#ffb627';cx.fillRect(ki.x-7,ky-6,14,12);cx.strokeStyle='#8c5a12';cx.lineWidth=1.2;cx.strokeRect(ki.x-7,ky-6,14,12);
+    if(kt>=1){schreib(ki.x,ky-10,'+'+euro(ki.w),'#ffb627');ringe.push({sx:ki.x,sy:ky,t:jetzt});ballon.kiste=null}}
+  cx.font='700 17px "Chakra Petch",Verdana,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  for(i=texte.length-1;i>=0;i--){var tx=texte[i],ta=(jetzt-tx.t)/1100;if(ta>=1){texte.splice(i,1);continue}
+    cx.globalAlpha=1-ta*ta;cx.lineWidth=3.5;cx.strokeStyle='rgba(27,23,48,.75)';cx.strokeText(tx.txt,tx.x,tx.y-ta*46);cx.fillStyle=tx.f;cx.fillText(tx.txt,tx.x,tx.y-ta*46)}
+  cx.globalAlpha=1;
+  // Wetter
+  if(wetterAn()){
+    var wd=WETTER[z.wetter].d, sa=Math.max(0,Math.min(1,z.wrest/1.5,(wd-z.wrest)/1.5)), sr, lx, ly;
+    if(z.wetter==='sand'){
+      cx.fillStyle='rgba(214,168,108,'+(0.42*sa)+')';cx.fillRect(0,0,W,H);
+      cx.strokeStyle='rgba(255,236,204,'+(0.3*sa)+')';cx.lineWidth=1.3;cx.beginPath();
+      for(i=0;i<STREIF.length;i++){sr=STREIF[i];lx=((sr[0]*W*1.6+jetzt*0.9*sr[2])%(W*1.6))-W*0.3;ly=sr[1]*H;cx.moveTo(lx,ly);cx.lineTo(lx+sr[3],ly-3)}
+      cx.stroke();
+    }else if(z.wetter==='regen'){
+      cx.fillStyle='rgba(52,72,112,'+(0.3*sa)+')';cx.fillRect(0,0,W,H);
+      cx.strokeStyle='rgba(206,228,255,'+(0.5*sa)+')';cx.lineWidth=1.2;cx.beginPath();
+      for(i=0;i<STREIF.length;i++){sr=STREIF[i];lx=(sr[0]*W*1.3+jetzt*0.1*sr[2])%(W*1.3)-W*0.15;ly=(sr[1]*H*1.2+jetzt*0.85*sr[2])%(H*1.2)-H*0.1;cx.moveTo(lx,ly);cx.lineTo(lx-5,ly+17)}
+      cx.stroke();
+    }else if(z.wetter==='hitze'){
+      cx.fillStyle='rgba(255,132,36,'+(0.13*sa)+')';cx.fillRect(0,0,W,H);
+    }else{
+      cx.fillStyle='rgba(18,18,48,'+(0.4*sa)+')';cx.fillRect(0,0,W,H);
+      if(Math.sin(jetzt/90)>0.93||Math.sin(jetzt/317)>0.985){cx.fillStyle='rgba(255,255,255,'+(0.3*sa)+')';cx.fillRect(0,0,W,H)}
+    }
+  }
+  return s;
+}
+
+/* ---------- Anzeige ---------- */
+var markeX=0, karteAlt='', listeAlt='';
+var IKONS=[
+ '<rect x="5" y="8" width="24" height="18" rx="2"/><path d="M13 8v18M21 8v18M5 17h24"/>',
+ '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M8 29l16-8M16 31V23"/>',
+ '<rect x="6" y="11" width="20" height="14" rx="2"/><path d="M26 15h3v6h-3M13 15l-3 4h5l-3 4"/>',
+ '<rect x="7" y="9" width="20" height="11" rx="3"/><path d="M11 20v4M17 20v5M23 20v4M12 14h10"/>',
+ '<path d="M4 13h14v10H4zM18 16h6l4 4v3H18z"/><circle cx="10" cy="25" r="2.5"/><circle cx="23" cy="25" r="2.5"/>',
+ '<path d="M14 30l3-25 3 25M10 12h14M12 18h10M19 4l-5 9h6l-5 9"/>'];
+var reiter=0, STERN='<path d="M17 4l3.6 8 8.4.9-6.3 5.8 1.8 8.5L17 22.8 9.5 27.2l1.8-8.5L5 12.9l8.4-.9z"/>';
+function kartenHtml(ik,name,st,wi,ka,daten){return '<div class="karte" id="kr'+ka+'"><div class="ik"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ik+'</svg></div>'+
+  '<div class="kt"><b id="nm'+ka+'">'+name+'</b><span class="st" id="'+st+'"></span><span class="wi" id="'+wi+'"></span></div><button class="kauf" id="'+ka+'" data-i="'+daten+'"></button></div>'}
+function baueListe(){
+  var h='<div id="sek0">',i;
+  for(i=0;i<UP.length;i++)h+=kartenHtml(IKONS[i],TT(UP[i].name),'st'+i,'wi'+i,'ka'+i,i);
+  h+='</div><div id="sek1">';
+  for(i=0;i<NP;i++)h+=kartenHtml(IKONS[0],TT('Parzelle ')+(i+1),'ps'+i,'pw'+i,'pk'+i,i);
+  h+='<p class="klein" id="sek1leer" style="padding:6px 4px">'+TT('Jede Station verstärkt nur ihre eigene Parzelle. Neue Parzellen erscheinen hier, sobald dort das erste Panel steht.')+'</p></div><div id="sek2">';
+  h+=kartenHtml(STERN,TT('Park verkaufen'),'pst','pwi','pka',0)+'<p class="klein" id="ppz" style="padding:6px 4px"></p>';
+  for(i=0;i<BAUM.length;i++)h+=kartenHtml(STERN,TT(BAUM[i].name),'bs'+i,'bw'+i,'bk'+i,i);
+  h+='</div><div id="sek3"><p class="klein" style="padding:2px 4px 6px">'+TT('Bezahlt wird sicher über Google Play oder den App Store. Einmalkäufe bleiben auch nach einem Neustart erhalten.')+'</p>';
+  for(i=0;i<SHOP.length;i++)h+=kartenHtml(i<3?STERN:IKONS[5],TT(SHOP[i].name),'ss'+i,'sw'+i,'sh'+i,i);
+  h+='</div>';$('liste').innerHTML=h;
+  for(i=0;i<SHOP.length;i++){$('sw'+i).textContent=TT(SHOP[i].text);$('sh'+i).addEventListener('click',function(){kaufeShop(+this.getAttribute('data-i'))})}
+  for(i=0;i<UP.length;i++)$('ka'+i).addEventListener('click',function(){kaufe(+this.getAttribute('data-i'));listeAlt=''});
+  for(i=0;i<NP;i++)$('pk'+i).addEventListener('click',function(){kaufeSt(+this.getAttribute('data-i'));listeAlt=''});
+  for(i=0;i<BAUM.length;i++)$('bk'+i).addEventListener('click',function(){kaufeBaum(+this.getAttribute('data-i'));listeAlt=''});
+  var ts=document.createElement('button');ts.id='truppSch';ts.className='schalt';$('wi4').parentNode.appendChild(ts);
+  ts.addEventListener('click',function(){z.truppAn=z.truppAn===false;listeAlt='';pling(2,false);sichern();melde(z.truppAn?TT('Bautrupp baut wieder.'):TT('Bautrupp pausiert. Du baust jetzt nur noch selbst.'),2200)});
+  $('pka').textContent=TT('Ansehen');$('pka').addEventListener('click',function(){geh('verkauf')});
+  var rt=document.querySelectorAll('.rt');for(i=0;i<rt.length;i++)rt[i].addEventListener('click',function(){zeigeReiter(+this.getAttribute('data-t'))});
+  zeigeReiter(reiter);
+  h='<i class="hof"></i>';for(i=0;i<NP;i++)h+='<i><b id="pf'+i+'"></b></i>';h+='<i class="stadt"></i>';$('karte').innerHTML=h;
+  h='';for(i=0;i<ZIELE.length;i++)h+='<li id="zl'+i+'">'+TT(ZIELE[i][0])+'</li>';$('zielliste').innerHTML=h;
+}
+function zeigeReiter(t){reiter=t;for(var i=0;i<4;i++){$('sek'+i).style.display=i===t?'':'none'}
+  var rt=document.querySelectorAll('.rt');for(i=0;i<rt.length;i++)rt[i].classList.toggle('an',i===t);listeAlt='';$('liste').scrollTop=0}
+var zielAlt='';
+function karteOrt(idx){return idx===0?HOFX:idx===NP+1?STADTX+6:(idx-1)*PW}
+function anzeige(s,dt,jetzt){
+  var p=preisFuer(z.k), kw=leistung()*ertragF()*s.kraft, i;
+  var offen=false;for(i=0;i<UP.length;i++)if(z.up[i]<UP[i].max&&z.geld>=upPreis(i,z.up[i]))offen=true;
+  for(i=0;i<NP;i++)if(bebaut(i)&&z.st[i]<5&&z.geld>=stPreis(i,z.st[i]))offen=true;
+  if(ansicht==='feld'||ansicht==='ausbau'){
+    var gst=$('stand'),gtx=euro(z.geld);if(gtx!==gst.textContent){if(gtx.length!==gst.textContent.length)gst.style.fontSize='';gst.textContent=gtx}
+    if(gst.scrollWidth>gst.clientWidth+1){for(var gf=parseFloat(getComputedStyle(gst).fontSize);gf>10&&gst.scrollWidth>gst.clientWidth+1;){gf-=1;gst.style.fontSize=gf+'px'}} // lange Beträge kleiner, damit nichts abgeschnitten wird
+    $('leistung').textContent=einheit(kw,'W',true);
+    $('tarif').textContent=TT(JAHR[saison()])+' · '+de(8*tarif(z.up),1)+' ct';
+    markeX=(markeX+dt*(Math.min(1,s.kraft)*1.6))%1.2;
+    $('marke').style.transform='translateX('+((markeX-0.1)*625)+'%)';
+    if(meldZeit&&jetzt>meldZeit){$('meldung').classList.remove('an');meldZeit=0}
+    // Übersicht
+    var hier=0,best=1e9;for(i=0;i<NP+2;i++){var d=Math.abs(karteOrt(i)-camX);if(d<best){best=d;hier=i}}
+    var n=Math.min(z.k,MAXN), sig=n+'|'+hier;
+    if(sig!==karteAlt){karteAlt=sig;var ks=$('karte').children;
+      for(i=0;i<NP;i++)$('pf'+i).style.width=Math.max(0,Math.min(1,(n-i*PARZ)/PARZ))*100+'%';
+      for(i=0;i<ks.length;i++)ks[i].classList.toggle('hier',i===hier)}
+  }
+  if(ansicht==='feld'||ansicht==='welt')weltZeigen();
+  if(ansicht==='feld'){
+    var mp=mengePreis();p=z.menge===0?p:mp[0];
+    $('bautext').textContent=(z.k>=MAXN?TT('Panel verstärken'):TT('Panel bauen'))+(z.menge===1?' ×10':z.menge===2?' ×'+Math.max(1,mp[1]):'');
+    $('preis').textContent=euro(p);
+    var kann=z.geld>=p;$('bauknopf').classList.toggle('zu',!kann);
+    $('fuell').style.width=kann?'0':Math.min(100,z.geld/p*100)+'%';
+    var za=z.ziel+'|'+(z.ziel<ZIELE.length?Math.floor(Math.min(1,zielIst(ZIELE[z.ziel][1])/ZIELE[z.ziel][2])*50):0);
+    if(za!==zielAlt){zielAlt=za;if(z.ziel<ZIELE.length){var Zz=ZIELE[z.ziel];$('zieltext').textContent=TT('Ziel: ')+TT(Zz[0]);$('zielfuell').style.width=Math.min(100,zielIst(Zz[1])/Zz[2]*100)+'%'}
+      else{$('zieltext').textContent=TT('Alle Ziele erreicht');$('zielfuell').style.width='100%'}}
+    // Einstiegshilfe: Ring zeigt, wo man tippen soll
+    var fg=$('finger'),zeig=null;
+    if(!fOffen&&zg===null){
+      if(z.lern===0){if(z.k>=3)z.lern=1;else if(kann)zeig=$('bauknopf').getBoundingClientRect()}
+      if(z.lern===1)zeig={left:W/2-30,top:(K.fern+K.nah)/2-30,width:60,height:60,frei:true};
+      if(z.lern===2&&offen)zeig=$('ausbauknopf').getBoundingClientRect();
+    }
+    if(zeig){var br=$('buehne').getBoundingClientRect();fg.style.display='block';
+      fg.style.left=(zeig.frei?zeig.left:zeig.left-br.left+zeig.width/2-30)+'px';fg.style.top=(zeig.frei?zeig.top:zeig.top-br.top+zeig.height/2-30)+'px'}
+    else fg.style.display='none';
+    $('punkt').classList.toggle('an',offen);
+    var h='';
+    if(wetterAn())h=TT(WETTER[z.wetter].t);
+    else if(!s.tag&&!kann&&z.up[2]===0)h=TT('Nachts kommt nichts rein. Ein Batteriespeicher hilft.');
+    else if(z.lern===0&&kann)h=TT('Tippe auf den Bauknopf oder halte ihn gedrückt');
+    else if(z.bestK>=20&&z.bestK<40&&kann)h=TT('Halte den Bauknopf gedrückt: es geht immer schneller');
+    else if(z.lern===1)h=TT('Tippe aufs Feld: jeder Tipp gibt einen Stromstoß');
+    else if(z.up[4]>0&&z.truppAn===false&&kann)h=TT('Bautrupp ist pausiert');
+    else if(z.lern===2&&offen)h=TT('Im Ausbau wird dein Park stärker');
+    else if(putzbar()&&dreckSchnitt()>0.7)h=TT('Panels verstaubt: mit dem Finger drüberwischen');
+    else if(!kann)h=TT('Tippe aufs Feld für einen Stromstoß');
+    else if(z.k>=4&&z.k<14)h=TT('Neben dem Feld wischen, um dich umzusehen');
+    $('hinweis').textContent=h;
+    $('ganz').classList.toggle('an',!folgen&&Math.abs(camX-baustelleX())>3);
+    var bo=$('boost');bo.style.display=z.bestK>=10&&(boostAn()||videoDa())?'':'none';
+    if(boostAn()){var br2=Math.ceil((z.boostBis-Date.now())/1000);bo.textContent=TT('×2 noch ')+Math.floor(br2/60)+':'+('0'+br2%60).slice(-2);bo.classList.add('laeuft')}
+    else{bo.textContent=z.werbefrei?TT('×2 Ertrag starten'):TT('×2 Ertrag · Video');bo.classList.remove('laeuft')}
+    var k2=$('kiste2');if(kiste2&&Date.now()<kiste2.bis&&(videoDa()||videoLaeuft)){k2.style.display='';k2.textContent=z.werbefrei?TT('Zweite Kiste abholen'):TT('Zweite Kiste · Video')}else{k2.style.display='none';kiste2=null}
+  }else if(ansicht==='ausbau'){
+    $('konto').textContent=reiter===3?'':reiter===2?z.pp+TT(' Punkte'):euro(z.geld);
+    var sg=SPR+reiter+'|'+z.werbefrei+z.kaufX2+z.kaufBallon+'|'+(z.truppAn!==false)+'|'+z.up.join(',')+'|'+z.st.join(',')+'|'+z.baum.join(',')+'|'+Math.ceil(Math.min(z.k,MAXN)/PARZ)+'|'+z.pp, neuL=sg!==listeAlt, L, voll, b;
+    if(reiter===0)for(i=0;i<UP.length;i++){
+      L=z.up[i];voll=L>=UP[i].max;b=$('ka'+i);
+      if(neuL){$('st'+i).textContent=TT('Stufe ')+L+TT(' von ')+UP[i].max;$('wi'+i).textContent=wirkung(i,L);
+        b.textContent=voll?TT('Fertig'):euro(upPreis(i,L));b.classList.toggle('fertig',voll);b.disabled=voll}
+      if(!voll)b.classList.toggle('zu',z.geld<upPreis(i,L));
+    }
+    if(reiter===0&&neuL){var tsb=$('truppSch');tsb.style.display=z.up[4]>0?'':'none';tsb.textContent=z.truppAn!==false?TT('Läuft · tippen zum Pausieren'):TT('Pausiert · tippen zum Starten');tsb.classList.toggle('aus',z.truppAn===false)}
+    if(reiter===1)for(i=0;i<NP;i++){
+      var da=bebaut(i);L=z.st[i];voll=L>=5;b=$('pk'+i);
+      if(neuL){$('krpk'+i).style.display=da?'':'none';$('nmpk'+i).textContent=TT('Parzelle ')+(i+1)+' · '+gegend(Math.floor(i/2));
+        $('ps'+i).textContent=TT('Station Stufe ')+L+TT(' von 5');$('pw'+i).textContent=voll?TT('Ertrag dieser Parzelle ×')+de(Math.pow(1.5,5),1):TT('Ertrag dieser Parzelle ×')+de(Math.pow(1.5,L),1)+' → ×'+de(Math.pow(1.5,L+1),1);
+        b.textContent=voll?TT('Fertig'):euro(stPreis(i,L));b.classList.toggle('fertig',voll);b.disabled=voll}
+      if(!voll&&da)b.classList.toggle('zu',z.geld<stPreis(i,L));
+    }
+    if(reiter===2){
+      var pn=patenteNeu();$('pst').textContent=z.patente+TT(' Patente, +')+de(z.patente*10,0)+TT(' % Ertrag');
+      $('pwi').textContent=pn>0?TT('Ein Verkauf bringt jetzt ')+pn+TT(' Patente. Danach fängst du neu an.'):TT('Ab zwei vollen Parzellen möglich');
+      $('pka').classList.toggle('zu',pn<1);
+      if(neuL){$('ppz').textContent=TT('Du hast ')+z.pp+TT(' Patentpunkte zum Ausgeben. Ausgeben kostet keinen Ertrag-Bonus.');
+        for(i=0;i<BAUM.length;i++){L=z.baum[i];voll=L>=BAUM[i].max;b=$('bk'+i);
+          $('bs'+i).textContent=TT('Stufe ')+L+TT(' von ')+BAUM[i].max;$('bw'+i).textContent=BAUM[i].text(L);
+          b.textContent=voll?TT('Fertig'):baumPreis(i,L)+TT(' Punkte');b.classList.toggle('fertig',voll);b.disabled=voll;if(!voll)b.classList.toggle('zu',z.pp<baumPreis(i,L))}}
+    }
+    if(reiter===3&&neuL)for(i=0;i<SHOP.length;i++){var Sh=SHOP[i],hab=Sh.hat&&Sh.hat();b=$('sh'+i);
+      $('ss'+i).textContent=TT(Sh.hat?'Einmalig':'Beliebig oft');b.textContent=hab?TT('Gekauft'):shopPreis(Sh);b.classList.toggle('fertig',!!hab);b.disabled=!!hab}
+    listeAlt=sg;
+  }else if(ansicht==='verkauf'){
+    var vn=patenteNeu();
+    $('vJetzt').textContent=String(z.patente);$('vBonus').textContent='+'+de(z.patente*10,0)+' %';
+    $('vNeu').textContent=vn>0?'+'+vn:TT('noch 0');$('vPP').textContent=String(z.pp);$('vDann').textContent='+'+de((z.patente+vn)*10,0)+' %';
+    var vb=$('vKnopf');vb.classList.toggle('zu',vn<1);vb.textContent=vn<1?TT('Ab zwei vollen Parzellen möglich'):z.voll?TT('Verkaufen · neuer Park in der Wüste'):TT('Verkaufen und neu starten');
+    $('vKnopf2').style.display=z.voll&&vn>0?'':'none';
+    $('vWelt').textContent=z.voll?TT('Am Bergsee bringt jeder Park den dreifachen Ertrag und sieht ganz anders aus.'):TT('Eine zweite Welt, der Bergsee mit dreifachem Ertrag, wird frei, sobald einmal alle zehn Parzellen voll waren.');
+  }else if(ansicht==='zahlen'){
+    $('zPat').textContent=z.patente+' (+'+de(z.patente*10,0)+' %)';
+    for(i=0;i<ZIELE.length;i++)$('zl'+i).className=i<z.ziel?'ok':i===z.ziel?'dran':'';
+    $('zPanels').textContent=de(Math.min(z.k,MAXN),0)+(z.k>=MAXN?TT(' (voll)'):'');
+    var vp=Math.floor(Math.min(z.k,MAXN)/PARZ);
+    $('zGrund').textContent=vp+TT(' von ')+NP+TT(' voll');
+    $('zHaus').textContent=gross(haushalte(),'');
+    $('zSpitze').textContent=einheit(leistung(),'W',true);
+    $('zPreis').textContent=de(8*tarif(z.up),1)+' ct/kWh';
+    $('zStrom').textContent=einheit(z.kwh,'Wh');
+    $('zGeld').textContent=euro(z.verdient);
+    var m=Math.floor(z.zeit/60);$('zZeit').textContent=(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min';
+  }
+}
+
+/* ---------- Schleife ---------- */
+var letzte=0, sicherT=0, truppT=0, ziehen=false, zielT=0, tagT=0;
+function wegBetrag(sek){return leistung()*schnitt(z.up)*sek*tarif(z.up)}
+function gutschrift(sek,mal){var kw=leistung()*schnitt(z.up)*sek,g=kw*tarif(z.up)*(mal||1);z.kwh+=kw;z.geld+=g;z.verdient+=g;z.lauf+=g;return g}
+function runde(jetzt){
+  var dt=letzte?(jetzt-letzte)/1000:0;letzte=jetzt;
+  if(dt>3){var g=gutschrift(Math.min(dt,WEGH[z.baum[3]]*3600));
+    if((ansicht==='feld'||ansicht==='ausbau')&&g>=1)melde(TT('Während du weg warst: +')+euro(g),3200);dt=0}
+  var ph=z.phase+dt/ZYKLUS;
+  if(ph>=1){ph-=1;var sv=saison();z.tagNr=(z.tagNr||0)+1;
+    if(saison()!==sv&&ansicht!=='')melde([TT('Frühling: Die Tage werden länger.'),TT('Sommer: lange Tage, viel Strom.'),TT('Herbst: Die Tage werden kürzer.'),TT('Winter: kurze Tage, Schnee liegt auf den Bergen.')][saison()],3200)}
+  z.phase=ph;
+  var s=sonne(z.phase,z.up,tagA());
+  wetterLauf(dt,s);
+  var kw=leistung()*ertragF()*s.kraft*dt, gewinn=kw*tarif(z.up);
+  stoss=Math.max(0,stoss-dt*4);
+  if(putzbar())for(var dp=0;dp<NP;dp++)if(bebaut(dp))dreckP[dp]=Math.min(1,dreckP[dp]+dt/75);
+  z.kwh+=kw;z.geld+=gewinn;z.verdient+=gewinn;z.lauf+=gewinn;z.zeit+=dt;deckel();
+  if(Math.min(z.k,MAXN)>z.bestK)z.bestK=Math.min(z.k,MAXN);if(z.bestK>=MAXN)z.voll=true;
+  zielT+=dt;if(zielT>0.5){zielT=0;pruefeZiele();zeigeFenster();weltPruefen();
+    var ss=stadtStand(),sn=ss>=0.8?3:ss>=0.6?2:ss>=0.4?1:0;
+    if(sn>(z.stadtSt||0)){z.stadtSt=sn;if(ansicht!=='')melde(['',TT('Die Stadt eröffnet ein Riesenrad!'),TT('Die Stadt baut ein Stadion!'),TT('Die Stadt bekommt einen Flughafen!')][sn],3600)}}
+  // Bautrupp
+  var tr=z.up[4];
+  var trAn=tr>0&&z.truppAn!==false;
+  if(trAn){truppT+=dt;if(truppT>=TAKT[tr]){if(bauen(true))truppT=0;else truppT=TAKT[tr]}}
+  var zo=ORT[z.k%MAXN];lkw.da=trAn;
+  if(lkw.da){var a=ruhig?1:0.1;lkw.x+=(zo.x-lkw.x)*a;lkw.z+=(zo.z-lkw.z)*a}
+  // Putzroboter: einer pro Stufe, Reihe für Reihe durch alle bebauten Parzellen
+  robs.length=0;
+  var bp=Math.max(1,Math.ceil(Math.min(z.k,MAXN)/PARZ)), reihen=bp*ROWS;
+  for(var q=0;q<z.up[3];q++){var lauf=jetzt/1000*0.42+q*reihen/z.up[3], ri=Math.floor(lauf)%reihen, ft=lauf%1;
+    robs.push({p:Math.floor(ri/ROWS),j:ROWS-1-ri%ROWS,x:((ri%2?1-ft:ft)-0.5)*COLS})}
+  // Kamera
+  if(ansicht===''){var breit=Math.max(0,baustelleX());camX+=((breit/2+Math.sin(jetzt/7000)*(breit/2+2.5))-camX)*0.03}
+  else if(folgen){camX+=(baustelleX()-camX)*(ruhig?1:0.07)}
+  else if(!ziehen){camX+=camV;camV*=0.92;if(Math.abs(camV)<0.002)camV=0}
+  camX=Math.max(CAMMIN,Math.min(CAMMAX,camX));
+  zeichne(jetzt);anzeige(s,dt,jetzt);
+  if(jetzt-sicherT>4000){sicherT=jetzt;sichern()}
+  if(jetzt-tagT>30000){tagT=jetzt;if(ansicht!=='')tagesbonus()}
+  if(z.stat===0&&!statGefragt&&z.zeit>180&&z.k>=15&&ansicht==='feld'&&!fOffen&&!fenster.length&&!videoLaeuft&&window.Native&&Native.istApp){statGefragt=true;
+    fenster.push({titel:TT('Hilf mit, Solarfeld besser zu machen'),text:TT('Darf Solarfeld anonym mitzählen, wie lange und wie oft gespielt wird? So sehe ich, was gut ankommt und was ich verbessern sollte. Es werden keine Namen übertragen und keine Werbe-ID. Die Auswertung läuft über Google Analytics for Firebase. Du kannst das jederzeit bei den Zahlen ändern.'),
+      zurueckNein:true,jaT:TT('Ja, gern'),ja:function(){statSetzen(true,true);melde(TT('Danke! Spielstatistik ist an.'),2400)},auchT:TT('Nein danke'),auch:function(){statSetzen(false,true);melde(TT('Spielstatistik bleibt aus.'),2200)}})}
+  requestAnimationFrame(runde);
+}
+
+/* ---------- Ansichten und Zurück-Taste ---------- */
+var NAMEN={feld:1,ausbau:1,zahlen:1,verkauf:1,welt:1,ort:1};
+function setze(name){
+  if(ansicht===''&&name==='feld')folgen=true;
+  if(name==='ausbau'&&z.lern===2)z.lern=3;
+  if(name!=='feld')$('finger').style.display='none';
+  ansicht=name;
+  $('start').classList.toggle('an',name==='');
+  $('spiel').classList.toggle('an',name==='feld'||name==='ausbau');
+  $('bau').style.display=name==='feld'?'':'none';
+  $('ausbau').classList.toggle('an',name==='ausbau');
+  $('zahlen').classList.toggle('an',name==='zahlen');
+  $('verkauf').classList.toggle('an',name==='verkauf');
+  $('welt').classList.toggle('an',name==='welt');weltAlt='';if(name==='welt'){wStart();wLaden()}
+  $('ort').classList.toggle('an',name==='ort');if(name==='ort'){$('ortQ').value='';ortSuche()}
+  $('los').textContent=z.k>1||z.geld>0?TT('Weiterbauen'):TT('Losbauen');
+  listeAlt='';karteAlt='';
+}
+function ausHash(){var h=(location.hash||'').replace('#','');setze(NAMEN[h]?h:'')}
+function geh(name){
+  if((location.hash||'').replace('#','')===name){setze(name);return}
+  tief++;try{location.hash=name}catch(e){}
+  if((location.hash||'').replace('#','')!==name)setze(name);
+}
+var zurZeit=0;
+function zurueck(ziel){
+  var zj=Date.now();if(zj-zurZeit<250)return;zurZeit=zj;
+  if(tief>0){tief--;try{history.back();return}catch(e){}}
+  try{location.hash=ziel}catch(e){}
+  if((location.hash||'').replace('#','')!==ziel)setze(ziel);
+}
+window.addEventListener('hashchange',ausHash);
+window.addEventListener('popstate',ausHash);
+
+$('los').addEventListener('click',function(){pling(0,false);musikStart();geh('feld')});
+$('zuZahlen1').addEventListener('click',function(){geh('zahlen')});
+$('zuZahlen2').addEventListener('click',function(){geh('zahlen')});
+$('ausbauknopf').addEventListener('click',function(){geh('ausbau')});
+$('zurueck1').addEventListener('click',function(){zurueck('')});
+$('zurueck2').addEventListener('click',function(){zurueck('')});
+$('zurueck3').addEventListener('click',function(){zurueck('feld')});
+$('zurueck4').addEventListener('click',function(){zurueck('ausbau')});
+$('zurueck5').addEventListener('click',function(){zurueck('feld')});
+$('weltchip').addEventListener('click',function(){pling(0,false);wSicht=-1;geh('welt');wStart();if(!z.ort&&!z.ortGefragt){z.ortGefragt=true;sichern();setTimeout(function(){if(ansicht==='welt')geh('ort')},350)}});
+$('zurueck6').addEventListener('click',function(){zurueck('welt')});
+$('ortKnopf').addEventListener('click',function(){pling(0,false);geh('ort')});
+$('ortQ').addEventListener('input',ortSuche);
+$('ortL').addEventListener('click',function(ev){var b=ev.target.closest('.ortz');if(b&&b._o)ortWaehlen(b._o)});
+var wDemoPlay=null;
+function wDemoSetze(i,a){wSicht=Math.max(0,Math.min(WSTUF.length-1,i));wDemoA=a;$('wDemoR').value=Math.round(a*100);$('wDemoT').textContent=(SPR==='en'?'Preview: stage ':'Vorschau: Stufe ')+(wSicht+1)+(SPR==='en'?' of ':' von ')+WSTUF.length+' · '+Math.round(a*100)+' %';weltAlt='';weltZeigen()}
+function wDemoStopp(){if(wDemoPlay){clearInterval(wDemoPlay);wDemoPlay=null;$('wDemoP').textContent=SPR==='en'?'▶ Play all stages':'▶ Alle Stufen abspielen'}}
+if(!(window.Native&&Native.istApp)){$('wDemo').style.display='';
+  $('wDemoR').addEventListener('input',function(){wDemoStopp();wDemoSetze(wAktiv(),this.value/100)});
+  $('wDemoL').addEventListener('click',function(){wDemoStopp();wDemoSetze(wAktiv()-1,wDemoA==null?1:wDemoA)});
+  $('wDemoN').addEventListener('click',function(){wDemoStopp();wDemoSetze(wAktiv()+1,wDemoA==null?0.5:wDemoA)});
+  $('wDemoP').addEventListener('click',function(){if(wDemoPlay){wDemoStopp();return}var i=0,a=0;wDemoSetze(0,0);this.textContent=SPR==='en'?'■ Stop':'■ Anhalten';
+    wDemoPlay=setInterval(function(){if(ansicht!=='welt'){wDemoStopp();return}a+=0.02;if(a>1.25){a=0;i++;if(i>=WSTUF.length){wDemoStopp();return}}wDemoSetze(i,Math.min(1,a))},80)})}
+$('wListe').addEventListener('click',function(ev){wDemoStopp();wDemoA=null;var r=ev.target.closest('.stufe');if(!r)return;var i=+r.dataset.i;wSicht=i===weltStand().ziel?-1:i;weltAlt='';weltZeigen();pling(0,false)});
+$('vNein').addEventListener('click',function(){zurueck('ausbau')});
+function verkaufKlick(w){
+  if(!verkaufen(w))return;
+  if(tief>=2){tief-=2;try{history.go(-2);return}catch(e){}}
+  try{location.hash='feld'}catch(e){}setze('feld');
+}
+$('vKnopf').addEventListener('click',function(){verkaufKlick(0)});
+$('vKnopf2').addEventListener('click',function(){verkaufKlick(1)});
+
+/* Bauknopf: tippen oder halten */
+var halt=null,warte=null;
+function stopp(){clearTimeout(warte);clearTimeout(halt);warte=halt=null}
+function halteLauf(){ // je länger gedrückt, desto schneller
+  var d=140,n=0;
+  (function takt(){halt=setTimeout(function(){bauen();n++;if(n>40)bauen(true);if(n>90){bauen(true);bauen(true)}d=Math.max(35,d*0.93);takt()},d)})();
+}
+var bk=$('bauknopf');
+bk.addEventListener('pointerdown',function(ev){ev.preventDefault();stopp();musikStart();bauen();warte=setTimeout(halteLauf,300)});
+$('fJa').addEventListener('click',function(){schliesseFenster('ja')});
+$('boost').addEventListener('click',function(){if(boostAn())return;video(function(){z.boostBis=Date.now()+300000;melde(TT('Doppelter Ertrag für 5 Minuten!'),2600);pling(3,true);sichern()},null,'boost')});
+$('kiste2').addEventListener('click',function(){var k=kiste2;if(!k||videoLaeuft)return;kiste2=null;video(function(){z.geld+=k.w;z.verdient+=k.w;z.lauf+=k.w;melde(TT('Zweite Kiste: +')+euro(k.w),2400);pling(4,true)},function(){kiste2=k},'kiste')});
+$('musik').addEventListener('click',function(){z.musik=!z.musik;schalterTexte();if(z.musik)musikStart();else musikStop();sichern()});
+$('fAuch').addEventListener('click',function(){schliesseFenster('auch')});
+['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(function(n){bk.addEventListener(n,stopp)});
+['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,stopp)});
+document.addEventListener('visibilitychange',stopp);
+bk.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();bauen()}});
+bk.addEventListener('contextmenu',function(ev){ev.preventDefault()});
+
+/* Welt: tippen baut, wischen verschiebt die Kamera */
+var zg=null;
+function ort2(ev){var r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+cv.addEventListener('pointerdown',function(ev){
+  if(ansicht==='ausbau'){zurueck('feld');return}
+  if(ansicht!=='feld'||zg)return;
+  var o=ort2(ev),pz=parzelleBei(o[0],o[1]);
+  zg={id:ev.pointerId,x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY,art:'',wisch:pz>=0&&putzbar()&&dreckP[pz]>0.12};camV=0;
+  try{cv.setPointerCapture(ev.pointerId)}catch(e){}
+});
+cv.addEventListener('pointermove',function(ev){
+  if(!zg||ev.pointerId!==zg.id)return;
+  var dx=ev.clientX-zg.x,dy=ev.clientY-zg.y;zg.x=ev.clientX;zg.y=ev.clientY;
+  if(!zg.art&&Math.hypot(ev.clientX-zg.sx,ev.clientY-zg.sy)>10){zg.art=zg.wisch?'wisch':'pan';if(zg.art==='pan'){folgen=false;ziehen=true}}
+  if(zg.art==='pan'){var dw=-dx/K.m0;camX=Math.max(CAMMIN,Math.min(CAMMAX,camX+dw));camV=camV*0.5+dw*0.5}
+  else if(zg.art==='wisch'){
+    var o=ort2(ev),pz=parzelleBei(o[0],o[1]);
+    if(pz>=0&&dreckP[pz]>0){var vor=dreckP[pz];dreckP[pz]=Math.max(0,vor-Math.hypot(dx,dy)/(K.m0*COLS*2.4));
+      if(!ruhig&&Math.random()<0.5)funken.push({sx:o[0]+(Math.random()-0.5)*26,sy:o[1]+(Math.random()-0.5)*14,t:performance.now()});
+      if(vor>0.08&&dreckP[pz]===0){schreib(o[0],o[1]-18,TT('Blitzsauber!'),'#9ff0b4');pling(9,true)}}
+  }
+});
+function los(ev){
+  if(!zg||ev.pointerId!==zg.id)return;
+  if(!zg.art&&ev.type==='pointerup'&&ansicht==='feld'){var o=ort2(ev);if(!ballonTreffer(o[0],o[1]))stromstoss(o[0],o[1])}
+  zg=null;ziehen=false;
+}
+cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
+cv.addEventListener('wheel',function(ev){if(ansicht!=='feld')return;ev.preventDefault();folgen=false;camV=0;
+  camX=Math.max(CAMMIN,Math.min(CAMMAX,camX+(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?ev.deltaX:ev.deltaY)/K.m0))},{passive:false});
+window.addEventListener('keydown',function(ev){if(ansicht!=='feld')return;
+  if(ev.key==='ArrowLeft'){folgen=false;camV=-0.35}else if(ev.key==='ArrowRight'){folgen=false;camV=0.35}});
+$('ganz').addEventListener('click',function(){folgen=true;camV=0});
+$('karte').addEventListener('click',function(ev){
+  var r=this.getBoundingClientRect(),idx=Math.max(0,Math.min(NP+1,Math.floor((ev.clientX-r.left)/r.width*(NP+2))));
+  folgen=false;camV=0;ziel=karteOrt(idx);gleit=true;
+});
+var ziel=0,gleit=false;
+setInterval(function(){if(gleit){if(ziehen||folgen){gleit=false;return}camX+=(ziel-camX)*0.16;if(Math.abs(ziel-camX)<0.05)gleit=false}},16);
+
+$('spr0').addEventListener('click',function(){setzeSprache(SPR==='en'?'de':'en')});
+$('spr1').addEventListener('click',function(){setzeSprache(SPR==='en'?'de':'en')});
+$('ton').addEventListener('click',function(){z.ton=!z.ton;schalterTexte();sichern();pling(3,false)});
+$('wieder').addEventListener('click',function(){if(window.Native&&Native.istApp){Native.wiederherstellen().then(function(){listeAlt='';melde(TT('Käufe wurden geprüft.'),2400)})}else melde(TT('Käufe gibt es nur in der App.'),2400)});
+// Spielstatistik: aus, bis hier oder im Fenster zugestimmt wird
+function statSetzen(an,leise){z.stat=an?1:2;try{if(window.Native&&Native.statistik)Native.statistik(an)}catch(e){}schalterTexte();sichern();if(!leise)melde(TT(an?'Spielstatistik ist an.':'Spielstatistik ist aus.'),2200)}
+$('statKnopf').addEventListener('click',function(){statSetzen(z.stat!==1)});
+// Feedback: Mail mit Version, Gerät und den letzten Fehlern (nur was auf diesem Gerät gespeichert ist)
+$('feedback').addEventListener('click',function(){
+  var C=window.SOLARFELD_CONFIG||{},f=[];try{f=JSON.parse(localStorage.getItem('solarfeld-fehler'))||[]}catch(e){}
+  var info='\n\n\n---\nSolarfeld '+(C.version||'')+' · '+((window.Native&&Native.plattform)||'web')+' · '+innerWidth+'x'+innerHeight+' · '+SPR+'\n'+(navigator.userAgent||'').slice(0,160)+(f.length?'\n'+f.slice(-5).join('\n').slice(0,700):'');
+  var u='mailto:'+(C.feedback||'nounnounstudio@gmail.com')+'?subject='+encodeURIComponent('Solarfeld Feedback')+'&body='+encodeURIComponent(info);
+  try{location.href=u}catch(e){}
+});
+$('dsLink').addEventListener('click',function(){var u='https://nounnounstudio.github.io/solarfeld/datenschutz.html';try{window.open(u,'_blank')}catch(e){location.href=u}});
+// Android-Zurück-Taste: wie der Zurück-Pfeil im Spiel; auf dem Startbild App minimieren
+if(window.Native)Native.beiZurueck(function(){
+  if(videoLaeuft)return;
+  if(fOffen){schliesseFenster(fOffen.zurueckNein?'auch':'ja');return}
+  if(ansicht==='')Native.beenden();
+  else if(ansicht==='ausbau')zurueck('feld');
+  else if(ansicht==='verkauf')zurueck('ausbau');
+  else if(ansicht==='welt')zurueck('feld');
+  else if(ansicht==='ort')zurueck('welt');
+  else zurueck('');
+});
+if(window.Native)Native.beiPause(sichern);
+var neuT=0, statGefragt=false;
+$('neu').addEventListener('click',function(){
+  var b=this;
+  if(Date.now()<neuT){var alt=z;z=frisch();['ton','musik','sprache','werbefrei','kaufX2','kaufBallon','tx','stat'].forEach(function(a){z[a]=alt[a]});geboren.fill(0);dreckP.fill(0.5);camX=0;folgen=true;baueWelt(0);sichern();b.textContent=TT('Neu anfangen');neuT=0;setze(ansicht);return}
+  neuT=Date.now()+4000;b.textContent=TT('Wirklich alles löschen? Nochmal tippen');
+  setTimeout(function(){if(neuT&&Date.now()>=neuT){b.textContent=TT('Neu anfangen');neuT=0}},4100);
+});
+
+window.addEventListener('resize',groesse);
+if(window.ResizeObserver)new ResizeObserver(groesse).observe($('buehne'));
+document.addEventListener('visibilitychange',function(){if(document.hidden){sichern();try{if(ac)ac.suspend()}catch(e){}}else{try{if(ac&&(z.musik||z.ton))ac.resume()}catch(e){}}});
+window.addEventListener('pagehide',sichern);
+
+/* ---------- Start ---------- */
+function start(daten){
+  if(daten&&daten.k>=1){uebernimm(daten)}
+  else if(laden()){
+    sprachWahl();
+    var weg=Math.min(WEGH[z.baum[3]]*3600,Math.max(0,(Date.now()-(z.zuletzt||Date.now()))/1000));
+    if(weg>60){var wb=wegBetrag(weg);if(wb>=1){gutschrift(weg);fenster.push({titel:TT('Willkommen zurück'),text:TT('Dein Park hat ohne dich ')+euro(wb)+TT(' verdient.'),jaT:TT('Weiter'),ja:function(){},video:true,auchT:z.werbefrei?TT('Doppelt abholen'):TT('Verdoppeln · Video'),auch:function(){video(function(){gutschrift(weg);melde(TT('Verdoppelt!'),1800)},null,'zurueck')}})}}
+  }
+  heile();sprachWahl();z.menge=0;tagesbonus();baueWelt(z.welt||0);
+  var o=ORT[z.k%MAXN];lkw.x=o.x;lkw.z=o.z;camX=baustelleX();
+  schalterTexte();sprachTexte();
+  baueListe();groesse();kamera();ausHash();requestAnimationFrame(runde);
+  if(window.Native&&Native.istApp){
+    Native.starteKaeufe(besitzt,verbraucht,function(){listeAlt=''});
+    // Werbung erst 4 Sekunden nach dem Start und nie blockierend. Der Video-Knopf erscheint, sobald ein Video geladen ist.
+    Native.beiVideoStand(function(){fAuchZeigen()});
+    setTimeout(function(){try{Native.starteWerbung()}catch(e){}},4000);
+    $('statKnopf').style.display='';
+    if(z.stat===1)Native.statistik(true);
+  }
+}
+try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(function(){return z})}catch(e){}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);
+else if(window.Native&&Native.istApp){
+  // In der App liegt der sichere Spielstand in Preferences; den vor dem Start in den Browser-Speicher holen.
+  Native.lade(KEY).then(function(v){try{if(v){var a=localStorage.getItem(KEY),ao=a?JSON.parse(a):null,vo=JSON.parse(v);if(!ao||(vo.zuletzt||0)>=(ao.zuletzt||0))localStorage.setItem(KEY,v)}}catch(e){}start({})},function(){start({})});
+}
+else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+})();
+</script>
+</body>
+</html>

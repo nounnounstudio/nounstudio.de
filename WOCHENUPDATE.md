@@ -57,7 +57,10 @@ Die App-Repos (`list_repos`, nach Push-Datum sortiert) zeigen, woran in der Woch
 4. Mindestens **ein neuer Blogbeitrag** pro Woche oben in `POSTS` (Datum, Tag, Titel, Teaser, Text DE/EN, `img`, `words`), mit eigenem Bild in `blog/`. Thema: was diese Woche neu ist (neue App, Update, Google-Play-Start, Blick in die Werkstatt). Passt ein Wort nicht in `WORDS`, dort ergänzen.
 5. `TICKER_FALLBACK`: Einträge der Woche oben ergänzen, ältere als 6 Wochen raus.
 6. `SOCIAL_EMBEDS`: die neuesten 3 Instagram- und 3 X-Beiträge (IDs aus den Logs `werbevideos/INSTAGRAM_LOG.md` und `X_LOG.md` im Repo `nounnounstudio/schlittensause`).
-7. `sitemap.xml`: `lastmod` auf heute.
+7. **Spiel der Woche** (`SPIEL_DER_WOCHE` in `index.html`): jede Woche eine andere live App, bevorzugt eine neue oder eine, die lange nicht dran war. Kurzer Text DE/EN, zwei Sätze, ohne Gedankenstrich.
+8. **Bewertungen**: aus dem Lookup `averageUserRating` und `userRatingCount` je App als `rating:{avg:4.6,count:12}` eintragen (nur zeigen lassen, die Seite blendet unter 3 Bewertungen aus).
+9. **Demos**: Wenn eine live App einen `www`-Ordner hat und offline ohne eigenen Server läuft, pro Woche höchstens eine neue Demo bauen: `python3 tools/demo.py <id> <repo>/www "<Name>" <appstore-url|-> <play-url|->`, dann `demo:"/spielen/<id>/"` in `APPS`. Vorher im Browser testen. Keine Demo für Spiele mit Online-Ranglisten oder Konten (z. B. Schere Stein Papier Ranked, Trugbild), sonst landen Webbesucher in der echten Datenbank. Bestehende Demos neu bauen, wenn das App-Repo neuer ist.
+10. **Eigene App-Seiten und Linkseite**: nach allen Änderungen an `APPS` immer `node tools/seiten.mjs` laufen lassen. Das baut `/<id>/` für jede App, `/links/` und `sitemap.xml` neu. Nie von Hand in diesen Ordnern ändern.
 
 ### Schritt 6: Prüfen
 1. Playwright lokal: keine JS-Fehler, Anzahl Live-Karten stimmt, Filter Alle/Jetzt spielen/Bald/In Arbeit, Store-Knöpfe, jede App-Seite öffnet, Lightbox und Zurück-Taste, alle Bilder laden (keine 404), Blog-Bild in Liste und Artikel, Englisch umschalten.
